@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RUIK STAR 瑞克星 · 工作站资源站</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Orbitron:wght@600;700;800;900&family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
+<style>
+  :root{
+    --red:#ed1c24;
+    --red-bright:#ff3340;
+    --red-glow:rgba(237,28,36,.45);
+    --bg:#07080d;
+    --bg2:#101218;
+    --card:rgba(20,22,30,.78);
+    --line:rgba(255,255,255,.09);
+    --text:#f4f4f6;
+    --muted:#a1a5b4;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:radial-gradient(1200px 700px at 80% -10%, rgba(237,28,36,.16), transparent 60%),
+               radial-gradient(900px 600px at 0% 30%, rgba(237,28,36,.08), transparent 55%),
+               var(--bg);
+    color:var(--text);
+    font-family:'Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;
+    min-height:100vh;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  .orbitron{font-family:'Orbitron','Noto Sans SC',sans-serif;}
+  #starCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+
+  /* ================= 开场动画层 ================= */
+  #introOverlay{
+    position:fixed;inset:0;z-index:9999;
+    background:radial-gradient(circle at 50% 46%, #1c0a10 0%, #090a10 52%, #050609 100%);
+    display:flex;align-items:center;justify-content:center;flex-direction:column;
+    transition:opacity .75s ease, visibility .75s ease, transform .85s cubic-bezier(.4,0,.2,1);
+    overflow:hidden;
+  }
+  #introOverlay.hide{opacity:0;visibility:hidden;transform:scale(1.07);pointer-events:none;}
+  .intro-skip{
+    position:absolute;top:26px;right:30px;
+    padding:9px 18px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);
+    color:#d4d4dc;font-size:13px;letter-spacing:1px;cursor:pointer;
+    transition:.25s;backdrop-filter:blur(6px);
+  }
+  .intro-skip:hover{background:rgba(237,28,36,.2);border-color:var(--red);color:#fff;}
+
+  .stage{position:relative;width:min(88vw,460px);height:390px;display:flex;align-items:center;justify-content:center;}
+  .orbit-svg{position:absolute;left:50%;top:46%;width:380px;height:380px;transform:translate(-50%,-50%);overflow:visible;pointer-events:none;}
+  .orbit-ring{fill:none;stroke:rgba(237,28,36,.5);stroke-width:1.4;stroke-dasharray:1800;stroke-dashoffset:1800;animation:drawRing 1.6s .2s cubic-bezier(.3,0,.2,1) forwards;}
+  .orbit-ring2{fill:none;stroke:rgba(255,255,255,.14);stroke-width:1;stroke-dasharray:6 8;opacity:0;animation:fadeIn .8s 1s forwards;}
+  .orbit-spin{transform-origin:190px 190px;animation:spin 18s linear infinite;animation-play-state:paused;opacity:0;}
+  .orbit-spin.run{animation-play-state:running;opacity:1;transition:opacity .6s;}
+  @keyframes drawRing{to{stroke-dashoffset:0;}}
+  @keyframes fadeIn{to{opacity:1;}}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .logo-badge{
+    position:relative;width:236px;height:236px;border-radius:52px;
+    padding:0;overflow:visible;
+    background:linear-gradient(145deg,#ffffff,#f2f3f5);
+    box-shadow:0 25px 80px -15px rgba(237,28,36,.55), 0 0 0 1px rgba(237,28,36,.35), 0 0 55px rgba(237,28,36,.22);
+    opacity:0;
+    transform:perspective(1000px) rotateY(-75deg) scale(.42) translateY(40px);
+  }
+  .logo-badge img{width:100%;height:100%;object-fit:contain;border-radius:52px;display:block;}
+  .logo-badge.reveal{
+    animation:logoIn 1.25s cubic-bezier(.16,1,.3,1) forwards;
+  }
+  @keyframes logoIn{
+    0%{opacity:0;transform:perspective(1000px) rotateY(-75deg) scale(.42) translateY(40px);filter:brightness(2.2);}
+    45%{opacity:1;transform:perspective(1000px) rotateY(8deg) scale(1.06) translateY(-4px);filter:brightness(1.15);}
+    70%{transform:perspective(1000px) rotateY(-2deg) scale(.99) translateY(0);}
+    100%{opacity:1;transform:perspective(1000px) rotateY(0deg) scale(1) translateY(0);filter:brightness(1);}
+  }
+  /* 金属高光扫掠 */
+  .shine-sweep{
+    position:absolute;inset:0;border-radius:52px;overflow:hidden;pointer-events:none;
+  }
+  .shine-sweep::after{
+    content:'';position:absolute;top:-40%;left:-80%;width:45%;height:180%;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.78),transparent);
+    transform:rotate(25deg);opacity:0;
+  }
+  .logo-badge.reveal .shine-sweep::after{animation:sweep 1.1s 1.05s ease-out forwards;}
+  @keyframes sweep{0%{left:-70%;opacity:0;}20%{opacity:.85;}100%{left:135%;opacity:0;}}
+
+  .shockwave{
+    position:absolute;left:50%;top:46%;width:250px;height:250px;border-radius:50%;
+    transform:translate(-50%,-50%) scale(.5);border:2px solid rgba(255,60,70,.7);
+    opacity:0;pointer-events:none;
+  }
+  .shockwave.boom{animation:wave 1.1s .55s ease-out forwards;}
+  @keyframes wave{0%{opacity:.85;transform:translate(-50%,-50%) scale(.5);}100%{opacity:0;transform:translate(-50%,-50%) scale(2.1);border-width:1px;}}
+
+  .intro-title{margin-top:26px;text-align:center;}
+  .intro-title .en{
+    font-size:clamp(30px,7vw,44px);font-weight:900;letter-spacing:8px;
+    background:linear-gradient(180deg,#fff,#ffb9bd 55%,#ed1c24);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    opacity:0;transform:translateY(18px);
+  }
+  .intro-title .en.run{animation:titleUp .8s 1.5s cubic-bezier(.2,.8,.2,1) forwards;}
+  .intro-title .cn{
+    margin-top:10px;font-size:15px;letter-spacing:12px;color:#e5a0a4;font-weight:500;
+    opacity:0;transform:translateY(12px);
+  }
+  .intro-title .cn.run{animation:titleUp .8s 1.8s cubic-bezier(.2,.8,.2,1) forwards;}
+  @keyframes titleUp{to{opacity:1;transform:translateY(0);}}
+
+  .intro-progress{
+    position:absolute;bottom:44px;width:min(70vw,280px);text-align:center;
+  }
+  .bar-track{height:2px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden;}
+  .bar-fill{height:100%;width:0%;background:linear-gradient(90deg,#7a0d13,var(--red),#ff7a80);box-shadow:0 0 12px var(--red);}
+  .pct{margin-top:10px;font-size:11px;color:#8b8e9c;letter-spacing:3px;}
+
+  /* ================= 主页 ================= */
+  .page{position:relative;z-index:2;}
+  header.nav{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:blur(16px);background:rgba(7,8,13,.72);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{max-width:1120px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;}
+  .brand-mini{display:flex;align-items:center;gap:11px;text-decoration:none;color:#fff;}
+  .brand-mini img{width:38px;height:38px;border-radius:10px;box-shadow:0 0 16px rgba(237,28,36,.35);}
+  .brand-mini .t{font-weight:800;letter-spacing:1.5px;font-size:17px;}
+  .brand-mini .s{display:block;font-size:11px;color:var(--muted);letter-spacing:2px;font-weight:400;}
+  .nav-links{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .nav-btn{
+    padding:8px 15px;border-radius:999px;font-size:13px;text-decoration:none;color:#e7e7ec;
+    border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);cursor:pointer;transition:.2s;
+  }
+  .nav-btn:hover{border-color:var(--red);background:rgba(237,28,36,.14);}
+  .nav-btn.primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:600;}
+  .nav-btn.primary:hover{background:#d4141b;}
+
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px;}
+  .hero{padding:76px 0 64px;display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:44px;}
+  .tag-pill{
+    display:inline-flex;align-items:center;gap:8px;padding:6px 13px;border-radius:999px;
+    border:1px solid rgba(237,28,36,.35);background:rgba(237,28,36,.09);color:#ff9ea2;font-size:12px;letter-spacing:1.5px;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--red-bright);box-shadow:0 0 10px var(--red-bright);}
+  .hero h1{margin-top:22px;font-size:clamp(40px,6vw,68px);line-height:1.08;font-weight:900;letter-spacing:1px;}
+  .hero h1 .en{
+    display:block;font-size:clamp(46px,7vw,84px);letter-spacing:3px;
+    background:linear-gradient(180deg,#fff 25%,#ffd0d2 60%,#ed1c24 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero p.lead{margin-top:20px;color:var(--muted);font-size:16px;line-height:1.85;max-width:520px;}
+  .hero-cta{margin-top:32px;display:flex;gap:14px;flex-wrap:wrap;}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    padding:14px 26px;border-radius:14px;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;border:none;transition:.22s;
+  }
+  .btn-red{background:linear-gradient(135deg,#ff2b35,#d41119);color:#fff;box-shadow:0 12px 34px -10px rgba(237,28,36,.65);}
+  .btn-red:hover{transform:translateY(-2px);box-shadow:0 16px 40px -10px rgba(237,28,36,.8);}
+  .btn-ghost{background:rgba(255,255,255,.05);color:#eaeaf0;border:1px solid rgba(255,255,255,.14);}
+  .btn-ghost:hover{background:rgba(255,255,255,.1);border-color:rgba(237,28,36,.5);}
+
+  .hero-visual{display:flex;align-items:center;justify-content:center;perspective:1100px;}
+  .emblem-wrap{position:relative;width:320px;height:320px;display:flex;align-items:center;justify-content:center;}
+  .emblem-ring{position:absolute;inset:0;border-radius:50%;border:1px dashed rgba(237,28,36,.4);animation:spin 28s linear infinite;}
+  .emblem-ring::before{
+    content:'★';position:absolute;top:-13px;left:50%;transform:translateX(-50%);color:var(--red-bright);font-size:22px;text-shadow:0 0 14px var(--red);
+  }
+  .emblem-ring2{position:absolute;inset:24px;border-radius:50%;border:1px solid rgba(255,255,255,.1);animation:spin 20s linear infinite reverse;}
+  .emblem-ring2::after{
+    content:'';position:absolute;bottom:14px;right:14px;width:9px;height:9px;border-radius:50%;background:#ff5962;box-shadow:0 0 12px #ff3340;
+  }
+  .emblem-card{
+    width:214px;height:214px;border-radius:46px;background:#fff;
+    box-shadow:0 30px 70px -18px rgba(237,28,36,.6), 0 0 0 1px rgba(237,28,36,.3);
+    animation:floatY 4.5s ease-in-out infinite;transition:transform .2s ease-out;
+    position:relative;z-index:2;cursor:pointer;
+  }
+  .emblem-card img{width:100%;height:100%;border-radius:46px;display:block;object-fit:contain;}
+  .emblem-glow{position:absolute;bottom:-12px;width:180px;height:28px;border-radius:50%;background:rgba(237,28,36,.35);filter:blur(20px);}
+  @keyframes floatY{0%,100%{transform:translateY(0);}50%{transform:translateY(-12px);}}
+
+  section.block{padding:34px 0 64px;}
+  .sec-head{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:26px;}
+  .sec-head h2{font-size:28px;font-weight:900;letter-spacing:1px;}
+  .sec-head h2 span{color:var(--red-bright);}
+  .sec-head p{color:var(--muted);font-size:14px;}
+
+  .dl-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;}
+  .dl-card{
+    position:relative;background:linear-gradient(160deg,rgba(32,25,31,.92),rgba(17,18,25,.92));
+    border:1px solid rgba(237,28,36,.24);border-radius:22px;padding:28px;overflow:hidden;
+    transition:.25s;display:flex;flex-direction:column;
+  }
+  .dl-card:hover{border-color:rgba(237,28,36,.65);transform:translateY(-3px);box-shadow:0 20px 50px -25px rgba(237,28,36,.5);}
+  .dl-top{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .pkg-num{font-size:13px;font-weight:800;color:#ff8f94;letter-spacing:2px;background:rgba(237,28,36,.12);padding:5px 12px;border-radius:999px;border:1px solid rgba(237,28,36,.28);}
+  .pkg-size{font-size:22px;font-weight:800;color:#fff;}
+  .dl-card h3{margin-top:18px;font-size:21px;font-weight:800;word-break:break-all;line-height:1.45;}
+  .dl-card .desc{margin-top:12px;color:var(--muted);font-size:14px;line-height:1.75;flex:1;}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 22px;}
+  .chip{font-size:12px;padding:4px 10px;border-radius:8px;background:rgba(255,255,255,.06);color:#d6d8e2;border:1px solid rgba(255,255,255,.07);}
+
+  .dl-bar{
+    margin-top:22px;padding:22px 26px;border-radius:20px;background:rgba(237,28,36,.08);
+    border:1px solid rgba(237,28,36,.3);display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;
+  }
+  .dl-bar .info{flex:1;min-width:230px;}
+  .dl-bar .info b{font-size:16px;display:block;}
+  .dl-bar .info small{display:block;margin-top:5px;color:var(--muted);font-size:13px;line-height:1.6;}
+  #dlStatus{color:#ff9ea2;font-size:13px;margin-top:8px;min-height:20px;}
+
+  .guide-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;}
+  .step-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;position:relative;transition:.2s;}
+  .step-card:hover{border-color:rgba(237,28,36,.4);}
+  .step-num{font-size:30px;font-weight:900;color:rgba(237,28,36,.85);line-height:1;}
+  .step-card h4{margin-top:12px;font-size:18px;font-weight:700;}
+  .step-card p{margin-top:10px;color:#bfc3d1;font-size:14px;line-height:1.85;}
+  .code-inline{
+    background:rgba(255,255,255,.08);color:#ffd0d2;padding:1px 6px;border-radius:5px;font-size:13px;word-break:break-all;
+  }
+  .warn{
+    margin-top:20px;padding:16px 20px;border-radius:14px;border:1px solid rgba(255,180,60,.35);
+    background:rgba(255,170,40,.07);color:#ffd596;font-size:14px;line-height:1.75;
+  }
+
+  footer{border-top:1px solid var(--line);padding:32px 24px;text-align:center;color:#7d8090;font-size:13px;line-height:2;}
+
+  @media (max-width:860px){
+    .hero{grid-template-columns:1fr;text-align:center;padding-top:48px;gap:34px;}
+    .hero p.lead{margin-left:auto;margin-right:auto;}
+    .hero-cta{justify-content:center;}
+    .dl-grid,.guide-grid{grid-template-columns:1fr;}
+    .nav-inner{padding:12px 16px;}
+    .brand-mini .s{display:none;}
+    .nav-btn{padding:7px 11px;font-size:12px;}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="starCanvas"></canvas>
+
+<!-- ================= 开场 Logo 动画层 ================= -->
+<div id="introOverlay" aria-label="RUIK STAR 开场动画">
+  <button class="intro-skip" id="skipIntroBtn" type="button">跳过动画 ›</button>
+
+  <div class="stage">
+    <svg class="orbit-svg" viewBox="0 0 380 380">
+      <circle class="orbit-ring" cx="190" cy="190" r="176" transform="rotate(-90 190 190)" />
+      <circle class="orbit-ring2" cx="190" cy="190" r="156" />
+      <g class="orbit-spin" id="orbitSpinG">
+        <text x="190" y="14" text-anchor="middle" font-size="20" fill="#ff2a36">★</text>
+      </g>
+    </svg>
+    <div class="shockwave" id="shockwave"></div>
+
+    <div class="logo-badge" id="introLogo">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SBO2bAAYPowB1lxfijGcqUxlnGa" alt="RUIK STAR Logo">
+      <div class="shine-sweep"></div>
+    </div>
+  </div>
+
+  <div class="intro-title">
+    <div class="en orbitron" id="introEn">RUIK STAR</div>
+    <div class="cn" id="introCn">瑞 克 星</div>
+  </div>
+
+  <div class="intro-progress">
+    <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+    <div class="pct orbitron" id="pctText">0%</div>
+  </div>
+</div>
+
+<!-- ================= 网站主页 ================= -->
+<div class="page">
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand-mini" href="#top">
+        <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SBO2bAAYPowB1lxfijGcqUxlnGa" alt="RUIK STAR">
+        <div>
+          <span class="t orbitron">RUIK STAR</span>
+          <span class="s">瑞克星 · 官方资源站</span>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a class="nav-btn" href="#download">文件下载</a>
+        <a class="nav-btn" href="#guide">解压教程</a>
+        <button class="nav-btn" id="replayNavBtn" type="button">重播动画</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="wrap hero">
+      <div>
+        <div class="tag-pill"><span class="dot"></span> RUIK STAR OFFICIAL RESOURCE</div>
+        <h1>瑞克星<span class="en orbitron">RUIK STAR</span></h1>
+        <p class="lead">机器人仿真工作站与配套环境资源下载中心。下方提供 Win7 防翻车环境组件包与工作站在内的两个压缩包，下载合并解压、一键修复后即可解包运行。</p>
+        <div class="hero-cta">
+          <a class="btn btn-red" href="#download">立即下载文件 ↓</a>
+          <button class="btn btn-ghost" id="replayHeroBtn" type="button">▶ 再看一遍开场动画</button>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="emblem-wrap">
+          <div class="emblem-ring"></div>
+          <div class="emblem-ring2"></div>
+          <div class="emblem-card" id="mainLogoCard" title="点我重播开场动画">
+            <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SBO2bAAYPowB1lxfijGcqUxlnGa" alt="瑞克星红色Logo">
+          </div>
+          <div class="emblem-glow"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 文件下载区 -->
+    <section class="wrap block" id="download">
+      <div class="sec-head">
+        <h2>文件下载 <span>· DOWNLOAD</span></h2>
+        <p>共 2 个压缩包，两个都要下载</p>
+      </div>
+
+      <div class="dl-grid">
+        <div class="dl-card">
+          <div class="dl-top">
+            <span class="pkg-num orbitron">PACKAGE 01</span>
+            <span class="pkg-size orbitron">42.73 MB</span>
+          </div>
+          <h3>学习通上传_第1包_组件和工作站.zip</h3>
+          <p class="desc">主包：包含一键修复脚本、3 个解包组件、系统证书文件，以及「机器人完美」启动器和机器人工作站文件。</p>
+          <div class="chips">
+            <span class="chip">一键修复脚本</span><span class="chip">解包组件 + 证书</span><span class="chip">机器人工作站文件</span>
+          </div>
+          <a class="btn btn-red" href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KEonbaWQOovqqIxeI2Dc6tbRnUh" download="学习通上传_第1包_组件和工作站.zip">↓ 下载第 1 包（42.73 MB）</a>
+        </div>
+
+        <div class="dl-card">
+          <div class="dl-top">
+            <span class="pkg-num orbitron">PACKAGE 02</span>
+            <span class="pkg-size orbitron">65.47 MB</span>
+          </div>
+          <h3>学习通上传_第2包_运行库.zip</h3>
+          <p class="desc">运行库包：包含 .NET Framework 4.7.1 安装包。解压后与第 1 包合并到同一个文件夹里，一键修复脚本会自动调用安装。</p>
+          <div class="chips">
+            <span class="chip">.NET Framework 4.7.1</span><span class="chip">与第 1 包合并使用</span>
+          </div>
+          <a class="btn btn-red" href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IBmhbmXZeoBGWBxJHspcc0kcnOf" download="学习通上传_第2包_运行库.zip">↓ 下载第 2 包（65.47 MB）</a>
+        </div>
+      </div>
+
+      <div class="dl-bar">
+        <div class="info">
+          <b>嫌麻烦？一键把两个包一起下了</b>
+          <small>点击后浏览器会依次启动两个下载。若浏览器弹出「是否允许下载多个文件」，请点击「允许」。</small>
+          <div id="dlStatus"></div>
+        </div>
+        <button class="btn btn-red" id="downloadAllBtn" type="button">↓ 一键下载两个包</button>
+      </div>
+    </section>
+
+    <!-- 解压使用教程 -->
+    <section class="wrap block" id="guide">
+      <div class="sec-head">
+        <h2>解压使用教程 <span>· GUIDE</span></h2>
+        <button class="btn btn-ghost" id="dlTxtGuideBtn" type="button" style="padding:10px 18px;font-size:13px;">↓ 下载文字版小教程</button>
+      </div>
+
+      <div class="guide-grid">
+        <div class="step-card">
+          <div class="step-num orbitron">01</div>
+          <h4>把两个包下到同一个位置</h4>
+          <p>把 <span class="code-inline">第1包</span> 和 <span class="code-inline">第2包</span> 两个 zip 文件都下载到电脑同一个文件夹里（两个 zip 本身不要改名）。</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num orbitron">02</div>
+          <h4>先解压第 1 包</h4>
+          <p>右键 <span class="code-inline">学习通上传_第1包_组件和工作站.zip</span> → 选【解压到当前文件夹】，解压出文件夹 <span class="code-inline">B电脑Win7_一键防翻车包</span>。</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num orbitron">03</div>
+          <h4>再解压第 2 包并合并</h4>
+          <p>右键 <span class="code-inline">学习通上传_第2包_运行库.zip</span> →【解压到当前文件夹】。若提示「目标已包含同名文件夹」，点【是】合并即可。<br>若没弹合并提示：手动打开第2包解压出的文件夹，把里面的 <span class="code-inline">dat_files</span> 文件夹复制粘贴进第1包那个文件夹里合并。</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num orbitron">04</div>
+          <h4>改脚本后缀为 .bat</h4>
+          <p>Win7 文件夹窗口点【组织】→【文件夹和搜索选项】→【查看】→ 取消勾选「隐藏已知文件类型的扩展名」→ 确定。<br>然后把 <span class="code-inline">一键修复环境_把这个文件后缀改成bat.txt</span> 重命名为 <span class="code-inline">一键修复.bat</span>。</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num orbitron">05</div>
+          <h4>双击运行一键修复</h4>
+          <p>双击 <span class="code-inline">一键修复.bat</span>，弹出权限确认框点【是】。脚本会自动导入证书、装解包组件和运行库，并在文件夹里生成 <span class="code-inline">修复结果报告.txt</span>。</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num orbitron">06</div>
+          <h4>双击启动器解包运行</h4>
+          <p>双击 <span class="code-inline">机器人完美 启动器.rspag</span>，弹窗点【完成(F)】即可恢复并运行机器人。<br><b style="color:#ff9ea2;">注意：</b>不要单独先双击 <span class="code-inline">机器人完美.rsstn</span>，它要和启动器放在同一个文件夹里。</p>
+        </div>
+      </div>
+
+      <div class="warn">
+        ⚠️ 重要提醒：一键修复脚本<b>不会重启电脑</b>。如果修复过程中看到提示代码 3010 或弹窗问你要不要重启，<b>一律不要关机/重启</b>，直接继续下一步双击启动器试解包即可；如遇异常可查看文件夹里的「修复结果报告.txt」。
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="orbitron" style="letter-spacing:3px;color:#c8c9d2;font-weight:700;">RUIK STAR · 瑞克星</div>
+    <div>美术作品登记号：赣作登字-2026-F-00149005</div>
+    <div>机器人仿真工作站 · 学习交流使用</div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  const overlay = document.getElementById('introOverlay');
+  const logo = document.getElementById('introLogo');
+  const en = document.getElementById('introEn');
+  const cn = document.getElementById('introCn');
+  const spinG = document.getElementById('orbitSpinG');
+  const wave = document.getElementById('shockwave');
+  const barFill = document.getElementById('barFill');
+  const pctText = document.getElementById('pctText');
+  let timers = [];
+  let rafId = null;
+
+  function clearIntroTimers(){
+    timers.forEach(t => clearTimeout(t));
+    timers = [];
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = null;
+  }
+
+  function closeIntro(){
+    clearIntroTimers();
+    overlay.classList.add('hide');
+    setTimeout(()=>{ overlay.style.display = 'none'; }, 900);
+  }
+
+  function playIntro(){
+    clearIntroTimers();
+    overlay.style.display = 'flex';
+    overlay.classList.remove('hide');
+    // 重置动画类
+    [logo, en, cn].forEach(el => el.classList.remove('reveal','run'));
+    spinG.classList.remove('run');
+    wave.classList.remove('boom');
+    void overlay.offsetWidth;
+
+    timers.push(setTimeout(()=>{ logo.classList.add('reveal'); spinG.classList.add('run'); }, 250));
+    timers.push(setTimeout(()=>{ wave.classList.add('boom'); }, 50));
+    timers.push(setTimeout(()=>{ en.classList.add('run'); }, 200));
+    timers.push(setTimeout(()=>{ cn.classList.add('run'); }, 200));
+
+    // 进度条 3.4 秒走完
+    const start = performance.now();
+    const dur = 3400;
+    function tick(now){
+      const p = Math.min(1, (now - start) / dur);
+      barFill.style.width = (p * 100).toFixed(1) + '%';
+      pctText.textContent = Math.round(p * 100) + '%';
+      if (p < 1) rafId = requestAnimationFrame(tick);
+    }
+    rafId = requestAnimationFrame(tick);
+    timers.push(setTimeout(closeIntro, 3800));
+  }
+
+  document.getElementById('skipIntroBtn').addEventListener('click', closeIntro);
+  document.getElementById('replayNavBtn').addEventListener('click', playIntro);
+  document.getElementById('replayHeroBtn').addEventListener('click', playIntro);
+  document.getElementById('mainLogoCard').addEventListener('click', playIntro);
+  window.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && overlay.style.display !== 'none' && !overlay.classList.contains('hide')) closeIntro();
+  });
+
+  playIntro();
+
+  // 一键下载两个包
+  const u1 = 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KEonbaWQOovqqIxeI2Dc6tbRnUh';
+  const u2 = 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IBmhbmXZeoBGWBxJHspcc0kcnOf';
+  function triggerDownload(url, name){
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(()=>document.body.removeChild(a), 1000);
+  }
+  document.getElementById('downloadAllBtn').addEventListener('click', function(){
+    const st = document.getElementById('dlStatus');
+    st.textContent = '正在启动第 1 包下载…';
+    triggerDownload(u1, '学习通上传_第1包_组件和工作站.zip');
+    setTimeout(()=>{
+      st.textContent = '正在启动第 2 包下载…（如浏览器询问是否允许多个文件下载，请点“允许”）';
+      triggerDownload(u2, '学习通上传_第2包_运行库.zip');
+    }, 1200);
+    setTimeout(()=>{
+      st.textContent = '两个下载任务已发送，请在浏览器下载列表中查看进度。';
+    }, 3500);
+  });
+
+  // 下载文字版小教程（UTF-8 带 BOM，Win7 记事本直接打开不乱码）
+  document.getElementById('dlTxtGuideBtn').addEventListener('click', function(){
+    const text = [
+      'RUIK STAR 瑞克星 · 机器人工作站解压使用小教程',
+      '====================================================',
+      '',
+      '【文件清单】共两个压缩包，两个都要下载：',
+      '1. 学习通上传_第1包_组件和工作站.zip（42.73 MB）',
+      '2. 学习通上传_第2包_运行库.zip（65.47 MB）',
+      '',
+      '【操作步骤】',
+      '第1步：把上面两个 zip 下载到电脑同一个文件夹里（不要改 zip 文件名）。',
+      '第2步：右键“学习通上传_第1包_组件和工作站.zip” → 解压到当前文件夹，得到文件夹“B电脑Win7_一键防翻车包”。',
+      '第3步：右键“学习通上传_第2包_运行库.zip” → 也解压到当前文件夹。如果提示合并同名文件夹，点“是”。',
+      '      （如果没弹合并提示：打开第2包解压出的文件夹，把里面的 dat_files 文件夹复制粘贴进第1包的那个文件夹里，选合并/替换。）',
+      '第4步：改后缀。Win7 打开文件夹窗口 → 左上角【组织】→【文件夹和搜索选项】→【查看】→ 取消勾选“隐藏已知文件类型的扩展名”→ 确定。',
+      '      然后把里面的“一键修复环境_把这个文件后缀改成bat.txt”重命名为：一键修复.bat',
+      '第5步：双击运行“一键修复.bat”，弹窗点【是】，等它自动安装组件、证书和运行库，完成后会生成“修复结果报告.txt”。',
+      '      注意：脚本不会重启电脑！如果提示 3010 或询问重启，千万不要关机/重启，直接做第6步。',
+      '第6步：双击“机器人完美 启动器.rspag”，弹窗点【完成(F)】即可恢复并运行工作站。',
+      '',
+      '【注意】不要单独先双击“机器人完美.rsstn”，它要和启动器放在同一个文件夹里。',
+      ''
+    ].join('\r\n');
+    const blob = new Blob(['\ufeff' + text], {type:'text/plain;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = '瑞克星工作站_使用小教程.txt';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(()=>{ document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+  });
+
+  // 背景星尘 Canvas
+  const c = document.getElementById('starCanvas');
+  const ctx = c.getContext('2d');
+  let W, H, stars = [];
+  function resize(){
+    W = c.width = window.innerWidth;
+    H = c.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+  for (let i=0;i<80;i++){
+    stars.push({
+      x: Math.random()*W, y: Math.random()*H,
+      r: Math.random()*1.5 + 0.4,
+      vy: -(Math.random()*0.25 + 0.06),
+      vx: (Math.random()-0.5)*0.15,
+      red: Math.random() < 0.35,
+      a: Math.random()*0.6 + 0.15
+    });
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    for (const s of stars){
+      s.x += s.vx; s.y += s.vy;
+      if (s.y < -5){ s.y = H + 5; s.x = Math.random()*W; }
+      if (s.x < -5) s.x = W+5; if (s.x > W+5) s.x = -5;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+      ctx.fillStyle = s.red ? 'rgba(237,28,36,'+s.a+')' : 'rgba(255,255,255,'+(s.a*0.55)+')';
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+</script>
+</body>
+</html>
