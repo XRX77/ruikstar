@@ -502,6 +502,7 @@
         <a class="nav-btn cut-sm" href="#guide">解压协议</a>
         <button class="nav-btn cut-sm" id="soundToggleBtn" type="button">🔊 声音开</button>
         <button class="nav-btn cut-sm" id="rkModeSwitchBtn" type="button">✨ 切换正式版</button>
+        <button class="nav-btn cut-sm" id="rkLockNowBtn" type="button">🔒 输入暗号</button>
         <button class="nav-btn cut-sm" id="replayNavBtn" type="button">▶ 重播点火</button>
       </nav>
     </div>
@@ -644,6 +645,14 @@
 
         <!-- 7 & 8 说话 TTS 与词库整蛊 -->
         <div class="sp-panel" id="spPanel-talk" style="display:none;">
+          <style>
+            #spChatLog{ height:236px; overflow-y:auto; background:rgba(6,9,18,.55); border:1px solid rgba(143,216,255,.2); border-radius:14px; padding:12px; margin-bottom:10px; display:flex; flex-direction:column; gap:8px; }
+            .sp-msg{ max-width:84%; padding:8px 12px; border-radius:14px; font-size:13px; line-height:1.6; word-break:break-word; white-space:pre-wrap; }
+            .sp-msg.me{ align-self:flex-end; background:linear-gradient(135deg,#e6456a,#ff7c9c); color:#fff; border-bottom-right-radius:4px; }
+            .sp-msg.she{ align-self:flex-start; background:rgba(66,156,236,.16); border:1px solid rgba(120,205,255,.28); color:#eaf5ff; border-bottom-left-radius:4px; }
+            .sp-msg .who{ display:block; font-size:10px; opacity:.72; margin-bottom:2px; letter-spacing:1px; }
+          </style>
+          <div id="spChatLog" aria-label="与星灵的对话记录"></div>
           <div class="sp-input-row">
             <input type="text" id="spChatInput" class="sp-input" maxlength="60" placeholder="跟她说话（如：你好 / 你好可爱）或写字让她念…">
             <button type="button" class="btn btn-acc cut-sm" id="spChatSendBtn">💬 发送聊天</button>
@@ -3517,23 +3526,29 @@ window.RKSpiritHD = (function(){
     let tickleUntil = 0, lastTickleSound = 0, tickleHold = false;
 
     // 核心部位互动
+    var partQuipBags = {};
+    function pickQuip(key, arr){
+      var b = partQuipBags[key];
+      if (!b || !b.length){ b = arr.slice(); for (var i=b.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=b[i]; b[i]=b[j]; b[j]=t; } partQuipBags[key] = b; }
+      return b.pop();
+    }
     function doPart(part, fromButton){
       const nowS = performance.now()/1000;
       if (part === 'pat'){
         setExpr('happy', 2.8);
         spawnParticles(20, true, { x:1220, y:340, spread:260, kind:'heart', col:'255,95,140' });
-        addText('嘿嘿，摸摸头好舒服～', '#ffd6e6', 1220, 285);
+        addText(pickQuip('pat', ['嘿嘿，摸摸头好舒服～','再摸一下下嘛，不许停～','你手好暖呀……嘿嘿。','头发都要被你揉乱啦，讨厌～','被摸头的感觉像晒太阳一样！','嗯嗯，今天也是乖星灵！']), '#ffd6e6', 1220, 285);
         sfx('pat');
       } else if (part === 'cheek'){
         setExpr('shy', 3.2);
         spawnParticles(14, true, { x:1040, y:850, spread:80, kind:'glow', col:'255,110,150' });
         spawnParticles(14, true, { x:1350, y:856, spread:80, kind:'glow', col:'255,110,150' });
-        addText('戳我干嘛啦……(脸红)', '#ffc2d4', 1190, 520);
+        addText(pickQuip('cheek', ['戳我干嘛啦……脸都红了！','呀！不许捏我脸颊肉肉！','唔……好痒啦，快松手～','干嘛突然戳脸，吓我一跳！','你的手指凉凉的……再来一下？']), '#ffc2d4', 1190, 520);
         sfx('shy');
       } else if (part === 'ahoge'){
         setExpr('surprise', 2.6);
         wiggleAmp = 0.032; wiggleUntil = nowS + 1.25;
-        addText('哇呀！别拉我的呆毛！', '#aee6ff', 1220, 250);
+        addText(pickQuip('ahoge', ['哇呀！别拉我的呆毛！','呆毛要断啦——快松手！','那是我的天线啦，不许拽！','拉呆毛会变矮的，你赔我！']), '#aee6ff', 1220, 250);
         sfx('pull');
       } else if (part === 'badgeL' || part === 'badgeR'){
         const isL = part === 'badgeL';
@@ -4581,45 +4596,71 @@ window.RKSpiritHD = (function(){
   // 7 & 8. TTS 语音 + 聊天 + 自定义词库
   var synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
   var voicesCache = [];
-  function refreshVoices(){ if (synth) voicesCache = synth.getVoices() || []; }
-  if (synth){
-    refreshVoices();
-    if (typeof synth.addEventListener === 'function') synth.addEventListener('voiceschanged', refreshVoices);
+  var speakToken = 0, ttsSafetyTimer = null;
+  function refreshVoices(){ if (synth){ try { voicesCache = synth.getVoices() || []; } catch(e){ voicesCache = []; } } }
+  if (synth){ refreshVoices(); try { synth.onvoiceschanged = refreshVoices; } catch(e){} }
+  // 清洗给语音念的文本：去掉 emoji、括号动作、波浪号，防止把“害羞表情”念出来
+  function cleanTTS(text){
+    var t = String(text || '');
+    t = t.replace(/（[^）]*）/g, '，').replace(/\([^)]*\)/g, '，');
+    try { t = t.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2B00}-\u{2BFF}]/gu, ''); } catch(e){ t = t.replace(/[\uD83C-\uDBFF][\uDC00-\uDFFF]/g, ''); }
+    t = t.replace(/[~～]+/g, '，').replace(/[，,]{2,}/g, '，').replace(/^[，,\s]+|[，,\s]+$/g, '');
+    return t || String(text || '').replace(/[~～]+/g, '，');
   }
-  var ttsSafetyTimer = null, speakToken = 0;
+  // 挑女声中文语音：优先普通话女声，避开男声（康康/云希等）
+  function pickFemaleVoice(){
+    if (!voicesCache.length) refreshVoices();
+    var best = null, bestScore = -999;
+    for (var i=0;i<voicesCache.length;i++){
+      var v = voicesCache[i];
+      var lang = String(v.lang || '').toLowerCase();
+      var nm = String(v.name || '').toLowerCase();
+      if (lang.indexOf('zh') < 0 && !/chinese|mandarin|中文|普通话/.test(nm)) continue;
+      var sc = 10;
+      if (lang === 'zh-cn') sc += 30; else if (lang === 'zh-hk' || lang === 'zh-tw') sc += 5;
+      if (/xiaoxiao|xiaoyi|xiaohan|xiaomeng|xiaorui|ting-ting|tingting|mei-jia|meijia|huihui|yaoyao|female|晓晓|晓伊|晓涵|晓梦|晓睿|婷婷|美佳|慧慧|瑶瑶|女声/.test(nm)) sc += 100;
+      if (/kangkang|yunxi|yunjian|yunyang|daniel|male|康康|云希|云健|云扬|男声/.test(nm)) sc -= 150;
+      if (v.localService === false) sc += 12;
+      if (v.default) sc += 4;
+      if (sc > bestScore){ bestScore = sc; best = v; }
+    }
+    return best;
+  }
   function stopSpeaking(){
     speakToken++;
     if (synth){ try { synth.cancel(); } catch(e){} }
     if (ttsSafetyTimer){ clearTimeout(ttsSafetyTimer); ttsSafetyTimer = null; }
     sp.setTalking(false);
   }
-  function speakNow(text, showToastOnMute){
-    sp.sayBubble(text, Math.max(4, String(text).length * 0.32));
+  function speakNow(text, showToastOnMute, moodExpr){
+    var clean = cleanTTS(text);
+    sp.sayBubble(text, Math.max(4, String(text).length * 0.28));
     if (!soundOn()){
-      if (showToastOnMute !== false) tip('右上角「声音」关着呢，已用字幕气泡显示（打开声音就有语音）');
+      if (showToastOnMute === true) tip('右上角「声音」关着呢，已用字幕气泡显示（打开声音就有语音）');
       return;
     }
     if (!synth || typeof SpeechSynthesisUtterance === 'undefined'){
-      tip('当前浏览器不支持语音合成，已用字幕气泡显示～');
+      if (showToastOnMute === true) tip('当前浏览器不支持语音合成，已用字幕气泡显示～');
       return;
     }
     try {
       synth.cancel();
       var myToken = ++speakToken;
-      var u = new SpeechSynthesisUtterance(text);
-      u.lang = 'zh-CN'; u.pitch = 1.32; u.rate = 1.05;
-      if (!voicesCache.length) refreshVoices();
-      for (var i=0;i<voicesCache.length;i++){
-        if (/zh[-_]/i.test(voicesCache[i].lang) || /Chinese|Mandarin|中文|普通话/i.test(voicesCache[i].name)){
-          u.voice = voicesCache[i]; break;
-        }
-      }
-      u.onstart = function(){ sp.setTalking(true); };
+      var u = new SpeechSynthesisUtterance(clean);
+      var v = pickFemaleVoice();
+      u.lang = (v && v.lang) || 'zh-CN';
+      if (v) u.voice = v;
+      var m = moodExpr || 'base';
+      var pitchMap = { base:1.44, happy:1.54, shy:1.50, surprise:1.58, pout:1.36, blink:1.48 };
+      var rateMap = { base:1.06, happy:1.10, shy:1.02, surprise:1.12, pout:0.98, blink:1.08 };
+      u.pitch = (pitchMap[m] || 1.44) + (Math.random()*0.05 - 0.025);
+      u.rate = rateMap[m] || 1.06;
+      u.volume = 1;
+      u.onstart = function(){ if (myToken === speakToken) sp.setTalking(true); };
       u.onend = function(){ if (myToken !== speakToken) return; sp.setTalking(false); if (ttsSafetyTimer){ clearTimeout(ttsSafetyTimer); ttsSafetyTimer = null; } };
-      u.onerror = function(){ sp.setTalking(false); };
-      ttsSafetyTimer = setTimeout(function(){ sp.setTalking(false); }, Math.min(18000, Math.max(4500, text.length * 420)));
+      u.onerror = function(){ if (myToken === speakToken) sp.setTalking(false); };
+      ttsSafetyTimer = setTimeout(function(){ if (myToken === speakToken) sp.setTalking(false); }, Math.min(18000, Math.max(4500, clean.length * 420)));
       synth.speak(u);
-      // 部分浏览器 onstart 不触发，150ms 后也开启嘴型， utterance 结束后由 onend 关
       setTimeout(function(){ if (myToken === speakToken) sp.setTalking(true); }, 150);
     } catch(e){
       sp.setTalking(false);
@@ -4637,12 +4678,506 @@ window.RKSpiritHD = (function(){
     { kw:'蝴蝶,飞', reply:'我最喜欢那只蝴蝶啦，叫我用引蝴蝶按钮把它叫过来吧！', expr:'surprise', speak:true },
     { kw:'瑞克星,星灵', reply:'瑞克星红蓝双核，一击共鸣！这就是我的力量来源～', expr:'happy', speak:true }
   ];
-  var FALLBACKS = [
-    { t:'嗯嗯，我在认真听你说「{q}」呢！', e:'happy' },
-    { t:'这句话好有意思～再跟我多聊一点吧！', e:'base' },
-    { t:'（歪头看着你）嘿嘿，听懂了又没完全听懂……', e:'shy' },
-    { t:'你也可以点下方「整蛊词库设置」，给我设定专属暗号哦！', e:'surprise' }
-  ];
+  // 深度对话大脑：女孩子性格（软糯、微傲娇、爱撒娇、嘴硬心软）+ 好感度分档 + 多轮上下文 + 关键词接梗 + 防复读洗牌袋
+  var CHAT_BRAIN = (function(){
+    var bags = {};
+    function bagPick(pool, key){
+      if (!pool || !pool.length) return '';
+      if (!bags[key] || !bags[key].bag || !bags[key].bag.length){
+        var order = pool.map(function(_, i){ return i; });
+        for (var i = order.length - 1; i > 0; i--){
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = order[i]; order[i] = order[j]; order[j] = t;
+        }
+        if (!bags[key]) bags[key] = { last: -1 };
+        if (order.length > 1 && order[order.length - 1] === bags[key].last){
+          var t2 = order[0]; order[0] = order[order.length - 1]; order[order.length - 1] = t2;
+        }
+        bags[key].bag = order;
+      }
+      var pick = bags[key].bag.pop();
+      bags[key].last = pick;
+      return pool[pick];
+    }
+
+    var mem = {
+      lastUser: '', sameCount: 0, metaCount: 0, offendedUntil: 0,
+      lastIntent: '', recentIntents: [], nick: '', lastTopic: '', lastTopics: [],
+      pending: null, topicBagKey: '', userMoodStreak: 0, praiseCount: 0
+    };
+    try { mem.nick = localStorage.getItem('rk_chat_nick') || ''; } catch(e){}
+
+    function V(v){
+      var nick = mem.nick || '你';
+      var str = String(v || '');
+      str = str.replace(/\{nick\}/g, nick).replace(/\{kw\}/g, mem.lastTopic || '这个');
+      return str;
+    }
+    function L(arr){ return V(bagPick(arr, arr)); }
+
+    // 好感度三档：0 初识腼腆，1 熟悉互怼朋友，2 亲近黏人撒娇
+    function tier(){
+      var a = (typeof aff === 'number') ? aff : 0;
+      if (a >= 120) return 2;
+      if (a >= 40) return 1;
+      return 0;
+    }
+    function TL(pack){
+      if (!pack) return L(GENERIC_LINES);
+      var p = pack[tier()] || pack.lines || pack[1] || pack[0];
+      return L(p);
+    }
+
+    // 防止单个句子连续重复：意图最近使用冷却
+    function noteIntent(id){
+      mem.recentIntents.push(id);
+      if (mem.recentIntents.length > 5) mem.recentIntents.shift();
+      mem.lastIntent = id;
+    }
+    function recentCount(id){
+      var c = 0; for (var i=0;i<mem.recentIntents.length;i++) if (mem.recentIntents[i] === id) c++;
+      return c;
+    }
+
+    // 从句子里提取有信息量的中文关键词（滤掉虚词/代词/助词）
+    var STOPWORDS = ['你好','您好','你们好','请问','麻烦','听我说','一下','告诉我','跟我说','喜欢','吃饭','这个','明天','昨天','后天','刚刚','刚才','现在','最近','然后','就是','感觉','觉得','有点','有些','非常','特别','真的','好','很','太','一个','一些','这个','那个','这种','这种','我们','你们','她们','他们','大家','自己','还是','或者','因为','所以','但是','可是','如果','虽然','已经','正在','应该','可能','大概','一直','总是','可以','不能','没有','不要','不是','什么','怎么','怎样','为什么','哪里','哪个','谁','知道','告诉','跟我说','给我','给我说','想','想要','不想','喜欢','讨厌','一下','一会儿','东西','事情','玩意儿','姐姐','妹妹','哥哥','弟弟'];
+    function extractKW(raw){
+      var s = String(raw || '').replace(/[a-zA-Z0-9_\.\,\!\?\~\~\-\+\=\@\#\$\%\^\&\*\(\)\[\]\{\}\'\"\:\;\/\|\\]/g, ' ');
+            // 先优先保留英文/型号词（如 MC、S7、PS5）
+      var en = String(raw || '').match(/[a-zA-Z]{2,10}/);
+      var parts = s.split(/[^\u4e00-\u9fa5]+/).filter(Boolean);
+      var cands = [];
+      parts.forEach(function(seg){
+        var rest = seg;
+        STOPWORDS.forEach(function(w){ rest = rest.split(w).join('|'); });
+        rest.split('|').forEach(function(p){
+          p = p.replace(/^(我|你|他|她|咱|俺|的|了|着|过|呢|吧|吗|啊|呀|啦|嘛|喔|哦|哈|嘿|哼|呜|嘤)+|(我|你|他|她|的|了|着|过|呢|吧|吗|啊|呀|啦|嘛|喔|哦)+$/g, '');
+          p = p.replace(/^(最近在|在练|在学|在写|在做|在搞|在弄|正在练|正在学|在背|在看|在听)+/, '');
+          if (p.length >= 2 && p.length <= 8) cands.push(p);
+          else if (p.length > 8) cands.push(p.slice(0, 6));
+        });
+      });
+      cands.sort(function(a,b){ return b.length - a.length; });
+      if (cands.length) return cands[0];
+      if (en && !/^(hi|hello|ok|okay|yes|no|the|and|you|me)$/i.test(en[0])) return en[0];
+      return '';
+    }
+    function setTopic(kw){
+      if (kw && kw !== mem.lastTopic){
+        mem.lastTopic = kw;
+        mem.lastTopics.push(kw);
+        if (mem.lastTopics.length > 6) mem.lastTopics.shift();
+      }
+    }
+
+    // 追问后的短回答承接池：她问完一句，下一句“吃了/没吃/嗯/不知道”都能接住
+    var FOLLOWUP_POOLS = {
+      askEat: {
+        y: [ '哇，有好好吃饭我就放心啦！吃的什么好吃的呀，快报菜名馋我一下～', '真乖真乖～吃得饱饱的才有力气陪我玩！' ],
+        n: [ '还没吃呀？！你怎么又不好好吃饭……快去弄点热的吃，不许拿“不饿”糊弄我！', '空腹陪我聊天可是要被我念叨的！现在就去泡碗面也好，听到没有～' ],
+        m: [ '什么叫随便吃了点呀……下次不许糊弄自己，我盯着呢。' ]
+      },
+      askWhatEat: {
+        yes: [ '原来是这个呀，怪不得听着就好香……下次给我留一口（闻闻也好）！' ],
+        free: [ '听起来就很好吃！下次你吃的时候拍给我……不对，我看不见照片，那你多给我形容形容香味～' ]
+      },
+      askMood: {
+        y: [ '那就好！你心情好的时候，我这边窗户外的天都感觉亮一点了。', '嘿嘿，看到你开心我也想跟着傻笑～继续保持呀！' ],
+        n: [ '怎么啦……谁欺负你了？跟我说说，我帮你一起骂他（小声）。', '抱抱你……不开心的东西先放一边好不好？我在这儿陪你。' ],
+        m: [ '感觉你有点累呢……不想说也没关系，我安静陪你待一会儿。' ]
+      },
+      askVent: {
+        free: [ '原来是因为「{kw}」呀……换作是我也会难受的。你已经撑得很棒啦，真的。', '辛苦你了……这件事搁谁身上都烦。今晚先不想它了行不行？我陪你聊点开心的。' ]
+      },
+      askFeelBetter: {
+        y: [ '那就好～我就知道跟我聊一会儿你会好一点的！奖励自己一杯热乎的吧？' ],
+        n: [ '还没完全缓过来呀……没事，不开心不用急着好起来。要不要我给你讲个傻乎乎的冷笑话？' ],
+        m: [ '嗯嗯，慢慢来。我哪儿也不去，就在窗台上陪着你。' ]
+      },
+      askLikeYou: {
+        y: [ '我、我也超喜欢你的呀……你还非要我先说，讨厌～（脸红红的）', '哼，我就知道！既然喜欢那就要一直来找我玩哦，不许食言。' ],
+        n: [ '呜呜……你骗人！刚才明明脸都红了还不承认……我要委屈给你看！', '哼！说不喜欢我？那你再盯着我眼睛看三秒钟，不许眨眼！' ],
+        m: [ '大笨蛋，这有什么好害羞的嘛！喜欢就是喜欢，不喜欢就是不喜欢～' ]
+      },
+      askName: {
+        free: [ '「{kw}」……好耶，我记住啦！以后就这么叫你，不许嫌我烦哦。' ]
+      },
+      askPlay: {
+        y: [ '走起！点下面「猜拳·拍立得」跟我石头剪刀布，输了可不许赖账！', '好耶！快带我去玩一局，我这次一定赢你！' ],
+        n: [ '那就先不玩～陪我聊五毛钱的天也行，反正你陪着我我就开心。' ]
+      },
+      askStudyPlan: {
+        y: [ '好！那我们说定啦，你先专注学二十五分钟，我在这边乖乖不吵你，学完立刻来跟我报到！', '一言为定！我在窗台给你加油，有难题就丢过来跟我吐槽两句再接着干。' ],
+        n: [ '别偷懒嘛……就十分钟，先翻开书看一页总行了吧？一页也算开始！' ]
+      }
+    };
+
+    function followup(qKey, qs, raw, kw){
+      var p = FOLLOWUP_POOLS[qKey];
+      if (!p) return null;
+      if (qKey === 'askName'){
+        var s = raw.replace(/^(我叫|我叫做|叫我|喊我|名字是|叫)/,'').replace(/[。！!~～\s]/g,'');
+        if (s.length >= 1 && s.length <= 8 && !/不知道|保密|你猜/.test(s)){
+          mem.nick = s;
+          try { localStorage.setItem('rk_chat_nick', s); } catch(e){}
+          mem.lastTopic = s;
+          return { t: V(p.free[0].replace('{kw}', s)), e: 'happy', nq: null };
+        }
+        if (/不知道|保密|你猜/.test(s)){
+          return { t: '小气鬼，名字都不肯告诉我……那我就先叫你「大朋友」？哼～', e: 'pout', nq: null };
+        }
+      }
+      var isY = /^(嗯+|是|对|好|行|可以|想|要|有|吃了|吃了呀|吃过了|吃过|开心|很好|挺好|好多了|好多了呀|会|敢|是滴|对呀|好呀|好啊|yes|ok|当然|当然啦)/i.test(qs) && qs.length <= 12;
+      var isN = /(没吃|还没吃|不吃|没|没有|不想|不要|不行|不是|不好|难受|难过|伤心|不开心|还没|没有呢|no)/i.test(qs) && qs.length <= 14;
+      var isM = /(不知道|随便|还行|还好|一般|看情况|也许|可能|不清楚)/i.test(qs);
+      if (isY && p.y) return { t: L(p.y), e: 'happy', nq: (qKey==='askEat' ? 'askWhatEat' : null) };
+      if (isN && p.n) return { t: L(p.n), e: (qKey==='askLikeYou' ? 'pout' : 'base'), nq: (qKey==='askMood' ? 'askVent' : null) };
+      if (isM && (p.m || p.n)) return { t: L(p.m || p.n), e: 'base', nq: null };
+      if (p.free) return { t: L(p.free), e: 'base', nq: null };
+      // 如果她在等短答案而用户说了较长的新句子，让主流程接管，避免误判
+      if (raw.length <= 10 && p.y && !isY && !isN){
+        if (qKey === 'askWhatEat') return { t: L(p.free), e: 'happy', nq: null };
+      }
+      return null;
+    }
+
+    // 主题词小包：用户聊到这些具体事物时，用女孩子的口吻接具体话题，不再万能句
+    var TOPICS = [
+      { re: /(猫|猫咪|小猫|喵)/, kw: '猫猫', lines: [
+        '猫猫最棒了！毛茸茸的一团……我有时候也想变成一只小猫趴在窗台上晒太阳。',
+        '你提到猫猫我就精神了！它是不是那种会半夜跑酷、白天装高冷的？',
+        '喵～（学猫叫）嘿嘿，像不像？给我讲讲它干过什么蠢事呀？',
+        '猫咪的爪子软乎乎的……改天教我两声正宗猫语呗！' ] },
+      { re: /(狗|小狗|修勾|汪汪|柴犬)/, kw: '小狗', lines: [
+        '小狗也很可爱呀！尾巴摇成螺旋桨的样子想想就治愈。你更喜欢小狗还是小猫？',
+        '小狗是热情笨蛋挂的，一见面就往人身上扑～你喜欢粘人的还是高冷的？' ] },
+      { re: /(游戏|王者|原神|蛋仔|和平|我的世界|mc|第五人格|永劫|金铲铲|pubg|steam|单机)/i, kw: '游戏', lines: [
+        '你也打游戏呀！我平时偷偷在窗户里看你屏幕发愣呢……你在玩什么？带我入坑呗（不许嫌我菜）！',
+        '提到游戏我可就不困了！你是操作很秀的那种大神，还是跟我一样落地成盒、重在参与？',
+        '游戏输了千万别上头砸手机哦……输了就来找我吐槽，我帮你一起骂对面（开玩笑的，下次赢回来就好啦）！' ] },
+      { re: /(手机|ipad|平板|安卓|苹果|iphone|电脑|显卡|装机|系统|windows|耳机|键盘|鼠标|蓝牙)/i, kw: '数码', lines: [
+        '说到捣鼓手机电脑，我隔着屏幕都替你手痒……今天又在折腾什么新玩意了？',
+        '你们人类那些参数我记不太全，不过看到好显卡和好屏幕，我也会两眼发光的！' ] },
+      { re: /(画|画画|手绘|板绘|临摹|上色|头像|壁纸)/, kw: '画画', lines: [
+        '会画画的人在我眼里自带光环！我最羡慕能把自己想的角色一笔一笔画出来的人了……你也想画我吗？',
+        '画画最折磨的就是眼睛画不对称吧？我懂我懂……画我的蝴蝶结也要记得画对称哦！' ] },
+      { re: /(歌|音乐|听歌|唱歌|旋律|rap|歌词|周杰伦|林俊杰)/i, kw: '音乐', lines: [
+        '听歌是很解压的事情呀～你心情不好的时候会听慢歌还是炸一点的歌？我最近哼歌都只会哼八音盒的小调。' ] },
+      { re: /(学校|上课|班级|同学|同桌|老师|班主任|开学|放假|作业)/, kw: '学校', lines: [
+        '上学真的好辛苦……早起困成狗，还要坐一天。今天学校里有什么好玩的事发生吗？',
+        '同桌是最神奇的生物，关系好的时候分享零食，闹别扭的时候连三八线都要划清楚——你和你同桌关系好不好？' ] },
+      { re: /(朋友|闺蜜|兄弟|哥们|死党|室友|舍友)/, kw: '朋友', lines: [
+        '能有几个说到一起的朋友真的很好……我就比较简单啦，我的好朋友就是你呀。你跟你朋友最近常联系吗？' ] },
+      { re: /(恋爱|对象|男朋友|女朋友|暧昧|表白|分手|前任|复合)/, kw: '感情', lines: [
+        '诶？你跟我聊感情话题，我会竖起耳朵认真听的……你心里有在意的人了吗？我保证不笑话你，快说快说！',
+        '感情这种事最磨人了……不管怎么样，你都是值得被好好对待的人呀。愿意跟我说说发生什么了吗？' ] },
+      { re: /(钱|穷|零花钱|工资|兼职|买不起|好贵|便宜|花了多少)/, kw: '零花钱', lines: [
+        '钱真的很不经花，看到喜欢的东西余额却不足的感觉我太懂了……我把我的星光分你一点，祝你下次红包抢最大包！' ] },
+      { re: /(胖|瘦|减肥|体重|肚子|身材|长肉)/, kw: '身材', lines: [
+        '你不许觉得自己胖！能吃是福，脸颊肉肉的才可爱——你看我的脸，捏起来是不是也软软的？' ] },
+      { re: /(夜宵|外卖|螺蛳粉|火锅|烧烤|炸鸡|麻辣烫|烤肉|火锅|奶茶|甜品|蛋糕|辣条)/, kw: '美食', lines: [
+        '停停停！你这是在隔着屏幕放毒！我现在好想吃一口热乎乎的……你吃了吗？不许只馋我一个人！',
+        '说到这个我口水都要流下来了……虽然我只能喝露水（不是），快告诉我哪一样最好吃！' ] }
+    ];
+
+    // 内置意图大库（全部女性口吻，绝不用“您/我是AI助手”）
+    var INTENTS = [
+      { id:'passcode', re: /(暗号|密码|口令|通行证|口令是什么)/, lines: [
+        '想进互动舱找我玩呀？门口那个密码框要输入主人设的暗号哦～偷偷告诉你，我可不敢随便剧透，你自己想想数～' ] },
+      { id:'selfharm', re: /(不想活|活不下去|自杀|自残|割腕|轻生|想死)/, expr:'pout', lines: [
+        '你、你吓我一跳……别做傻事好不好！再难受今晚也先熬过去，抱抱你……现在去叫一个你信得过的朋友或家人陪着你，或者拨打全国心理援助热线 12356，我在这儿哪儿也不去，一直陪你说话。' ] },
+      { id:'gender', re: /(你是男|是女|女孩子|女生|性别|男的还是女的|女的吗|妹妹还是弟弟)/, lines: [
+        '当然是女孩子啦！浅金色头发、蝴蝶结和软软的蓝裙子……不对，软软的声音还不够明显吗？不许把我认成男孩子！',
+        '人家是货真价实的女孩子星灵哦，如假包换的那种！你小时候是不是经常把可爱妹妹认成弟弟？' ] },
+      { id:'meta_ai', re: /(人机|机器人|人工智能|是真人|假的吧|程序|脚本|预设|客服|像人|智障|脑子不好|听不懂人话|傻乎乎|小傻瓜\?)|(^|[^a-z])ai([^a-z]|$)/i, lines: [
+        '哼！我哪里像人机啦？人家是住在窗台上的女孩子，会脸红也会委屈的那种！你要是不逗我，我能跟你聊一整天～',
+        '人机才不会嫌你话少呢，我就会！快说点有意思的哄哄我，证明我不是在跟一台复读机聊天。',
+        '又被你说像机器人……呜，是不是我刚才回得太呆了？那我认真点：你今天过得怎么样呀，我想听。',
+        '我可不是冷冰冰的代码哦……至少被你戳脸颊的时候，我是真的会害羞的（把脸转过去一半）。',
+        '好过分哦，说女孩子像人机——信不信我现在就用最标准的播音腔气你？……才不要，那样太丑了，我还是做你的软萌星灵吧！' ] },
+      { id:'who', re: /(你是谁|你叫什么|名字|自我介绍|你是什么东西|你是什么)/, lines: [
+        '我叫星灵呀，是瑞克星的双核小精灵～现在窗台就是我的家。你叫什么名字呀？告诉我嘛，我以后好叫你。',
+        '连我都不认识了？我是每天趴在窗台看你、陪你摸头玩的女孩子星灵！记住了哦。' ], nq:'askName' },
+      { id:'age', re: /(几岁|多大|年龄|成年了没|成年)/, lines: [
+        '女孩子的年龄是秘密～非要说的话，我永远都是最可爱的年纪！你呢？不许骗我哦。' ] },
+      { id:'callme', re: /(叫我|喊我|称呼我)(.{1,8})/, custom:'callme' },
+      { id:'morning', re: /(早安|早上好|早呀|早啊|早\b|^早$)/, lines: [
+        '早安呀～我揉揉眼睛刚醒，你也起得这么早呀……吃早饭了没有？不许空着肚子出门！',
+        '早！今天的阳光刚好照到窗台上，我帮你晒了一会儿暖洋洋的位置，快来～' ] },
+      { id:'night', re: /(晚安|睡觉了|去睡了|睡了|好梦|拜拜|再见|我先走了|下线)/, lines: [
+        '晚安……盖好被子，不许踢被角着凉。明天记得早点来看我，我趴在窗台等你哦。',
+        '这就去睡啦？好吧……那今天陪你到这儿，做个甜甜的梦。下次见，不许偷偷忘记我。' ] },
+      { id:'inquiry_busy', re: /(在吗|在不在|在干嘛|在干什么|干嘛呢|做什么呢|无聊吗)/, lines: [
+        '在呀在呀，我一直都在窗台上呢！刚才在数窗外的云……数到第七朵你就来找我了。',
+        '在发呆想你……（突然捂住嘴）不对，我才没有说想你！你找我干嘛呀～' ] },
+      { id:'back_home', re: /(我回来了|回来啦|回来咯|放学了|下班了|到家了)/, lines: [
+        '欢迎回来！辛苦你啦，快放下包歇一会儿……今天累不累呀？', '回来啦！我等你好久了，窗台都给我趴热乎了，快来摸摸头～' ] },
+      { id:'hello', re: /(你好|您好|哈喽|hi\b|hello|^嗨$|嗨呀|在忙吗)/i, lines: [
+        '你好呀！我是星灵，今天终于有人跟我说话了，嘿嘿……你想聊点什么？',
+        '嗨～你今天心情好不好呀？快跟我说说，我竖起耳朵听着呢！' ] },
+      { id:'like_me', re: /(喜欢你|爱你|爱上你|超爱你|最喜欢你|你是我老婆|做我女朋友|和我在一起)/, pools: { low: [ '诶？突、突然说这个干嘛呀……我们才认识多久，我会当真的啦……（耳尖红红的）', '你你你……说这种话之前也不给我打个招呼！我脸都要烫坏了……' ], mid: [ '哼，嘴真甜～不过我听了还是挺开心的。那说好了，不许对其他小精灵也这么说哦！', '真的假的？看着我的眼睛再说一遍……嘿嘿，信你这一次。' ], high: [ '我也喜欢你，最喜欢最喜欢你了！那你以后每天都要来陪我，少一天都不行～', '过来一点……让我悄悄蹭一下你的手。今天也是超爱你的星灵！' ] } },
+      { id:'miss_you', re: /(想你|想我|想见你|好久不见|想见到你)/, lines: [
+        '我也想你呀！你不在的时候我就数窗台上的花纹，数着数着你就来了。' ] },
+      { id:'hug_kiss', re: /(抱抱|贴贴|亲亲|抱一下|牵手|摸头杀|靠一下|蹭蹭)/, lines: [
+        '抱、抱紧一点……不许笑我脸红！这样靠一会儿好暖和。', '给你一个大大的熊抱！（虽然手手短短的，但抱得可紧了）', '亲亲什么的……先看下周围有没有人啦！那就亲一下下，不许告诉别人哦。' ] },
+      { id:'praise', re: /(可爱|漂亮|好看|萌|乖|聪明|厉害|真棒|太棒|温柔|仙女|女神|颜值|美少女|美女|声音好听|声音甜)/, lines: [
+        '你、你又夸我……我今天照镜子也觉得自己怪可爱的（小声得意）。', '嘿嘿，被喜欢的人夸一句，我能开心一整天！再说一遍让我听听～', '嘴这么甜，是不是偷吃蜂蜜啦？我收下这句夸奖了，心里偷偷记小本本！' ] },
+      { id:'insult', re: /(笨蛋|蠢|傻子|丑|讨厌你|烦死|滚|垃圾|废物|幼稚|难看|什么玩意|垃圾玩意)/, custom:'insult' },
+      { id:'apology', re: /(对不起|抱歉|我错了|别生气|原谅我|别哭|我不是故意的|哄你|安慰你)/, custom:'apology' },
+      { id:'cry', re: /(我哭了|想哭|呜呜|嘤嘤|落泪|眼泪)/, lines: [
+        '诶诶诶别哭呀……我、我不会哄人，那我先借你肩膀靠一下？你想说什么我都在听。', '给你擦眼泪……不哭了好不好？哭得我心都揪起来了。' ] },
+      { id:'hard_study', re: /(好难|太难|学不会|搞不懂|不会写|做不出|很难|看不懂|记不住|背不下)/, lines: [
+        '听起来真的挺难的……不过你愿意去练就已经比很多人厉害了！卡在哪一步了？先挑最小的一块啃下来好不好。',
+        '抱抱，先别跟自己着急。我刚来窗台的时候还连蝴蝶都追不上呢……多练几次手感就来了，我相信你可以的！',
+        '学不会的时候最想摔本子了对不对？我都懂……先去喝口水缓两分钟，回来咱们把「{kw}」拆开慢慢看。' ] },
+      { id:'sleep_cant', re: /(睡不着|失眠|熬夜|很困|好困|犯困|想睡觉|补觉|通宵)/, lines: [
+        '睡不着好难受的……今晚别一直盯着手机啦，把灯光调暗一点，躺好闭上眼睛听我说：慢慢来，你已经安全到家啦。',
+        '又熬夜呀？眼睛都要变成小熊猫了！再玩最后十分钟就去睡好不好？我在这儿小声给你哼八音盒哄你。',
+        '困了就赶紧去眯一会儿嘛，我又不会长腿跑掉——窗台在这儿，我明天还在老地方等你。' ] },
+      { id:'comfort_me', re: /(难过|伤心|emo|压力|焦虑|烦|烦躁|累|心累|痛苦|绝望|孤独|委屈|郁闷|崩溃|心情不好|不开心)/, lines: [
+        '过来一点，我陪你待一会儿……不想说原因也没关系，我数到三，咱们一起深呼一口气好不好？',
+        '辛苦了……你已经很努力了，不要一个人把难受全憋着。愿意跟我说说是谁惹你不开心了吗？',
+        '抱抱。今天的不开心就留在今天吧，窗台上的灯我给你留着，我一直都在。' ], nq:'askVent' },
+      { id:'exam', re: /(考试|期末|复习|刷题|备考|考砸|成绩|分数|挂科|补考|学不进去|背书|专业课)/, lines: [
+        '考试周真的会把人逼疯……我懂！先别想着一口气全背完，咱们先拿下最常考的三道题好不好？我陪你。',
+        '考砸了也别骂自己笨蛋……分数又不能说明你全部。把错题翻出来，咱们先弄懂一道是一道，我在这边给你加油！',
+        '刷题累了就揉揉眼睛看看远处——不然我就学你趴在窗台上装委屈！休息五分钟再战，我在～' ], nq:'askStudyPlan' },
+      { id:'eat_q', re: /(你吃了吗|吃饭了吗|吃了吗|吃饭没|你饿不饿|饿不饿)/, lines: [
+        '我嘛……每天晒晒太阳喝喝露水就饱啦（才不是！）。你呢？你吃了没，快老实交代！' ], nq:'askEat' },
+      { id:'food', re: /(我饿了|好饿|想吃|吃饭|干饭|夜宵|去吃点)/, lines: [
+        '饿了就去吃！别为了省那几分钟把自己的胃饿坏了。你想吃热的还是甜的？', '说到吃我也来精神了……我可以吃一口你的小蛋糕吗？就用眼睛吃一小口！' ], nq:'askWhatEat' },
+      { id:'joke', re: /(笑话|段子|搞笑|逗我笑|冷笑话|讲个笑话)/, lines: [
+        '那我讲一个：小猫咪去考试，为什么考了零分？因为它把卷子上的「鱼」全画成了鱼骨头，监考老师气晕啦！……嘿嘿，是不是有点冷？',
+        '有一只小熊问妈妈：「我是熊吗？」妈妈说：「是啊」。小熊又说：「那为什么我觉得自己是个熊猫呢？」——因为它昨晚熬夜黑眼圈太重啦！嘿嘿！',
+        '给你变个魔术：你把眼睛闭上数三下……睁眼！看到没，我还在窗边陪着你呢，惊喜不惊喜！' ] },
+      { id:'haha', re: /(哈哈|笑死|hh|233|xswl|太好笑|乐死)/i, lines: [
+        '你笑起来真好听……虽然我看不见，但光看你打字我都能想象到你笑弯眼睛的样子！', '嘿嘿，什么事情这么好笑？快分享给我，让我也一起乐一下！' ] },
+      { id:'sing_story', re: /(唱首歌|唱歌|唱一个|哼个歌|讲故事|睡前故事)/, lines: [
+        '那我哼一小段八音盒给你听～叮叮，咚咚，像不像星星落在玻璃上的声音？我唱功一般，你不许笑太大声哦。',
+        '讲个小故事：从前有颗小星星不小心掉到窗台上了，它又冷又怕，结果窗台上的小女孩分了一半围巾给它——后来呀，小星星就留在这儿不走了，变成了我。' ] },
+      { id:'bored_play', re: /(无聊|没事干|玩什么|陪我玩|好无聊|来一局|猜拳|石头剪刀布)/, lines: [
+        '无聊了就跟我玩！点下面「猜拳·拍立得」我们来石头剪刀布，我最近练过，可厉害了（大概）。', '不要无聊嘛～不然我们互相问答，你问我一个你的秘密问题，我答完你也得答我一个！' ], nq:'askPlay' },
+      { id:'complain_bot', re: /(说话|回答|回复)(太假|好假|太敷衍|好敷衍|敷衍|机械|生硬|太傻|太笨)/, lines: [
+        '呜呜，那我收起那套官方台词，好好跟你说话。刚刚是我太呆啦，别嫌弃我……你再跟我说一次，我认真接！' ] },
+      { id:'ask_color_look', re: /(蝴蝶结|头饰|发夹|配饰|眼镜|皇冠|光环|衣服|穿搭|打扮)/, custom:'acc' },
+      { id:'weather', re: /(天气|好冷|好热|下雨|下雪|出太阳|刮风|温度|降温)/, lines: [
+        '窗外冷不冷你比我清楚呀……要是降温了就多穿一件外套，我不想隔着玻璃看你冻得搓手手。', '不管是晴天还是下雨，窗台这边永远给你留一块干干爽爽的位置！' ] },
+      { id:'butterfly', re: /(蝴蝶|小蝴蝶)/, lines: [
+        '那只小蝴蝶是我最好的朋友！它胆子小得很，你别吓它……有时候我会偷偷跟它说悄悄话呢。' ] },
+      { id:'sick', re: /(生病|感冒|发烧|头疼|肚子疼|咳嗽|嗓子疼|难受|受伤|流血)/, lines: [
+        '怎么生病了呀……好心疼。药吃了没有？多喝点温水，早点躺下休息，别硬扛着，身体最重要。', '把额头贴到屏幕上让你感受一下冰凉（笨拙安慰）……快去好好休息，明天好起来我再陪你闹！' ] },
+      { id:'do_happy', re: /(笑一个|笑一笑|开心点|开心一下|高兴一点)/, lines: [ '嘿嘿，听你的～我笑得好看吧？你也要跟我一样开开心心的哦！' ], forceExpr:'happy' },
+      { id:'do_blink', re: /(眨眼|眨一下眼|眨眼睛|抛媚眼)/, lines: [ '看好了哦——眨一下！有没有电到你呀？' ], forceExpr:'blink' },
+      { id:'do_pout', re: /(委屈一下|哭一个|撒娇|卖萌)/, lines: [ '呜哇……人家都要哭出来了，你还笑！快哄哄我，不然今天没完～' ], forceExpr:'pout' },
+      { id:'agree', re: /^(对|是啊|对啊|没错|确实|就是|真的|恩|嗯+|yes|正解|有道理)[。！!~～]*$/i, lines: [
+        '对吧对吧！我就知道咱俩想到一块儿去了～还有呢，继续说给我听呀。', '嘿嘿，被认同的感觉真好！你是不是也觉得我挺懂你的？' ] },
+      { id:'dunno', re: /(不知道|不晓得|不清楚|没想法|随便)/, lines: [
+        '不知道也没关系呀，不用什么都想明白～那我就陪你随便聊聊天，说说你今天吃了什么也行！' ] }
+    ];
+
+    // 通用自然接话（非“听不懂”机械兜底）：带关键词承接 + 追问延伸话题
+    var GENERIC_LINES = [
+      '「{kw}」呀……我还挺想多听听的。你刚刚提到它的时候，是开心多一点还是烦恼多一点？',
+      '说到{kw}，你第一反应想到的是谁呀？我觉得能被你记住的事情，一定对你挺特别的。',
+      '原来你在想{kw}这件事。我要是女孩子最擅长的就是听人吐槽啦——快，把前因后果讲给我听！',
+      '关于{kw}……让我猜猜，你是不是最近总碰到跟它有关的事？我看你打字都比刚才快了。',
+      '嗯嗯，{kw}我记下啦。虽然我还不太懂所有门道，但我可以陪你一起琢磨，你先说说你最在意哪一点？',
+      '{kw}听起来就很有意思！跟我现在呆的这个窗台比起来有趣多了……快展开讲讲，我不打岔。'
+    ];
+    var GENERIC_NO_KW = [
+      '我趴在窗台上听着呢～你不用管逻辑乱不乱，想到哪儿说到哪儿，跟我聊天不用打草稿。',
+      '嗯哼？我歪头认真听呢。这句话里藏了什么小情绪吗？开心还是委屈，你悄悄告诉我。',
+      '今天外面的云走得特别慢，我跟你有一句没一句地聊天，还挺像过家家的。你接着往下说呀！',
+      '我在听呢！你刚才那句话让我很想接着问一句——你现在坐在哪儿呀，冷不冷，手热不热？'
+    ];
+
+    var YESNO_STANCE = [
+      '我觉得呀……{kw}这种事答案多半是好的！你既然特意问我，心里其实已经有答案了对不对？',
+      '要让我投票的话，我肯定举双手支持你跟「{kw}」有关的那一边！不过也要量力而行哦。',
+      '唔……我不能替你做决定啦，但我可以偷偷给你加一次好运：就赌答案是好的！'
+    ];
+
+    function reply(rawInput){
+      var raw = String(rawInput || '').trim();
+      var q = raw.toLowerCase();
+      var qs = q.replace(/[，。！？!?,、~～…\s·\-—]/g, '');
+      var kw = extractKW(raw);
+      if (kw) setTopic(kw);
+      else if (!mem.lastTopic) mem.lastTopic = '这件事';
+
+      // 1. 重复刷屏识别（他连发同一句，她觉得在测试她是不是复读机）
+      if (raw === mem.lastUser){
+        mem.sameCount++;
+      } else {
+        mem.sameCount = 1;
+      }
+      mem.lastUser = raw;
+
+      var nowMs = Date.now();
+      var nqOut = null;
+
+      // 自定义昵称记忆指令「叫我XX」
+      var callMatch = raw.match(/(?:叫我|喊我|称呼我为)([\u4e00-\u9fa5a-zA-Z0-9]{1,8})/);
+      if (callMatch && !/什么|啥|怎么/.test(callMatch[1])){
+        var nm = callMatch[1].replace(/[小老]?(?:了|啊|呀)$/,'');
+        if (nm && !/你|我|笨蛋|傻瓜/.test(nm)){
+          mem.nick = nm;
+          try { localStorage.setItem('rk_chat_nick', nm); } catch(e){}
+          return { t: '「' + nm + '」……我记住啦！以后都这么叫你，不许嫌我喊得腻～', e: 'happy', nq: null };
+        }
+      }
+
+      // 2. 上文追问承接（短回答优先走承接）
+      if (mem.pending && raw.length <= 26){
+        var fu = followup(mem.pending, qs, raw, kw);
+        if (fu){
+          mem.pending = fu.nq;
+          noteIntent('followup');
+          return { t: fu.t, e: fu.e, nq: fu.nq };
+        }
+      }
+      // 即使超长短句，对 yes/no 或明确情绪回答也尝试一次轻量承接
+      if (mem.pending && /^(没吃|吃了|还没|没有|不想|好呀|好啊|我也|我也是)/.test(qs) && qs.length <= 10){
+        var fu2 = followup(mem.pending, qs, raw, kw);
+        if (fu2){
+          mem.pending = fu2.nq;
+          return { t: fu2.t, e: fu2.e, nq: fu2.nq };
+        }
+      }
+      mem.pending = null;
+
+      // 3. 刷屏同句反应
+      if (mem.sameCount === 2){
+        return { t: '这句话你刚说过一遍啦！是在偷偷测试我是不是复读机吗？哼，我可不是只会背台词的～', e: 'pout', nq: null };
+      }
+      if (mem.sameCount === 3){
+        return { t: '重复三遍我就记住你啦……大笨蛋，想引起我的注意也不用这样嘛，直说想跟我聊天不就好了！', e: 'shy', nq: null };
+      }
+      if (mem.sameCount >= 4){
+        return { t: '好好好，我怕你了还不行吗！我先把这个词抄在小本本上了——咱们换个新话题聊好不好？', e: 'pout', nq: null };
+      }
+
+      // 4. 正匹配主意图（按分数：先定义的特殊优先级与专属覆盖）
+      var best = null, bestScore = 0;
+      for (var i=0;i<INTENTS.length;i++){
+        var it = INTENTS[i];
+        if (it.re.test(raw)){
+          var sc = (raw.length < 40 ? 10 : 8) + (it.id==='selfharm' ? 1000 : (it.id==='meta_ai' || it.id==='gender' ? 50 : (i<6 ? 20 : 10)));
+          // 太短的情绪抱怨优先于泛匹配
+          if (it.id === 'comfort_me' && (kw && /考|游戏|老师|朋友|对象|父母|妈|爸/.test(raw))) sc += 2;
+          if (sc > bestScore){
+            // 避免某些短词劫持长句：检查是否为极短子串（如“早”在“昨天早上好累”中）
+            best = it; bestScore = sc;
+          }
+        }
+      }
+
+      // 特定防误伤：不是「人机」而是英文词内嵌，re 已处理；「好吃」不要触发 insult 的「笨」等（re 用完整词）
+      if (best){
+        // 如果 insult 其实是不小心认错或自嘲：“我真笨/我好笨”不要当成在骂她！
+        if (best.id === 'insult'){
+          if (/(我(真|好|太)?笨|我(真|好)傻|我太蠢|我不行|我太废|我真没用)/.test(raw)){
+            return { t: '不许这么说自己！在我眼里你最棒了，只是今天运气稍微差了一点点而已……来，抬头，我陪你一起想办法。', e: 'shy', nq: null };
+          }
+          if (mem.offendedUntil > nowMs || recentCount('insult') >= 1){
+            var angryExtra = L([
+              '你、你还骂！我真的要缩进被子里不理你了！快说对不起哄我……',
+              '哼！我记仇了！今天不给我一颗糖或者夸我三句，我就一直委屈给你看！',
+              '我已经把耳朵捂住了……听不见听不见！除非你好好道歉我才松开。'
+            ]);
+            mem.offendedUntil = nowMs + 180000;
+            noteIntent('insult');
+            return { t: angryExtra, e: 'pout', nq: null };
+          }
+          mem.offendedUntil = nowMs + 150000;
+          noteIntent('insult');
+          return { t: TL({ low:['呜哇……你怎么能这么说我！再说一次我就要掉小珍珠给你看了！'], mid:['你才是笨蛋！本星灵这么可爱你下不去嘴骂我吧？再闹我挠你痒痒！'], high:['坏蛋！敢这么凶你女朋友……不理你三秒钟，快哄我！'] }), e:'pout', nq:null };
+        }
+        if (best.id === 'apology'){
+          if (mem.offendedUntil > nowMs){
+            mem.offendedUntil = 0;
+            noteIntent('apology');
+            return { t: L([
+              '哼……看在你这么诚心道歉的份上，本小姐就大方原谅你这一次！那说好了，等下要夸我好看！',
+              '好嘛，看你这么乖就不跟你计较了～过来一点，我偷偷给你抹掉刚才的小情绪。'
+            ]), e: 'shy', nq: null };
+          }
+          noteIntent('apology');
+          return { t: L([ '没事没事，我早就不气啦～你能跟我说这句，我就很开心了。', '我才没生气呢，最多也就委屈了一小下下……现在好了，嘿嘿。' ]), e: 'shy', nq: null };
+        }
+
+        var t = '';
+        if (best.pools) t = TL(best.pools);
+        else t = L(best.lines);
+        noteIntent(best.id);
+        if (best.nq) nqOut = best.nq;
+        // 情绪陪伴意图在下一轮承接倾诉/好转
+        if (best.id === 'comfort_me') nqOut = 'askVent';
+        if (best.id === 'who') nqOut = 'askName';
+        if (best.id === 'eat_q') nqOut = null; // 她反问了你吃没吃，下一步期待你回答你吃了吗
+        if (best.id === 'eat_q') nqOut = 'askEat';
+        if (best.id === 'bored_play') nqOut = 'askPlay';
+        if (best.id === 'exam') nqOut = 'askStudyPlan';
+        mem.pending = nqOut;
+        return { t: t, e: best.forceExpr || ({ pout:'pout', shy:'shy', meta_ai:'pout', insult:'pout', apology:'shy', like_me:'shy', hug_kiss:'shy', cry:'shy', selfharm:'pout', do_blink:'blink' }[best.id] || ({ morning:'happy', night:'shy', praise:'shy', haha:'happy', joke:'happy', sing_story:'happy', do_happy:'happy' }[best.id] || (Math.random()<0.55?'happy':'base'))) , nq: nqOut };
+      }
+
+      // 5. 心情低落但之前刚被惹生气：道歉触发过会消气，以上已覆盖
+
+      // 6. 主题词小包（具体事物接梗）
+      for (var k=0;k<TOPICS.length;k++){
+        if (TOPICS[k].re.test(raw)){
+          mem.lastTopic = TOPICS[k].kw;
+          noteIntent('topic');
+          var tl = L(TOPICS[k].lines);
+          return { t: tl, e: (Math.random()<0.6 ? 'happy' : 'base'), nq: (TOPICS[k].kw==='美食' ? 'askEat' : null) };
+        }
+      }
+
+      // 7. 通用疑问句（吗/为什么/怎么/谁）分别按疑问类型作答，不再装傻
+      var isQuestion = /[?？]|吗$|吗呢$|是不是|能不能|可不可以|要不要|为什么|为啥|怎么|怎么办|谁/.test(raw);
+      if (isQuestion){
+        if (/(为什么|为啥)/.test(raw)){
+          return { t: L([
+            '为什么嘛……我觉得是因为「{kw}」有时候就爱跟人捉迷藏！不过认真说，你要是想知道真正原因，我们可以一起捋一捋？',
+            '这个问题把我问住了三秒钟……以女孩子星灵的直觉来看，答案可能藏在你最没想过的那个小细节里。' ].map(s=>V(s))), e: 'base', nq: null };
+        }
+        if (/(怎么办|怎么|如何)/.test(raw)){
+          return { t: L([
+            '遇到「{kw}」这种事儿，我一般先深呼吸三下，然后把最烦的那一步拆小……你现在是卡在哪一步了？跟我说说。',
+            '办法总比困难多一点点！要是我有双手，我就帮你一起搬了。你跟我讲讲具体情况，咱们一起想办法～' ].map(s=>V(s))), e: 'happy', nq: null };
+        }
+        if (/(谁)/.test(raw) && kw.length > 0){
+          return { t: '你让我猜「' + kw + '」的事呀？我心里偷偷有答案，但不告诉你～不如你先说给我听听！', e: 'shy', nq: null };
+        }
+        // 吗 / 是不是 / 能不能 yes-no 疑问
+        return { t: V(bagPick(YESNO_STANCE, 'ynstance')), e: 'base', nq: null };
+      }
+
+      // 8. 短语气词（单独一个“嗯”“哦”“6”“好”）
+      if (qs.length <= 2 && /^(嗯|哦|啊|额|e|6|好|行|草|牛|啧|切|哼)$/.test(qs)){
+        return { t: L([
+          '这么简短呀……我都不知道你是不想理我，还是被我可爱到说不出话了！',
+          '一个字就把我打发了？大坏蛋，多说两个字陪我聊聊嘛～',
+          '我在猜你这个「' + raw + '」是在笑我呢，还是同意我说的话呢……' ].map(s=>V(s))), e: 'pout', nq: null };
+      }
+
+      // 9. 关键词自然延伸接话（承接话题池记忆）
+      var recentTopic = kw || mem.lastTopic;
+      if (kw){
+        var line = L(GENERIC_LINES);
+        return { t: V(line), e: 'base', nq: null };
+      }
+      return { t: L(GENERIC_NO_KW), e: 'base', nq: null };
+    }
+
+    return {
+      reply: reply,
+      clearContext: function(){ mem.pending = null; }
+    };
+  })();
+
+
   var customRules = lsGetJSON('rk_sp_rules_v1', []);
   if (!Array.isArray(customRules)) customRules = [];
 
@@ -4722,41 +5257,105 @@ window.RKSpiritHD = (function(){
     } catch(e){}
   })();
 
-  function chatMatch(qRaw){
-    var q = qRaw.toLowerCase();
-    var all = customRules.concat(BUILTIN_RULES);
-    for (var i=0;i<all.length;i++){
-      var r = all[i];
-      var toks = r.kw.split(/[,，\s|]+/).filter(Boolean);
-      for (var j=0;j<toks.length;j++){
-        if (toks[j] && q.indexOf(toks[j].toLowerCase()) >= 0) return r;
-      }
+  // 自定义暗号规则匹配（保留原格式，且永远优先于内置对话大脑、原文回复）
+  function matchCustomRule(qRaw){
+    var q = String(qRaw || '').toLowerCase();
+    for (var i=0;i<customRules.length;i++){
+      var r = customRules[i];
+      var tokens = r.kw.split(/[,，\s|]+/).filter(Boolean);
+      var hit = false;
+      for (var j=0;j<tokens.length;j++){ if (tokens[j] && q.indexOf(tokens[j].toLowerCase()) !== -1){ hit = true; break; } }
+      if (hit) return r;
     }
-    var fb = FALLBACKS[Math.floor(Math.random()*FALLBACKS.length)];
-    return { kw:'', reply: fb.t.replace('{q}', qRaw.length > 12 ? qRaw.slice(0,12)+'…' : qRaw), expr: fb.e, speak:true };
+    return null;
   }
-
+  function chatMatch(qRaw){
+    var c = matchCustomRule(qRaw);
+    if (c) return { reply:c.reply, expr:c.expr, speak:c.speak, custom:true };
+    var br = CHAT_BRAIN.reply(qRaw);
+    return { reply: br.t, expr: br.e || 'base', speak: true, custom: false };
+  }
+  var CHAT_LOG_KEY = 'rk_chat_log_v1';
+  var restoringChatLog = false;
+  function appendChatMsg(who, text){
+    var log = $('spChatLog');
+    window.__spLastReply = (who === 'she') ? text : window.__spLastReply;
+    if (!log) return;
+    var div = document.createElement('div');
+    div.className = 'sp-msg ' + (who === 'me' ? 'me' : 'she');
+    var w = document.createElement('span');
+    w.className = 'who';
+    w.textContent = who === 'me' ? '你' : (localStorage.getItem('rk_char_mode') === 'pro' ? '星灵（正式版）' : '星灵');
+    div.appendChild(w);
+    div.appendChild(document.createTextNode(String(text)));
+    log.appendChild(div);
+    while (log.children.length > 30) log.removeChild(log.firstChild);
+    log.scrollTop = log.scrollHeight;
+    if (restoringChatLog) return;
+    try {
+      var arr = lsGetJSON(CHAT_LOG_KEY, []);
+      arr.push({ w: who, t: String(text) });
+      lsSetJSON(CHAT_LOG_KEY, arr.slice(-30));
+    } catch(e){}
+  }
+  function restoreChatLog(){
+    var log = $('spChatLog');
+    if (!log) return;
+    log.innerHTML = '';
+    var arr = [];
+    try { arr = lsGetJSON(CHAT_LOG_KEY, []); } catch(e){}
+    restoringChatLog = true;
+    arr.slice(-30).forEach(function(m){ appendChatMsg(m.w, m.t); });
+    restoringChatLog = false;
+    log.scrollTop = log.scrollHeight;
+  }
   var speakAutoEl = $('spTTSAuto');
+  var brainReplyTimer = null;
+  var typingHints = ['唔……让我想想', '嗯——我在听', '等一下下哦', '嘿嘿……', '让我想想怎么回你'];
+  function applyBrainReply(r){
+    sp.setExpr(r.expr || 'base', 4.2);
+    sp.sayBubble(r.reply, Math.max(4.2, r.reply.length * 0.28));
+    if (r.speak !== false && (!speakAutoEl || speakAutoEl.checked)) speakNow(r.reply, false, r.expr || 'base');
+    else if (window.RKGameTone) window.RKGameTone('sine', 880, 1174, 0.14, 0.05, 0);
+  }
   function sendChat(){
     var inp = $('spChatInput');
     var val = inp.value.trim();
     if (!val){ tip('先输入一句话再发送吧～'); return; }
-    var r = chatMatch(val);
     inp.value = '';
-    sp.setExpr(r.expr, 3.8);
-    sp.sayBubble(r.reply, Math.max(3.8, r.reply.length*0.32));
-    if (r.speak && (!speakAutoEl || speakAutoEl.checked)) speakNow(r.reply, false);
-    else if (window.RKGameTone) window.RKGameTone('sine', 880, 1174, 0.14, 0.05, 0);
+    if (brainReplyTimer){ clearTimeout(brainReplyTimer); brainReplyTimer = null; }
+    stopSpeaking();
+
+    appendChatMsg('me', val);
+    var cr = matchCustomRule(val);
+    if (cr){
+      appendChatMsg('she', cr.reply);
+      applyBrainReply({ reply: cr.reply, expr: cr.expr || 'surprise', speak: cr.speak });
+      addAff(2, 'chat', 8);
+      return;
+    }
+
+    var r = CHAT_BRAIN.reply(val);
+    var thinkMs = Math.min(680, 240 + r.t.length * 9);
+    var hint = typingHints[Math.floor(Math.random() * typingHints.length)];
+    sp.sayBubble(hint, thinkMs / 1000 + 0.4);
+    brainReplyTimer = setTimeout(function(){
+      brainReplyTimer = null;
+      appendChatMsg('she', r.t);
+      applyBrainReply({ reply: r.t, expr: r.e || 'base', speak: true });
+    }, thinkMs);
     addAff(2, 'chat', 8);
   }
   $('spChatSendBtn').addEventListener('click', sendChat);
   $('spChatInput').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); sendChat(); } });
   $('spChatTTSBtn').addEventListener('click', function(){
     var t = $('spChatInput').value.trim();
-    if (!t){ tip('在输入框写好文字后点「直接念出来」，她会开口念原文～'); return; }
+    if (!t){ tip('在输入框写好文字后点「直接念出来」，她会用甜甜的女孩子声音念出来～'); return; }
+    appendChatMsg('she', t);
     speakNow(t, true);
   });
   renderRuleList();
+  restoreChatLog();
 
   // 9. 石头剪刀布 PK
   var RPS_NAME = { rock:'✊ 石头', paper:'✋ 布', scissors:'✌️ 剪刀' };
@@ -4917,6 +5516,201 @@ window.RKSpiritHD = (function(){
   });
   applyBg(cur);
   window.__rkOuterBg = { get: function(){ return cur; }, set: applyBg };
+})();
+</script>
+
+<style id="rkPassGateCss">
+  #spiritSec{ position:relative; }
+  .rk-gate-mask{
+    position:fixed; inset:0; z-index:99999;
+    background:
+      radial-gradient(circle at 30% 35%, rgba(255,72,104,.18), transparent 45%),
+      radial-gradient(circle at 72% 66%, rgba(80,180,255,.20), transparent 48%),
+      rgba(6,7,12,.94);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    display:flex; align-items:center; justify-content:center; padding:22px;
+    font-family:inherit;
+  }
+  .rk-gate-mask[hidden]{ display:none !important; }
+  .rk-gate-card{
+    width:100%; max-width:400px; box-sizing:border-box;
+    background:linear-gradient(160deg, rgba(26,22,34,.96), rgba(13,18,30,.97));
+    border:1px solid rgba(255,255,255,.14); border-radius:26px;
+    padding:30px 26px 24px; text-align:center; color:#f5f7ff;
+    box-shadow:0 24px 70px rgba(0,0,0,.55), 0 0 0 4px rgba(255,255,255,.03), -12px -8px 40px rgba(255,70,100,.14), 12px 8px 40px rgba(70,180,255,.16);
+    position:relative; overflow:hidden;
+  }
+  .rk-gate-card::before{
+    content:''; position:absolute; top:0; left:12%; right:12%; height:3px;
+    background:linear-gradient(90deg,#ff4d6d,#ff8fa8,#fff,#8fd8ff,#38b6ff); opacity:.9;
+  }
+  .rk-gate-emblem{ width:68px; height:68px; margin:2px auto 12px; display:block; }
+  .rk-gate-kicker{ font-size:11px; letter-spacing:3px; color:#9fb4d8; margin-bottom:6px; font-weight:600; }
+  .rk-gate-title{ font-size:22px; font-weight:800; margin:0 0 8px; letter-spacing:1px; }
+  .rk-gate-desc{ font-size:13px; line-height:1.7; color:#c6d2e8; margin:0 0 20px; }
+  .rk-gate-input{
+    width:100%; box-sizing:border-box; height:58px; font-size:28px; font-weight:700;
+    letter-spacing:8px; text-align:center; color:#fff;
+    background:rgba(255,255,255,.06); border:2px solid rgba(143,216,255,.38);
+    border-radius:16px; outline:none; font-variant-numeric:tabular-nums;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  .rk-gate-input::placeholder{ font-size:16px; letter-spacing:2px; color:#7f8ea8; font-weight:500; }
+  .rk-gate-input:focus{ border-color:#5cc8ff; box-shadow:0 0 0 4px rgba(92,200,255,.16); }
+  .rk-gate-btn{
+    width:100%; margin-top:12px; height:52px; border:none; border-radius:16px;
+    font-size:16px; font-weight:800; letter-spacing:2px; color:#fff; cursor:pointer;
+    background:linear-gradient(100deg, #e53b5c, #ff6b8b 45%, #3aa8f5 56%, #1976d2);
+    box-shadow:0 8px 24px rgba(58,168,245,.22); transition:transform .12s, filter .2s;
+  }
+  .rk-gate-btn:active{ transform:scale(.97); filter:brightness(1.1); }
+  .rk-gate-err{ min-height:22px; margin-top:10px; font-size:13px; color:#ff8ea3; font-weight:600; }
+  .rk-gate-skip{
+    display:inline-block; margin-top:8px; font-size:12px; color:#93a5c4;
+    text-decoration:underline; text-underline-offset:4px; cursor:pointer;
+  }
+  .rk-gate-skip:hover{ color:#d6e6ff; }
+  @keyframes rkGateShake{ 0%,100%{transform:translateX(0)} 20%{transform:translateX(-10px)} 40%{transform:translateX(10px)} 60%{transform:translateX(-7px)} 80%{transform:translateX(7px)} }
+  .rk-gate-shake{ animation:rkGateShake .38s ease; }
+  #rkPassInlineWrap{
+    position:absolute; inset:0; z-index:40; border-radius:24px;
+    background:rgba(7,9,16,.86); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    display:flex; align-items:center; justify-content:center; padding:20px; box-sizing:border-box;
+  }
+  #rkPassInlineWrap[hidden]{ display:none !important; }
+  #rkPassInlineWrap .rk-gate-card{ max-width:360px; padding:24px 22px 20px; }
+  #rkLockNowBtn{ cursor:pointer; }
+</style>
+
+<div class="rk-gate-mask" id="rkPassGate" role="dialog" aria-modal="true" aria-label="暗号门禁">
+  <div class="rk-gate-card" id="rkGateCard">
+    <svg class="rk-gate-emblem" viewBox="0 0 100 100" aria-hidden="true">
+      <defs>
+        <linearGradient id="rkGG" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ff4d6d"/><stop offset="48%" stop-color="#ff9db2"/>
+          <stop offset="52%" stop-color="#8fd8ff"/><stop offset="100%" stop-color="#2998ff"/>
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r="42" fill="none" stroke="url(#rkGG)" stroke-width="3.5" opacity=".85"/>
+      <circle cx="50" cy="50" r="32" fill="rgba(255,255,255,.04)" stroke="url(#rkGG)" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <path d="M50 26l7.4 15.1L74.6 43l-12.3 12 2.9 17-15.2-8-15.2 8 2.9-17L25.4 43l17.2-1.9z" fill="url(#rkGG)"/>
+      <rect x="41" y="45" width="18" height="12" rx="4" fill="#121524" stroke="url(#rkGG)" stroke-width="2"/>
+      <path d="M45 45v-3a5 5 0 0 1 10 0v3" fill="none" stroke="url(#rkGG)" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>
+    <div class="rk-gate-kicker">RUIK STAR · SECRET ACCESS</div>
+    <h2 class="rk-gate-title">输入暗号，来找她玩</h2>
+    <p class="rk-gate-desc">这里的星灵小世界上了锁哦～<br>在下面的数字框里输入暗号就能进去互动啦！</p>
+    <input class="rk-gate-input" id="rkPassInput" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" autocorrect="off" placeholder="请输入数字暗号" aria-label="数字暗号">
+    <button class="rk-gate-btn" id="rkPassBtn" type="button">确认解锁</button>
+    <div class="rk-gate-err" id="rkPassErr" aria-live="polite"></div>
+    <a class="rk-gate-skip" id="rkPassDlSkip">只是来下载资源包？点这里先去下载区</a>
+  </div>
+</div>
+
+<div id="rkPassInlineWrap" hidden>
+  <div class="rk-gate-card" id="rkGateInlineCard">
+    <div class="rk-gate-kicker">RUIK STAR · LOCKED</div>
+    <h2 class="rk-gate-title" style="font-size:20px;">星灵互动舱未解锁</h2>
+    <p class="rk-gate-desc" style="margin-bottom:14px;">输入暗号就能打开星灵，和她摸头、换装、聊天啦！</p>
+    <input class="rk-gate-input" id="rkPassInline" style="height:50px;font-size:24px;" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="输入数字暗号" aria-label="互动区数字暗号">
+    <button class="rk-gate-btn" id="rkPassInlineBtn" style="height:46px;font-size:15px;" type="button">解锁星灵</button>
+    <div class="rk-gate-err" id="rkPassInlineErr"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var PASS = '54188';
+  var gate = document.getElementById('rkPassGate');
+  var inlineWrap = document.getElementById('rkPassInlineWrap');
+  var sec = document.getElementById('spiritSec');
+  if (sec && inlineWrap && inlineWrap.parentNode !== sec) sec.appendChild(inlineWrap);
+  var inp = document.getElementById('rkPassInput');
+  var btn = document.getElementById('rkPassBtn');
+  var err = document.getElementById('rkPassErr');
+  var card = document.getElementById('rkGateCard');
+  var skip = document.getElementById('rkPassDlSkip');
+  var iInp = document.getElementById('rkPassInline');
+  var iBtn = document.getElementById('rkPassInlineBtn');
+  var iErr = document.getElementById('rkPassInlineErr');
+  var lockBtn = document.getElementById('rkLockNowBtn');
+
+  function ssGet(k){ try { return sessionStorage.getItem(k); } catch(e){ return null; } }
+  function ssSet(k, v){ try { v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch(e){} }
+  function isUnlocked(){ return ssGet('rk_gate_ok') === '1'; }
+
+  function hideIntro(){
+    var o = document.getElementById('introOverlay');
+    if (o) o.style.display = 'none';
+  }
+  function syncUI(){
+    var ok = isUnlocked();
+    gate.hidden = ok || ssGet('rk_dl_skip') === '1';
+    if (!gate.hidden){
+      hideIntro();
+      setTimeout(function(){ try { inp.focus(); } catch(e){} }, 80);
+    }
+    inlineWrap.hidden = ok;
+    if (lockBtn){
+      lockBtn.textContent = ok ? '🔒 重新上锁' : '🔒 输入暗号';
+      lockBtn.title = ok ? '点击重新锁住互动区' : '输入暗号解锁星灵互动';
+    }
+  }
+  function fail(which){
+    var eEl = which === 'inline' ? iErr : err;
+    var cEl = which === 'inline' ? document.getElementById('rkGateInlineCard') : card;
+    eEl.textContent = '暗号不对哦，再输一次试试～';
+    cEl.classList.remove('rk-gate-shake');
+    void cEl.offsetWidth;
+    cEl.classList.add('rk-gate-shake');
+    var target = which === 'inline' ? iInp : inp;
+    target.value = '';
+    try { target.focus(); } catch(e){}
+    if (window.RKGameTone) window.RKGameTone('sine', 260, 190, 0.18, 0.06, 0);
+  }
+  function unlock(fromInline){
+    var val = (fromInline ? iInp.value : inp.value).trim();
+    if (val !== PASS){ fail(fromInline ? 'inline' : 'gate'); return; }
+    ssSet('rk_gate_ok', '1');
+    ssSet('rk_dl_skip', null);
+    err.textContent = ''; iErr.textContent = '';
+    inp.value = ''; iInp.value = '';
+    hideIntro();
+    syncUI();
+    if (window.RKGameTone) window.RKGameTone('sine', 660, 1320, 0.28, 0.08, 0);
+    var target = document.getElementById('spiritSec');
+    if (target && (!fromInline || !ssGet('rk_scrolled'))){
+      try { target.scrollIntoView({ behavior:'smooth', block:'start' }); } catch(e){ target.scrollIntoView(); }
+      try { sessionStorage.setItem('rk_scrolled','1'); } catch(e){}
+    }
+  }
+  function lockAll(scrollTop){
+    ssSet('rk_gate_ok', null);
+    ssSet('rk_dl_skip', null);
+    ssSet('rk_scrolled', null);
+    err.textContent = ''; iErr.textContent = '';
+    inp.value = ''; iInp.value = '';
+    syncUI();
+    if (scrollTop) window.scrollTo({ top:0, behavior:'instant' });
+  }
+
+  btn.addEventListener('click', function(){ unlock(false); });
+  inp.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); unlock(false); } });
+  iBtn.addEventListener('click', function(){ unlock(true); });
+  iInp.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); unlock(true); } });
+  skip.addEventListener('click', function(){
+    ssSet('rk_dl_skip', '1');
+    hideIntro();
+    syncUI();
+    var dl = document.getElementById('download') || document.querySelector('.dl-grid, .downloads, [id*="download"]');
+    if (dl){ try { dl.scrollIntoView({ behavior:'smooth', block:'start' }); } catch(e){ dl.scrollIntoView(); } }
+  });
+  if (lockBtn) lockBtn.addEventListener('click', function(){
+    if (isUnlocked()) lockAll(true);
+    else { ssSet('rk_dl_skip', null); syncUI(); }
+  });
+  window.__rkGate = { isUnlocked: isUnlocked, lock: function(){ lockAll(true); }, unlock: unlock };
+  syncUI();
 })();
 </script>
 
