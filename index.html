@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RUIK STAR // 瑞克星 · 星核协议</title>
 <style>
@@ -92,19 +93,9 @@
   .intro-brand{margin-top:26px;text-align:center;min-height:96px;}
   .intro-en{font-size:clamp(32px,6vw,54px);font-weight:800;letter-spacing:8px;line-height:1.1;
     background:linear-gradient(90deg,var(--acc2),#fff,var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent;}
-  .intro-cn{margin-top:14px;display:flex;justify-content:center;gap:18px;font-weight:900;}
-  .intro-rk-ch{
-    font-size:clamp(30px,5vw,44px);display:inline-block;opacity:0;
-    transform:skewX(-10deg) translateY(20px) scale(.7);
-    background:linear-gradient(180deg,#ffffff 0%,#ffe1e5 25%,#ff4254 55%,#a80b18 86%,#ff7a52 100%);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-    -webkit-text-stroke:1px rgba(255,255,255,.45);
-    filter:drop-shadow(0 3px 0 #4d060d) drop-shadow(0 6px 0 #250205) drop-shadow(0 0 22px var(--glow));
-  }
-  body.overdrive .intro-rk-ch, body.overdrive .rk-char{
-    background:linear-gradient(180deg,#ffffff 0%,#dff6ff 25%,#3cc4ff 55%,#0b5ca6 86%,#7ef4ff 100%) !important;
-    background-clip:text !important;-webkit-background-clip:text !important;
-  }
+  .intro-cn{margin-top:10px;display:flex;justify-content:center;align-items:center;gap:10px;min-height:76px;filter:drop-shadow(0 0 20px var(--glow));}
+  .intro-rk-ch{display:inline-block;opacity:0;transform:skewX(-10deg) translateY(20px) scale(.7);}
+  .intro-rk-ch svg{width:60px;height:70px;overflow:visible;display:block;}
   #introOverlay.igniting .intro-rk-ch{animation:charDrop .55s cubic-bezier(.2,1.5,.4,1) forwards;}
   #introOverlay.igniting .intro-rk-ch:nth-child(1){animation-delay:1.42s;}
   #introOverlay.igniting .intro-rk-ch:nth-child(2){animation-delay:1.60s;}
@@ -150,31 +141,23 @@
   .dot{width:7px;height:7px;background:var(--acc);border-radius:50%;box-shadow:0 0 10px var(--acc);animation:blink 1.6s infinite;}
   @keyframes blink{50%{opacity:.25;}}
   h1{margin-top:24px;line-height:1.1;font-weight:900;}
-  .wordmark-wrap{position:relative;display:inline-block;padding:6px 12px 22px;}
-  .brand-wordmark{display:flex;gap:8px;transform:skewX(-10deg);position:relative;z-index:2;}
-  .rk-char{
-    position:relative;font-size:clamp(64px,9.5vw,108px);line-height:1.05;display:inline-block;
-    font-family:"Microsoft YaHei","PingFang SC","SimHei",sans-serif;font-weight:900;
-    background:linear-gradient(180deg,#ffffff 0%,#ffe3e7 22%,#ff3d50 52%,#a80917 84%,#ff8a54 100%);
-    background-size:100% 220%;background-position:50% 0%;
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-    -webkit-text-stroke:1.5px rgba(255,255,255,.38);
-    filter:drop-shadow(0 4px 0 #520710) drop-shadow(0 8px 0 #270307) drop-shadow(0 0 28px var(--glow));
-    animation:rkFloat 3.4s ease-in-out infinite;
-    transition:transform .25s ease;
-  }
-  .rk-char:nth-child(2){animation-delay:.22s;}
-  .rk-char:nth-child(3){animation-delay:.44s;}
-  .rk-char:hover{transform:scale(1.12) rotate(-3deg);}
-  @keyframes rkFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-7px);}}
+  .wordmark-wrap{position:relative;display:inline-block;padding:4px 6px 18px;}
+  .rk-main-svg{width:min(470px,90vw);height:auto;display:block;overflow:visible;filter:drop-shadow(0 0 26px var(--glow));transform:skewX(-8deg);position:relative;z-index:2;}
+  .rk-g{animation:rkFloat 3.4s ease-in-out infinite;}
+  .rk-g:nth-child(2){animation-delay:.22s;}
+  .rk-g:nth-child(3){animation-delay:.44s;}
+  @keyframes rkFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+  .rk-back{font-family:"Microsoft YaHei","PingFang SC","SimHei",sans-serif;font-weight:900;fill:#4a060d;stroke:#260206;stroke-width:15;stroke-linejoin:round;}
+  .rk-rim{font-family:"Microsoft YaHei","PingFang SC","SimHei",sans-serif;font-weight:900;fill:none;stroke:rgba(255,255,255,.5);stroke-width:2.2;stroke-linejoin:round;}
+  .rk-face{font-family:"Microsoft YaHei","PingFang SC","SimHei",sans-serif;font-weight:900;fill:url(#rkRedGrad);}
   .wordmark-beam{
-    position:absolute;left:-4%;right:-4%;bottom:6px;height:5px;z-index:1;
+    position:relative;left:-4%;right:-4%;margin:2px auto 0;width:106%;height:5px;z-index:1;
     background:linear-gradient(90deg,transparent,var(--acc) 30%,#ffffff 50%,var(--acc) 70%,transparent);
     box-shadow:0 0 22px var(--acc),0 0 44px var(--glow);
     transform:skewX(-28deg);opacity:.9;animation:beamPulse 2.6s ease-in-out infinite;
   }
   @keyframes beamPulse{0%,100%{opacity:.55;transform:skewX(-28deg) scaleX(.92);}50%{opacity:1;transform:skewX(-28deg) scaleX(1);}}
-  h1 .en{display:block;font-size:clamp(22px,3.2vw,36px);letter-spacing:10px;color:var(--acc);margin-top:10px;font-weight:700;}
+  h1 .en{display:block;font-size:clamp(22px,3.2vw,36px);letter-spacing:10px;color:var(--acc);margin-top:12px;font-weight:700;text-align:left;}
   .lead{margin-top:22px;color:var(--muted);font-size:15px;line-height:1.85;max-width:540px;}
   .hero-cta{margin-top:32px;display:flex;gap:14px;flex-wrap:wrap;}
 
@@ -319,6 +302,24 @@
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute;width:0;height:0;" aria-hidden="true">
+  <defs>
+    <linearGradient id="rkRedGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="20%" stop-color="#ffe0e6"/>
+      <stop offset="48%" stop-color="#ff3d50"/>
+      <stop offset="82%" stop-color="#a80917"/>
+      <stop offset="100%" stop-color="#ff8a54"/>
+    </linearGradient>
+    <linearGradient id="rkBlueGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="20%" stop-color="#d8f3ff"/>
+      <stop offset="48%" stop-color="#2bb8ff"/>
+      <stop offset="82%" stop-color="#0b5ca6"/>
+      <stop offset="100%" stop-color="#7ef4ff"/>
+    </linearGradient>
+  </defs>
+</svg>
 <canvas id="starCanvas"></canvas>
 <div class="grid-bg"></div>
 <div class="flash" id="flash"></div>
@@ -350,7 +351,11 @@
 
   <div class="intro-brand">
     <div class="en intro-en mono" id="introEn">RUIK STAR</div>
-    <div class="cn intro-cn" id="introCn"><span class="intro-rk-ch">瑞</span><span class="intro-rk-ch">克</span><span class="intro-rk-ch">星</span></div>
+    <div class="cn intro-cn" id="introCn">
+      <span class="intro-rk-ch"><svg viewBox="0 0 130 135"><text x="65" y="108" class="rk-back" style="font-size:102px;stroke-width:12;">瑞</text><text x="65" y="108" class="rk-rim" style="font-size:102px;">瑞</text><text x="65" y="108" class="rk-face" style="font-size:102px;">瑞</text></svg></span>
+      <span class="intro-rk-ch"><svg viewBox="0 0 130 135"><text x="65" y="108" class="rk-back" style="font-size:102px;stroke-width:12;">克</text><text x="65" y="108" class="rk-rim" style="font-size:102px;">克</text><text x="65" y="108" class="rk-face" style="font-size:102px;">克</text></svg></span>
+      <span class="intro-rk-ch"><svg viewBox="0 0 130 135"><text x="65" y="108" class="rk-back" style="font-size:102px;stroke-width:12;">星</text><text x="65" y="108" class="rk-rim" style="font-size:102px;">星</text><text x="65" y="108" class="rk-face" style="font-size:102px;">星</text></svg></span>
+    </div>
   </div>
 
   <div class="start-actions">
@@ -391,7 +396,11 @@
         <div class="tag-pill mono"><span class="dot"></span><span id="modePillText">CORE // RED-FORM ACTIVE</span></div>
         <h1>
           <div class="wordmark-wrap">
-            <div class="brand-wordmark"><span class="rk-char">瑞</span><span class="rk-char">克</span><span class="rk-char">星</span></div>
+            <svg class="rk-main-svg" viewBox="0 0 480 168" role="img" aria-label="瑞克星">
+              <g class="rk-g"><text x="85" y="122" class="rk-back" style="font-size:112px;">瑞</text><text x="85" y="122" class="rk-rim" style="font-size:112px;">瑞</text><text x="85" y="122" class="rk-face" style="font-size:112px;">瑞</text></g>
+              <g class="rk-g"><text x="240" y="122" class="rk-back" style="font-size:112px;">克</text><text x="240" y="122" class="rk-rim" style="font-size:112px;">克</text><text x="240" y="122" class="rk-face" style="font-size:112px;">克</text></g>
+              <g class="rk-g"><text x="395" y="122" class="rk-back" style="font-size:112px;">星</text><text x="395" y="122" class="rk-rim" style="font-size:112px;">星</text><text x="395" y="122" class="rk-face" style="font-size:112px;">星</text></g>
+            </svg>
             <div class="wordmark-beam"></div>
           </div>
           <span class="en mono" id="heroEn">RUIK STAR</span>
@@ -808,6 +817,8 @@
   function toggleOverdrive(withFx){
     isBlue = !isBlue;
     document.body.classList.toggle('overdrive', isBlue);
+    document.querySelectorAll('.rk-face').forEach(function(el){ el.style.fill = isBlue ? 'url(#rkBlueGrad)' : 'url(#rkRedGrad)'; });
+    document.querySelectorAll('.rk-back').forEach(function(el){ el.style.fill = isBlue ? '#041e38' : '#4a060d'; });
     if (isBlue){
       $('coreStatusLabel').textContent = 'OVERDRIVE · 冰核超载中';
       $('modePillText').textContent = 'CORE // ICE-OVERDRIVE ACTIVE';
