@@ -600,14 +600,14 @@
         <div class="sp-panel" id="spPanel-dress" style="display:none;">
           <div class="sp-sub-label">配饰换装（可叠加佩戴，直接点画面上的配饰也能互动！）</div>
           <div class="sp-grid">
-            <button type="button" class="btn btn-ghost cut-sm sp-toggle-btn" data-acc="hp">🎧 猫耳耳机</button>
+            <button type="button" class="btn btn-ghost cut-sm sp-toggle-btn" data-acc="hp">🎀 红蓝蝴蝶结</button>
             <button type="button" class="btn btn-ghost cut-sm sp-toggle-btn" data-acc="crown">👑 小皇冠</button>
             <button type="button" class="btn btn-ghost cut-sm sp-toggle-btn" data-acc="glasses">⭐ 星形眼镜</button>
             <button type="button" class="btn btn-ghost cut-sm sp-toggle-btn" data-acc="halo">😇 天使光环</button>
           </div>
           <div class="sp-sub-label">配饰互动（也能直接点她头上的配饰触发）</div>
           <div class="sp-grid">
-            <button type="button" class="btn btn-ghost cut-sm sp-toggle-btn" id="spHpBeatBtn">🎵 耳机律动</button>
+            <button type="button" class="btn btn-ghost cut-sm sp-toggle-btn" id="spHpBeatBtn">🎀 蝴蝶结八音盒</button>
             <button type="button" class="btn btn-ghost cut-sm sp-toggle-btn" data-sp-poke="crown">👑 戳皇冠</button>
             <button type="button" class="btn btn-ghost cut-sm sp-toggle-btn" data-sp-poke="glasses">👓 推眼镜</button>
             <button type="button" class="btn btn-ghost cut-sm sp-toggle-btn" data-sp-poke="halo">😇 亮光环</button>
@@ -3179,7 +3179,7 @@ window.RKSpiritHD = (function(){
   // 4 件配饰由 AI 直接画在原画上再无损差分提取：x,y,w,h 为 2054x1148 画布精确落位，ax,ay 为图层内局部旋转锚点
   const ACC_SPEC = {
     halo:     { urlKey:'accHaloUrl',  aiLayer:true, x:1058, y:69,  w:534, h:243, ax:267, ay:121, cx:1325, cy:190 },
-    hp:       { urlKey:'accHpUrl',    aiLayer:true, x:842,  y:206, w:938, h:780, ax:412, ay:354, cx:1254, cy:560 },
+    hp:       { urlKey:'accHpUrl',    aiLayer:true, x:1194,  y:132, w:602, h:480, ax:296, ay:230, cx:1490, cy:362 },
     crown:    { urlKey:'accCrownUrl', aiLayer:true, x:1194, y:195, w:399, h:301, ax:206, ay:190, cx:1400, cy:385 },
     glasses:  { urlKey:'accGlUrl',    aiLayer:true, x:929,  y:616, w:541, h:293, ax:266, ay:139, cx:1195, cy:755 }
   };
@@ -3347,13 +3347,9 @@ window.RKSpiritHD = (function(){
       if (accOn.hp){
         const sp = ACC_SPEC.hp, off = headDelta(sp.cx, sp.cy, now, headAngle, camX, camY);
         const ox = off.dx, oy = off.dy + accPhys.hp.y;
-        if (Math.pow((x-(950+ox))/100,2) + Math.pow((y-(775+oy))/115,2) < 1) return 'hp';
-        if (Math.pow((x-(1595+ox))/112,2) + Math.pow((y-(780+oy))/120,2) < 1) return 'hp';
-        if (Math.pow((x-(1050+ox))/64,2) + Math.pow((y-(275+oy))/68,2) < 1) return 'hp';
-        if (Math.pow((x-(1425+ox))/66,2) + Math.pow((y-(285+oy))/70,2) < 1) return 'hp';
-        if (Math.pow((x-(870+ox))/38,2) + Math.pow((y-(625+oy))/52,2) < 1) return 'hp';
-        if (Math.pow((x-(1675+ox))/40,2) + Math.pow((y-(660+oy))/52,2) < 1) return 'hp';
-        if (x > 1060+ox && x < 1380+ox && y > 275+oy && y < 365+oy) return 'hp';
+        if (Math.pow((x-(1490+ox))/245,2) + Math.pow((y-(315+oy))/175,2) < 1) return 'hp';
+        if (Math.pow((x-(1555+ox))/48,2) + Math.pow((y-(505+oy))/95,2) < 1) return 'hp';
+        if (Math.pow((x-(1665+ox))/58,2) + Math.pow((y-(475+oy))/70,2) < 1) return 'hp';
       }
       return null;
     }
@@ -3364,14 +3360,17 @@ window.RKSpiritHD = (function(){
         if (!accOn.hp){ api.setAccessory('hp', true); }
         hpBeat = !hpBeat;
         lastBeatIdx = -1;
+        const p = accPhys.hp;
+        p.va += 2.1; p.vy -= 125;
         if (hpBeat){
-          sayBubble('哇，音乐响起来啦！一起跟着节奏摇～', 4.5);
-          setExpr('happy', 3.5);
-          tone('sine',523,784,0.2,0.08,0); tone('sine',659,1046,0.25,0.08,0.12);
+          sayBubble('蝴蝶结配八音盒，轻轻转一圈给你看～', 4.2);
+          setExpr('happy', 3.2);
+          spawnParticles(16, true, { x:1490, y:250, spread:135, kind:'star', col:'255,130,175' });
         } else {
-          sayBubble('音乐先停一下，让耳朵休息一下～', 3.5);
-          setExpr('base', 0);
+          sayBubble('蝴蝶结乖乖戴好啦，想我再点点我～', 3.2);
+          spawnParticles(10, true, { x:1490, y:260, spread:100, kind:'star', col:'120,190,255' });
         }
+        tone('sine',784,1046,0.22,0.07,0); tone('sine',1175,1568,0.25,0.06,0.1);
         if (opts.onPart) opts.onPart('acc_hp');
       } else if (k === 'crown'){
         if (!accOn.crown) api.setAccessory('crown', true);
@@ -3564,29 +3563,12 @@ window.RKSpiritHD = (function(){
         drawAiLayer('halo', p.a*0.35 + spinBoost, Math.sin(t*2.1)*6, 1);
       }
 
-      // 2. 耳机：整层原生绘制 + 节拍律动微脉冲 + 左右耳罩声波环（声源中心与 AI 耳罩精确对齐）
+      // 2. 红蓝星愿蝴蝶结：AI 原生整层绘制 + 八音盒模式轻柔摇摆（结扣为轴）
       if (accOn.hp){
         const p = accPhys.hp;
-        const bt = t * 2.05;
-        const beatPulse = hpBeat ? Math.pow(1 - (bt % 1), 3) : 0;
-        const st = drawAiLayer('hp', p.a + Math.sin(bt*Math.PI*2)*0.004*(hpBeat?1:0), Math.sin(t*1.9)*2, 1 + beatPulse*0.012);
-        if (hpBeat && st){
-          const cups = [{lx:960-1254, ly:775-560, col:'90,205,255'}, {lx:1595-1254, ly:780-560, col:'255,105,180'}];
-          for (let side=0; side<2; side++){
-            const c = cups[side];
-            const ex = ACC_SPEC.hp.cx + st.offX + c.lx*Math.cos(st.rot) - c.ly*Math.sin(st.rot);
-            const ey = ACC_SPEC.hp.cy + st.offY + c.lx*Math.sin(st.rot) + c.ly*Math.cos(st.rot);
-            for (let k=0;k<2;k++){
-              const ph = ((bt + k*0.5) % 1);
-              const rad = 95 + ph*115, al = (1-ph)*0.48;
-              octx.save();
-              octx.strokeStyle = 'rgba(' + c.col + ',' + al.toFixed(3) + ')';
-              octx.lineWidth = 4*(1-ph)+1.5;
-              octx.beginPath(); octx.arc(ex, ey, rad, 0, Math.PI*2); octx.stroke();
-              octx.restore();
-            }
-          }
-        }
+        const sway = hpBeat ? Math.sin(t*2.6)*0.085 : 0;
+        const bob = Math.sin(t*1.9)*1.5 + (hpBeat ? Math.sin(t*5.2)*2.5 : 0);
+        drawAiLayer('hp', p.a + sway, bob, 1);
       }
 
       // 3. 星形眼镜：AI 原生细星框与镜片高光已在图层内，保持镜片 100% 透出实时表情
@@ -3924,7 +3906,7 @@ window.RKSpiritHD = (function(){
       if (nowSec > wiggleUntil) wiggleAmp = Math.max(0, wiggleAmp - dt*0.05);
       if (nowSec < tickleUntil) wiggleAmp = 0.022;
       headAngle = baseAngle + wiggleAmp * Math.sin(t*42);
-      if (hpBeat && accOn.hp) headAngle += Math.sin(t*12.88)*0.0075;
+      if (hpBeat && accOn.hp) headAngle += Math.sin(t*2.6)*0.004;
       // 弹簧惯性跟随头部角速度
       const angVel = (headAngle - prevHeadAngle)/dtP; prevHeadAngle = headAngle;
       stepAccSpring(accPhys.crown, 105, 6.5, dtP, Math.max(-0.08, Math.min(0.08, -angVel*0.55)), 0);
@@ -3932,13 +3914,13 @@ window.RKSpiritHD = (function(){
       stepAccSpring(accPhys.halo, 70, 5.0, dtP, -angVel*0.2, 0);
       stepAccSpring(accPhys.hp, 120, 8.0, dtP, -angVel*0.12, 0);
       if (hpBeat && accOn.hp){
-        const btNow = t * 2.05, bIdx = Math.floor(btNow);
+        const btNow = t * 1.25, bIdx = Math.floor(btNow);
         if (bIdx !== lastBeatIdx){
           lastBeatIdx = bIdx;
-          const scaleNotes = [523.25, 659.25, 783.99, 659.25, 587.33, 783.99, 880, 783.99];
+          const scaleNotes = [1046.5, 1318.5, 1568, 2093, 1568, 1318.5, 1174.7, 1568];
           const n = scaleNotes[bIdx % scaleNotes.length];
-          tone('triangle', bIdx%4===0 ? 130 : 90, 55, 0.14, 0.05, 0);
-          tone('sine', n, n, 0.22, 0.028, 0.05);
+          tone('sine', n, n*1.003, 0.32, 0.032, 0.0);
+          tone('triangle', n*2, n*2, 0.14, 0.008, 0.0);
         }
       }
 
@@ -4378,7 +4360,7 @@ window.RKSpiritHD = (function(){
     surpriseUrl: BASE + 'sp_surprise.webp',
     poutUrl: BASE + 'sp_pout.webp',
     bflyUrl: BASE + 'spirit_bfly.webp',
-    accHpUrl: BASE + 'acc_ai_hp.webp?v=20261225aiPair6',
+    accHpUrl: BASE + 'acc_ai_bow.webp?v=20261225bow1',
     accCrownUrl: BASE + 'acc_ai_crown.webp?v=20261225ai',
     accGlUrl: BASE + 'acc_ai_glasses.webp?v=20261225ai',
     accHaloUrl: BASE + 'acc_ai_halo.webp?v=20261225ai',
@@ -4451,7 +4433,7 @@ window.RKSpiritHD = (function(){
     if (bb){
       var on = !!(sp.getHpBeat && sp.getHpBeat());
       bb.classList.toggle('on', on);
-      bb.textContent = on ? '🎵 律动中·点击停' : '🎵 耳机律动';
+      bb.textContent = on ? '🎀 八音盒播放中' : '🎀 蝴蝶结八音盒';
     }
   }
   document.querySelectorAll('[data-sp-poke]').forEach(function(b){
