@@ -501,6 +501,7 @@
         <a class="nav-btn cut-sm" href="#aid">急救舱</a>
         <a class="nav-btn cut-sm" href="#guide">解压协议</a>
         <button class="nav-btn cut-sm" id="soundToggleBtn" type="button">🔊 声音开</button>
+        <button class="nav-btn cut-sm" id="rkModeSwitchBtn" type="button">✨ 切换正式版</button>
         <button class="nav-btn cut-sm" id="replayNavBtn" type="button">▶ 重播点火</button>
       </nav>
     </div>
@@ -586,7 +587,8 @@
         <div class="sp-touch-tip">💡 小提示：左右两边徽章间隔 3 秒内都点一下会触发「红蓝双核共鸣」彩蛋；长按她约 1 秒开始挠痒痒，松手停止。</div>
 
         <!-- 功能切换页签 -->
-        <div class="sp-tabs">
+        <div style="display:flex;justify-content:center;margin:2px 0 10px;"><button type="button" class="btn btn-ghost cut-sm" id="rkModeSwitchBtn2" style="padding:9px 28px;font-size:14px;font-weight:700;border-color:rgba(110,195,255,.55);color:#eaf6ff;">✨ 切换正式版</button></div>
+          <div class="sp-tabs">
           <button type="button" class="sp-tab on" data-sptab="touch">💗 摸她·投喂</button>
           <button type="button" class="sp-tab" data-sptab="dress">🎀 换装·天气</button>
           <button type="button" class="sp-tab" data-sptab="talk">💬 说话·整蛊</button>
@@ -3100,6 +3102,8 @@ window.RKSpiritHD = (function(){
     'uniform float uTime;',
     'uniform float uHeadAngle;',
     'uniform vec2 uCam;',
+    'uniform vec2 uLuv;',
+    'uniform vec2 uRuv;',
     'vec2 calcUV(vec2 p){',
     '  vec2 q = vec2(p.x*1.789, p.y);',
     '  vec2 hq = vec2(0.60*1.789, 0.56);',
@@ -3116,8 +3120,8 @@ window.RKSpiritHD = (function(){
     '  float hairW = exp(-dot(hpos,hpos)*1.4);',
     '  p.x += sin(p.y*24.0 + uTime*2.7) * 0.0016 * hairW;',
     // 虹膜内部瞳孔偏移（权重平台 + 边缘平滑归零，眼白与睫毛不动）
-    '  vec2 LUV = vec2(1081.0/2054.0, 764.0/1148.0);',
-    '  vec2 RUV = vec2(1288.0/2054.0, 769.0/1148.0);',
+    '  vec2 LUV = uLuv;',
+    '  vec2 RUV = uRuv;',
     '  float wL = (1.0 - smoothstep(0.68, 1.06, length((p - LUV)/vec2(36.0/2054.0, 37.0/1148.0)))) * uLookEnable;',
     '  float wR = (1.0 - smoothstep(0.68, 1.06, length((p - RUV)/vec2(36.0/2054.0, 37.0/1148.0)))) * uLookEnable;',
     '  p -= uLook * max(wL, wR);',
@@ -3228,7 +3232,7 @@ window.RKSpiritHD = (function(){
     gl.vertexAttribPointer(aUV, 2, gl.FLOAT, false, 0, 0);
 
     const U = {};
-    ['uTex0','uTex1','uTex2','uTex3','uTex4','uTex5','uState','uTalkOpen','uLookEnable','uLook','uScene','uTime','uHeadAngle','uCam'].forEach(function(n){
+    ['uTex0','uTex1','uTex2','uTex3','uTex4','uTex5','uState','uTalkOpen','uLookEnable','uLook','uScene','uTime','uHeadAngle','uCam','uLuv','uRuv'].forEach(function(n){
       U[n] = gl.getUniformLocation(prog, n);
     });
 
@@ -3244,17 +3248,24 @@ window.RKSpiritHD = (function(){
     }
     const texList = [0,1,2,3,4,5].map(makeTex);
     const urls = [opts.baseUrl, opts.blinkUrl, opts.happyUrl, opts.shyUrl, opts.surpriseUrl, opts.poutUrl];
-    urls.forEach(function(u, idx){
-      if (!u) return;
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = function(){
-        gl.bindTexture(gl.TEXTURE_2D, texList[idx]);
-        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-      };
-      img.src = u;
-    });
+    const proUrls = [opts.proUrl || urls[0], opts.proBlinkUrl || opts.proUrl || urls[0], opts.proHappyUrl || opts.proUrl || urls[0], opts.proUrl || urls[0], opts.proUrl || urls[0], opts.proUrl || urls[0]];
+    let charMode = 'core';
+    let luvX = 1081, luvY = 764, ruvX = 1288, ruvY = 769;
+    function loadTexUrls(arr, expectedMode){
+      arr.forEach(function(u, idx){
+        if (!u) return;
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = function(){
+          if (charMode !== expectedMode) return;
+          gl.bindTexture(gl.TEXTURE_2D, texList[idx]);
+          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        };
+        img.src = u;
+      });
+    }
+    loadTexUrls(urls, 'core');
 
     const bflyImg = new Image(); bflyImg.crossOrigin = 'anonymous'; bflyImg.src = opts.bflyUrl || '';
     const accImgs = {};
@@ -3432,6 +3443,7 @@ window.RKSpiritHD = (function(){
     let talking = false, talkOpen = 0;
     let lookX = 0, lookY = 0; // UV 偏移
     const accOn = { hp:true, crown:false, glasses:false, halo:false };
+    function accStoreKey(){ return charMode === 'pro' ? 'rk_sp_acc_pro' : 'rk_sp_acc'; }
     try {
       const savedAcc = JSON.parse(localStorage.getItem('rk_sp_acc') || '{}');
       Object.keys(accOn).forEach(function(k){ if (savedAcc && typeof savedAcc[k] === 'boolean') accOn[k] = savedAcc[k]; });
@@ -3888,6 +3900,8 @@ window.RKSpiritHD = (function(){
       if (st === 0 && nowSec < blinkUntil) st = 1;
       gl.uniform1i(U.uState, st);
       gl.uniform1f(U.uTalkOpen, talkOpen);
+      gl.uniform2f(U.uLuv, luvX/VW, luvY/VH);
+      gl.uniform2f(U.uRuv, ruvX/VW, ruvY/VH);
       gl.uniform1f(U.uLookEnable, (st === 0 || st === 4 || st === 5) ? 1.0 : 0.0);
       gl.uniform2f(U.uLook, lookX, lookY);
       gl.uniform1i(U.uScene, sceneMode);
@@ -4082,7 +4096,7 @@ window.RKSpiritHD = (function(){
         if (key in accOn){
           accOn[key] = !!on;
           if (key === 'hp' && !on){ hpBeat = false; }
-          try { localStorage.setItem('rk_sp_acc', JSON.stringify(accOn)); } catch(e){}
+          try { localStorage.setItem(accStoreKey(), JSON.stringify(accOn)); } catch(e){}
           if (on){
             const posMap = { crown:{x:1335,y:310}, halo:{x:1205,y:120}, glasses:{x:1185,y:758}, hp:{x:1185,y:520} };
             const pp = posMap[key] || {x:1230,y:420};
@@ -4103,6 +4117,30 @@ window.RKSpiritHD = (function(){
         setExpr(sceneMode === 0 ? 'happy' : 'base', 2.4);
       },
       getScene: function(){ return sceneMode; },
+      setCharMode: function(m){
+        const target = (m === 'pro') ? 'pro' : 'core';
+        if (target === charMode) return charMode;
+        try { localStorage.setItem(accStoreKey(), JSON.stringify(accOn)); } catch(e){}
+        charMode = target;
+        try { localStorage.setItem('rk_char_mode', charMode); } catch(e){}
+        const defAcc = (charMode === 'pro') ? { hp:false, crown:false, glasses:false, halo:false } : { hp:true, crown:false, glasses:false, halo:false };
+        for (const k in defAcc) accOn[k] = defAcc[k];
+        try {
+          const saved = JSON.parse(localStorage.getItem(accStoreKey()) || 'null');
+          if (saved && typeof saved === 'object'){
+            for (const k in accOn) if (typeof saved[k] === 'boolean') accOn[k] = saved[k];
+          }
+        } catch(e){}
+        if (!accOn.hp) hpBeat = false;
+        if (charMode === 'pro') { luvX=1080; luvY=761; ruvX=1296; ruvY=769; }
+        else { luvX=1081; luvY=764; ruvX=1288; ruvY=769; }
+        loadTexUrls(charMode === 'pro' ? proUrls : urls, charMode);
+        setExpr('base', 0.1);
+        spawnParticles(18, true, { x:1230, y:520, spread:220, kind:'star', col: charMode==='pro' ? '150,220,255' : '255,150,130', small:false });
+        sayBubble(charMode === 'pro' ? '正式版报到！蓝蝴蝶结干干净净～' : '切回星核版啦，红蓝双核在线！');
+        return charMode;
+      },
+      getCharMode: function(){ return charMode; },
       setTalking: function(on){ talking = !!on; if (!on) talkOpen = 0; },
       sayBubble: sayBubble,
       setExpr: setExpr,
@@ -4378,6 +4416,9 @@ window.RKSpiritHD = (function(){
     surpriseUrl: BASE + 'sp_surprise.webp',
     poutUrl: BASE + 'sp_pout.webp',
     bflyUrl: BASE + 'spirit_bfly.webp',
+    proUrl: BASE + 'sp_base_pro.webp?v=20261225pro1',
+    proBlinkUrl: BASE + 'sp_pro_blink.webp?v=20261225pro1',
+    proHappyUrl: BASE + 'sp_pro_happy.webp?v=20261225pro1',
     accHpUrl: BASE + 'acc_ai_bow.webp?v=20261225bow2',
     accCrownUrl: BASE + 'acc_ai_crown.webp?v=20261225ai',
     accGlUrl: BASE + 'acc_ai_glasses.webp?v=20261225ai',
@@ -4495,6 +4536,47 @@ window.RKSpiritHD = (function(){
     });
   });
   syncSceneUI();
+
+  // 正式版 / 星核版 双版本切换
+  function syncModeButtons(){
+    var m = (sp.getCharMode) ? sp.getCharMode() : 'core';
+    ['rkModeSwitchBtn','rkModeSwitchBtn2'].forEach(function(id){
+      var b = document.getElementById(id);
+      if (!b) return;
+      b.textContent = (m === 'pro') ? '🔥 切回星核版' : '✨ 切换正式版';
+      b.classList.toggle('on', m === 'pro');
+    });
+    var st = document.getElementById('coreStatusLabel');
+    if (st) st.textContent = (m === 'pro') ? 'CORE PROTOCOL · 蓝星正式版' : 'CORE PROTOCOL · 赤核在线';
+  }
+  function bindModeBtn(id){
+    var b = document.getElementById(id);
+    if (!b) return;
+    b.addEventListener('click', function(){
+      var cur = (sp.getCharMode) ? sp.getCharMode() : 'core';
+      var next = (cur === 'pro') ? 'core' : 'pro';
+      sp.setCharMode(next);
+      syncAccUI();
+      syncModeButtons();
+      try {
+        var uu = new URL(location.href);
+        if (next === 'pro') uu.searchParams.set('mode', 'pro'); else uu.searchParams.delete('mode');
+        history.replaceState(null, '', uu.toString());
+      } catch(e){}
+      tip(next === 'pro' ? '已切到正式版：蓝蝴蝶结，能眨眼能开心 ✨' : '已切回星核版 ✨');
+    });
+  }
+  bindModeBtn('rkModeSwitchBtn');
+  bindModeBtn('rkModeSwitchBtn2');
+  try {
+    var qm = new URL(location.href).searchParams.get('mode');
+    var sm = localStorage.getItem('rk_char_mode');
+    if (qm === 'pro' || (!qm && sm === 'pro')){
+      sp.setCharMode('pro');
+      syncAccUI();
+    }
+  } catch(e){}
+  syncModeButtons();
 
   // 7 & 8. TTS 语音 + 聊天 + 自定义词库
   var synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
