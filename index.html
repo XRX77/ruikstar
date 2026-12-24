@@ -3079,7 +3079,7 @@ window.RKSpiritHD = (function(){
       // 高速飞时扇翅快、悬停时柔和扇翅
       const speed = Math.min(1, Math.hypot(bVX,bVY)/400);
       const phase = t * (16 + speed*12);
-      const wingF = 0.30 + 0.70*Math.abs(Math.cos(phase*0.5));
+      const wingF = 0.54 + 0.46*Math.abs(Math.cos(phase*0.5));
 
       drawButterfly(octx, bX, bY, wingF, bank, 235, 1, true);
 
@@ -3127,8 +3127,8 @@ window.RKSpiritHD = (function(){
         gl.bindTexture(gl.TEXTURE_2D, texList[u]);
       });
       gl.uniform1i(U.uBase, 0); gl.uniform1i(U.uBlink, 1); gl.uniform1i(U.uHappy, 2);
-      gl.uniform1f(U.uBlinkMix, blinkMix);
-      gl.uniform1f(U.uHappyMix, happyMix);
+      gl.uniform1f(U.uBlinkMix, blinkMix > 0.5 ? 1.0 : 0.0);
+      gl.uniform1f(U.uHappyMix, happyMix > 0.5 ? 1.0 : 0.0);
       gl.uniform1f(U.uTime, t);
       gl.uniform1f(U.uHeadAngle, headAngle);
       gl.uniform2f(U.uCam, camX, camY);
@@ -3163,12 +3163,12 @@ window.RKSpiritHD = (function(){
       }
       if (blinkT >= 0){
         blinkT += dt;
-        const D = 0.19;
+        const D = 0.22;
         blinkMix = blinkT < D/2 ? (blinkT/(D/2)) : Math.max(0, 1 - (blinkT - D/2)/(D/2));
         if (blinkT >= D){ blinkT = -1; blinkMix = 0; }
       }
       const isHappy = nowSec < happyUntil;
-      happyMix += ((isHappy ? 1 : 0) - happyMix)*Math.min(1, dt*8);
+      happyMix = isHappy ? Math.min(1, happyMix + dt*25) : Math.max(0, happyMix - dt*25);
       if (isHappy && blinkMix > 0.05) blinkMix = 0;
 
       renderGL(t);
@@ -3234,12 +3234,14 @@ window.RKSpiritHD = (function(){
           const RW = 1536, RH = Math.round(VH * (1536/VW));
           rc.width = RW; rc.height = RH;
           const rctx = rc.getContext('2d');
+          rctx.imageSmoothingEnabled = true; rctx.imageSmoothingQuality = 'high';
           const stream = rc.captureStream(30);
           const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
           const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 12000000 });
           const chunks = [];
           rec.ondataavailable = function(ev){ if (ev.data.size) chunks.push(ev.data); };
           rec.onstop = function(){
+            recording = false;
             const blob = new Blob(chunks, { type:'video/webm' });
             const url = URL.createObjectURL(blob), a = document.createElement('a');
             a.href = url; a.download = '瑞克星_双核星灵_高清动画.webm';
@@ -3251,22 +3253,22 @@ window.RKSpiritHD = (function(){
           api.resonate();
           rec.start();
           let recording = true;
-          const recStart = performance.now();
+          const t0 = performance.now();
           function drawRec(){
             if (!recording) return;
-            rctx.drawImage(drawComposite(RW, RH), 0, 0);
+            rctx.drawImage(canvas, 0, 0, RW, RH);
+            rctx.drawImage(overlay, 0, 0, RW, RH);
             requestAnimationFrame(drawRec);
           }
           drawRec();
           let left = 5;
-          const t0 = performance.now();
           if (cb) cb(left);
           const iv = setInterval(function(){
             const elapsed = (performance.now() - t0)/1000;
-            const rem = Math.max(0, Math.ceil(5.1 - elapsed));
-            if (elapsed >= 5.1){ clearInterval(iv); recording = false; rec.stop(); }
+            const rem = Math.max(1, Math.ceil(5.2 - elapsed));
+            if (elapsed >= 5.2){ clearInterval(iv); rec.stop(); }
             else if (rem !== left && cb){ left = rem; cb(left); }
-          }, 120);
+          }, 100);
           return true;
         } catch(e){ return false; }
       }
