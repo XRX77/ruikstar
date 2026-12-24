@@ -339,6 +339,24 @@
   .spirit-fx{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;}
   .spirit-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;}
 </style>
+
+<style id="rkOuterBgCss">
+#rkBgBoard{position:fixed;inset:0;z-index:0;pointer-events:none;display:none;background-size:cover;background-position:center center;background-repeat:no-repeat;}
+#rkBgDock{position:fixed;right:16px;bottom:16px;z-index:80;width:356px;max-width:calc(100vw - 24px);background:rgba(13,15,22,.92);border:1px solid rgba(255,70,90,.45);box-shadow:0 8px 28px rgba(0,0,0,.45),0 0 18px rgba(40,170,255,.14);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:10px 11px;border-radius:12px;font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;transition:all .25s ease;}
+#rkBgDock .bgb-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;}
+#rkBgDock .bgb-title{font-size:12px;font-weight:700;color:#eef2ff;letter-spacing:.5px;}
+#rkBgDock .bgb-tools{display:flex;align-items:center;gap:5px;}
+#rkBgDock button{font-family:inherit;cursor:pointer;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#dbe3f5;border-radius:8px;font-size:12px;padding:6px 8px;line-height:1.2;transition:all .18s ease;}
+#rkBgDock button:hover{border-color:rgba(255,90,110,.55);color:#fff;}
+#rkBgDock button.on{background:linear-gradient(135deg,rgba(230,40,65,.38),rgba(30,130,230,.38));border-color:rgba(255,95,125,.85);color:#fff;font-weight:700;box-shadow:0 0 10px rgba(255,60,90,.25);}
+#rkBgDock .bgb-mini{font-size:11px !important;padding:4px 7px !important;}
+#rkBgDock .bgb-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}
+#rkBgDock .bgb-grid button{padding:7px 2px !important;font-size:11.5px !important;white-space:nowrap;}
+#rkBgDock.collapsed{width:auto;padding:8px 10px;}
+#rkBgDock.collapsed .bgb-body{display:none;}
+#rkBgDock.collapsed .bgb-head{margin-bottom:0;}
+</style>
+
 <style id="spV3Style">
   .sp-hud{max-width:1180px;margin:0 auto 14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:12px 16px;}
   .sp-hud-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
@@ -417,6 +435,7 @@
     </linearGradient>
   </defs>
 </svg>
+<div id="rkBgBoard" aria-hidden="true"></div>
 <canvas id="starCanvas"></canvas>
 <div class="grid-bg"></div>
 <div class="flash" id="flash"></div>
@@ -612,14 +631,6 @@
             <button type="button" class="btn btn-ghost cut-sm sp-toggle-btn" data-sp-poke="halo">😇 亮光环</button>
           </div>
           <div class="sp-center-btn"><button type="button" class="btn btn-ghost cut-sm sp-mini-btn" id="spAccClearBtn">🧹 卸下全部配饰</button></div>
-          <div class="sp-sub-label">背景图切换（只换身后背景，角色、表情和配饰都不动）</div>
-          <div class="sp-grid sp-grid-4">
-            <button type="button" class="btn btn-ghost cut-sm sp-toggle-btn" data-bg="0">🌿 草地木屋</button>
-            <button type="button" class="btn btn-ghost cut-sm sp-toggle-btn" data-bg="1">💧 碧水波纹</button>
-            <button type="button" class="btn btn-ghost cut-sm sp-toggle-btn" data-bg="2">❄️ 雪街少年</button>
-            <button type="button" class="btn btn-ghost cut-sm sp-toggle-btn" data-bg="3">✨ 蓝瞳少女</button>
-          </div>
-          <div class="sp-center-btn" style="margin-top:6px;"><button type="button" class="btn btn-ghost cut-sm sp-mini-btn" data-bg="-1">🏠 恢复原窗台背景</button></div>
           <div class="sp-sub-label">场景氛围（只改光影色调和飘落特效，绝不压缩画质）</div>
           <div class="sp-grid sp-grid-4">
             <button type="button" class="btn btn-ghost cut-sm sp-toggle-btn" data-scene="0">☀️ 暖阳窗台</button>
@@ -3089,9 +3100,6 @@ window.RKSpiritHD = (function(){
     'uniform float uTime;',
     'uniform float uHeadAngle;',
     'uniform vec2 uCam;',
-    'uniform sampler2D uBgTex;',
-    'uniform sampler2D uMaskTex;',
-    'uniform float uBgMix;',
     'vec2 calcUV(vec2 p){',
     '  vec2 q = vec2(p.x*1.789, p.y);',
     '  vec2 hq = vec2(0.60*1.789, 0.56);',
@@ -3152,15 +3160,7 @@ window.RKSpiritHD = (function(){
     '    vec3 nb = sampleScene(tuv + vec2(tx.x,0.0)) + sampleScene(tuv - vec2(tx.x,0.0)) + sampleScene(tuv + vec2(0.0,tx.y)) + sampleScene(tuv - vec2(0.0,tx.y));',
     '    c = c * 2.05 - nb * 0.2625;',
     '  }',
-    '  vec3 cg = gradeScene(clamp(c, 0.0, 1.0));',
-    '  if (uBgMix > 0.001) {',
-    '    vec2 buv = clamp(baseP, vec2(0.001), vec2(0.999));',
-    '    vec3 bgc = gradeScene(texture2D(uBgTex, buv).rgb);',
-    '    float m = clamp(texture2D(uMaskTex, tuv).r, 0.0, 1.0);',
-    '    gl_FragColor = vec4(mix(cg, mix(bgc, cg, m), uBgMix), 1.0);',
-    '  } else {',
-    '    gl_FragColor = vec4(cg, 1.0);',
-    '  }',
+    '  gl_FragColor = vec4(gradeScene(clamp(c, 0.0, 1.0)), 1.0);',
     '}'
   ].join('\n');
 
@@ -3228,7 +3228,7 @@ window.RKSpiritHD = (function(){
     gl.vertexAttribPointer(aUV, 2, gl.FLOAT, false, 0, 0);
 
     const U = {};
-    ['uTex0','uTex1','uTex2','uTex3','uTex4','uTex5','uState','uTalkOpen','uLookEnable','uLook','uScene','uTime','uHeadAngle','uCam','uBgTex','uMaskTex','uBgMix'].forEach(function(n){
+    ['uTex0','uTex1','uTex2','uTex3','uTex4','uTex5','uState','uTalkOpen','uLookEnable','uLook','uScene','uTime','uHeadAngle','uCam'].forEach(function(n){
       U[n] = gl.getUniformLocation(prog, n);
     });
 
@@ -3255,48 +3255,6 @@ window.RKSpiritHD = (function(){
       };
       img.src = u;
     });
-
-    const maskTex = makeTex();
-    const bgTex = makeTex();
-    const bgCache = {};
-    let bgIdx = -1, bgReady = false;
-    function uploadMask(img){
-      if (!img || !img.naturalWidth) return;
-      gl.bindTexture(gl.TEXTURE_2D, maskTex);
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-    }
-    function uploadBg(img){
-      if (!img || !img.naturalWidth) return;
-      gl.bindTexture(gl.TEXTURE_2D, bgTex);
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-      bgReady = true;
-    }
-    function applyBgTex(idx){
-      if (idx < 0 || !opts.bgUrls || !opts.bgUrls[idx]) { bgIdx = -1; bgReady = false; return; }
-      bgIdx = idx; bgReady = false;
-      if (bgCache[idx] && bgCache[idx].complete && bgCache[idx].naturalWidth){
-        uploadBg(bgCache[idx]);
-        return;
-      }
-      const im = new Image();
-      im.crossOrigin = 'anonymous';
-      im.onload = function(){
-        if (bgIdx === idx) uploadBg(im);
-      };
-      im.src = opts.bgUrls[idx];
-      bgCache[idx] = im;
-    }
-    if (opts.maskUrl){
-      const mi = new Image(); mi.crossOrigin = 'anonymous';
-      mi.onload = function(){ uploadMask(mi); };
-      mi.src = opts.maskUrl;
-    }
-    try {
-      const savedBg = parseInt(localStorage.getItem('rk_sp_bg'), 10);
-      if (!isNaN(savedBg) && savedBg >= 0 && savedBg <= 3) applyBgTex(savedBg);
-    } catch(e){}
 
     const bflyImg = new Image(); bflyImg.crossOrigin = 'anonymous'; bflyImg.src = opts.bflyUrl || '';
     const accImgs = {};
@@ -3925,11 +3883,6 @@ window.RKSpiritHD = (function(){
       for (let u=0; u<6; u++){ gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, texList[u]); }
       gl.uniform1i(U.uTex0, 0); gl.uniform1i(U.uTex1, 1); gl.uniform1i(U.uTex2, 2);
       gl.uniform1i(U.uTex3, 3); gl.uniform1i(U.uTex4, 4); gl.uniform1i(U.uTex5, 5);
-      gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, maskTex);
-      gl.uniform1i(U.uMaskTex, 6);
-      gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, bgTex);
-      gl.uniform1i(U.uBgTex, 7);
-      gl.uniform1f(U.uBgMix, (bgIdx >= 0 && bgReady) ? 1.0 : 0.0);
       const nowSec = performance.now()/1000;
       let st = (tickleHold && downPos) || nowSec < tickleUntil ? 2 : (EXPR_MAP[exprName] !== undefined ? EXPR_MAP[exprName] : 0);
       if (st === 0 && nowSec < blinkUntil) st = 1;
@@ -4150,13 +4103,6 @@ window.RKSpiritHD = (function(){
         setExpr(sceneMode === 0 ? 'happy' : 'base', 2.4);
       },
       getScene: function(){ return sceneMode; },
-      setBg: function(idx){
-        const v = Math.max(-1, Math.min(3, idx|0));
-        try { localStorage.setItem('rk_sp_bg', String(v)); } catch(e){}
-        applyBgTex(v);
-        return v;
-      },
-      getBg: function(){ return bgIdx; },
       setTalking: function(on){ talking = !!on; if (!on) talkOpen = 0; },
       sayBubble: sayBubble,
       setExpr: setExpr,
@@ -4432,13 +4378,6 @@ window.RKSpiritHD = (function(){
     surpriseUrl: BASE + 'sp_surprise.webp',
     poutUrl: BASE + 'sp_pout.webp',
     bflyUrl: BASE + 'spirit_bfly.webp',
-    maskUrl: BASE + 'char_mask.webp?v=20261225bg1',
-    bgUrls: [
-      BASE + 'bg_meadow.webp?v=20261225bg1',
-      BASE + 'bg_water.webp?v=20261225bg1',
-      BASE + 'bg_snow.webp?v=20261225bg1',
-      BASE + 'bg_anime.webp?v=20261225bg1'
-    ],
     accHpUrl: BASE + 'acc_ai_bow.webp?v=20261225bow2',
     accCrownUrl: BASE + 'acc_ai_crown.webp?v=20261225ai',
     accGlUrl: BASE + 'acc_ai_glasses.webp?v=20261225ai',
@@ -4556,22 +4495,6 @@ window.RKSpiritHD = (function(){
     });
   });
   syncSceneUI();
-
-  // 6b. 自定义背景图切换（只换人物身后背景，角色与配饰不变）
-  function syncBgUI(){
-    var cur = (sp.getBg) ? sp.getBg() : -1;
-    document.querySelectorAll('[data-bg]').forEach(function(b){
-      b.classList.toggle('on', parseInt(b.getAttribute('data-bg'), 10) === cur);
-    });
-  }
-  document.querySelectorAll('[data-bg]').forEach(function(b){
-    b.addEventListener('click', function(){
-      var v = parseInt(b.getAttribute('data-bg'), 10);
-      sp.setBg(v);
-      syncBgUI();
-    });
-  });
-  syncBgUI();
 
   // 7 & 8. TTS 语音 + 聊天 + 自定义词库
   var synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
@@ -4853,5 +4776,67 @@ window.RKSpiritHD = (function(){
 })();
 
 </script>
+
+<div id="rkBgDock" role="group" aria-label="网页背景板切换">
+  <div class="bgb-head">
+    <span class="bgb-title">🖼 网页背景板</span>
+    <div class="bgb-tools">
+      <button type="button" class="bgb-mini" id="rkBgCycleBtn" title="换一个背景板">↻ 换一个</button>
+      <button type="button" class="bgb-mini" data-pbg="-1">原星空</button>
+      <button type="button" class="bgb-mini" id="rkBgFoldBtn">收起</button>
+    </div>
+  </div>
+  <div class="bgb-body">
+    <div class="bgb-grid">
+      <button type="button" data-pbg="0">🌿 草地</button>
+      <button type="button" data-pbg="1">💧 碧水</button>
+      <button type="button" data-pbg="2">❄️ 雪街</button>
+      <button type="button" data-pbg="3">✨ 蓝瞳</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var BASE = 'https://xrx77.github.io/ruikstar/';
+  var urls = [
+    BASE + 'bg_meadow.webp?v=20261225bg1',
+    BASE + 'bg_water.webp?v=20261225bg1',
+    BASE + 'bg_snow.webp?v=20261225bg1',
+    BASE + 'bg_anime.webp?v=20261225bg1'
+  ];
+  var board = document.getElementById('rkBgBoard');
+  var dock = document.getElementById('rkBgDock');
+  var cur = -1;
+  try { var sv = parseInt(localStorage.getItem('rk_outer_bg'), 10); if (!isNaN(sv) && sv >= -1 && sv <= 3) cur = sv; } catch(e){}
+  function applyBg(v){
+    cur = (v >= 0 && v <= 3) ? v : -1;
+    if (cur >= 0){
+      board.style.display = 'block';
+      board.style.backgroundImage = "linear-gradient(rgba(7,8,12,.38), rgba(7,8,12,.44)), url('" + urls[cur] + "')";
+    } else {
+      board.style.display = 'none';
+      board.style.backgroundImage = '';
+    }
+    try { localStorage.setItem('rk_outer_bg', String(cur)); } catch(e){}
+    document.querySelectorAll('#rkBgDock [data-pbg]').forEach(function(b){
+      b.classList.toggle('on', parseInt(b.getAttribute('data-pbg'), 10) === cur);
+    });
+  }
+  document.querySelectorAll('#rkBgDock [data-pbg]').forEach(function(b){
+    b.addEventListener('click', function(){ applyBg(parseInt(b.getAttribute('data-pbg'), 10)); });
+  });
+  document.getElementById('rkBgCycleBtn').addEventListener('click', function(){
+    applyBg((cur + 1) % 4);
+  });
+  document.getElementById('rkBgFoldBtn').addEventListener('click', function(){
+    dock.classList.toggle('collapsed');
+    var c = dock.classList.contains('collapsed');
+    this.textContent = c ? '展开' : '收起';
+  });
+  applyBg(cur);
+  window.__rkOuterBg = { get: function(){ return cur; }, set: applyBg };
+})();
+</script>
+
 </body>
 </html>
