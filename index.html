@@ -3179,7 +3179,7 @@ window.RKSpiritHD = (function(){
   // 4 件配饰由 AI 直接画在原画上再无损差分提取：x,y,w,h 为 2054x1148 画布精确落位，ax,ay 为图层内局部旋转锚点
   const ACC_SPEC = {
     halo:     { urlKey:'accHaloUrl',  aiLayer:true, x:1058, y:69,  w:534, h:243, ax:267, ay:121, cx:1325, cy:190 },
-    hp:       { urlKey:'accHpUrl',    aiLayer:true, x:863,  y:207, w:863, h:783, ax:391, ay:353, cx:1254, cy:560 },
+    hp:       { urlKey:'accHpUrl',    aiLayer:true, x:842,  y:206, w:938, h:780, ax:412, ay:354, cx:1254, cy:560 },
     crown:    { urlKey:'accCrownUrl', aiLayer:true, x:1194, y:195, w:399, h:301, ax:206, ay:190, cx:1400, cy:385 },
     glasses:  { urlKey:'accGlUrl',    aiLayer:true, x:929,  y:616, w:541, h:293, ax:266, ay:139, cx:1195, cy:755 }
   };
@@ -3414,7 +3414,7 @@ window.RKSpiritHD = (function(){
     let sceneMode = 0;
     let talking = false, talkOpen = 0;
     let lookX = 0, lookY = 0; // UV 偏移
-    const accOn = { hp:false, crown:false, glasses:false, halo:false };
+    const accOn = { hp:true, crown:false, glasses:false, halo:false };
     try {
       const savedAcc = JSON.parse(localStorage.getItem('rk_sp_acc') || '{}');
       Object.keys(accOn).forEach(function(k){ if (savedAcc && typeof savedAcc[k] === 'boolean') accOn[k] = savedAcc[k]; });
@@ -4378,7 +4378,7 @@ window.RKSpiritHD = (function(){
     surpriseUrl: BASE + 'sp_surprise.webp',
     poutUrl: BASE + 'sp_pout.webp',
     bflyUrl: BASE + 'spirit_bfly.webp',
-    accHpUrl: BASE + 'acc_ai_hp.webp?v=20261225aiPair5',
+    accHpUrl: BASE + 'acc_ai_hp.webp?v=20261225aiPair6',
     accCrownUrl: BASE + 'acc_ai_crown.webp?v=20261225ai',
     accGlUrl: BASE + 'acc_ai_glasses.webp?v=20261225ai',
     accHaloUrl: BASE + 'acc_ai_halo.webp?v=20261225ai',
