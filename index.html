@@ -286,6 +286,34 @@
   .toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--acc);color:#fff;font-size:13px;padding:11px 22px;z-index:1200;transition:transform .3s;box-shadow:0 8px 30px rgba(0,0,0,.4);font-weight:600;}
   .toast.show{transform:translateX(-50%) translateY(0);}
 
+  /* 双游戏卡 */
+  .duo-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+  .game-card{background:linear-gradient(155deg,var(--panel2),var(--panel));border:1px solid var(--line);padding:22px;display:flex;flex-direction:column;gap:12px;}
+  .game-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+  .game-head h3{font-size:19px;font-weight:800;letter-spacing:1px;}
+  .game-best{font-size:12px;color:var(--acc);border:1px solid var(--line);padding:4px 10px;}
+  .game-sub{font-size:12.5px;color:var(--muted);line-height:1.6;}
+  .game-stage{position:relative;width:100%;height:440px;border:1px solid var(--line);background:#05060a;overflow:hidden;}
+  body.overdrive .game-stage{background:#040b14;}
+  .game-stage canvas{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;}
+  .game-overlay{
+    position:absolute;inset:0;background:rgba(5,6,10,.84);backdrop-filter:blur(6px);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;z-index:5;gap:12px;
+  }
+  body.overdrive .game-overlay{background:rgba(4,11,20,.86);}
+  .game-overlay.hide{display:none;}
+  .ov-tag{font-size:11px;letter-spacing:4px;color:var(--acc);}
+  .ov-title{font-size:28px;font-weight:900;letter-spacing:3px;}
+  .ov-desc{font-size:13px;color:var(--muted);line-height:1.8;max-width:380px;}
+  .ov-score{font-size:44px;font-weight:900;color:var(--acc);line-height:1.1;}
+  .ov-rank{font-size:15px;color:var(--text);font-weight:700;padding:5px 14px;border:1px solid var(--line);background:rgba(var(--acc-rgb),.1);}
+  .ov-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px;}
+  .stage-hud{position:absolute;top:10px;left:10px;right:10px;display:flex;align-items:center;justify-content:space-between;pointer-events:none;z-index:4;}
+  .stage-hud.hide{display:none;}
+  .hud-pill{background:rgba(0,0,0,.58);border:1px solid var(--line);color:var(--text);font-size:12px;padding:6px 11px;border-radius:3px;}
+  .hud-btn{background:rgba(var(--acc-rgb),.24);border:1px solid var(--acc);color:#fff;font-size:12px;padding:6px 11px;pointer-events:auto;cursor:pointer;}
+  .music-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+
   @media (max-width:900px){
     .hero{grid-template-columns:1fr;padding-top:38px;text-align:center;gap:28px;}
     .lead{margin-left:auto;margin-right:auto;}
@@ -295,9 +323,14 @@
     .mode-btn,.mode-hint{display:none;}
     .dl-grid{grid-template-columns:1fr;}
     .guide-grid{grid-template-columns:1fr;}
-    .nav-inner{padding:11px 14px;}
+    .nav-inner{padding:10px 12px;flex-wrap:wrap;}
     .brand-mini .s{display:none;}
-    .nav-btn{padding:7px 9px;font-size:11px;}
+    .nav-btn{padding:7px 8px;font-size:11px;}
+    .nav-links{gap:5px;}
+    #replayNavBtn{display:none;}
+    h1 .en{text-align:center;}
+    .duo-grid{grid-template-columns:1fr;}
+    .game-stage{height:410px;}
   }
 </style>
 </head>
@@ -557,6 +590,70 @@
       <div class="guide-actions">
         <button class="btn btn-ghost cut-sm" id="dlTxtGuideBtn" type="button">↓ 下载文字版小教程 (.txt)</button>
         <button class="btn btn-ghost cut-sm" id="copyAllGuideBtn" type="button">📋 一键复制「网址 + 教程」发小组</button>
+      </div>
+    </section>
+    <!-- 两款原创小游戏（无总标题，直接展示游戏本名） -->
+    <section class="wrap block" id="playzone">
+      <div class="duo-grid">
+        <!-- 星核防线 -->
+        <div class="game-card cut">
+          <div class="game-head">
+            <h3>🚀 星核防线</h3>
+            <span class="game-best mono" id="shootBestLabel">最高 0</span>
+          </div>
+          <p class="game-sub">手指（或鼠标）按住画面拖动瑞克星战机走位，武器自动开火击落陨石与敌舰。拾取火力、护盾、炸弹道具，挑战你的极限分！</p>
+          <div class="game-stage" id="shootStage">
+            <canvas id="shootCanvas"></canvas>
+            <div class="stage-hud hide" id="shootHud">
+              <span class="hud-pill mono" id="shootScoreText">得分 0</span>
+              <button class="hud-btn cut-sm" id="bombBtn" type="button">💥 脉冲炸弹 ×2</button>
+            </div>
+            <div class="game-overlay" id="shootOverlay">
+              <div class="ov-tag mono">DEFEND THE CORE</div>
+              <div class="ov-title">星核防线</div>
+              <div class="ov-desc" id="shootOvDesc">手指按住画面左右拖动战机，武器自动开火。<br>【P】火力升级 ·【S】能量护盾 ·【B】脉冲炸弹<br>脉冲炸弹也可点左上角按钮或按空格释放。</div>
+              <div class="ov-score" id="shootFinalScore" style="display:none;">0</div>
+              <div class="ov-rank" id="shootRankText" style="display:none;"></div>
+              <div class="ov-btns">
+                <button class="btn btn-acc cut-sm" id="shootStartBtn" type="button">🚀 开始战斗</button>
+                <button class="btn btn-ghost cut-sm" id="shootShareBtn" type="button" style="display:none;">📋 复制战绩炫耀</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 星核音浪 -->
+        <div class="game-card cut">
+          <div class="game-head">
+            <h3>🎵 星核音浪</h3>
+            <span class="game-best mono" id="musicBestLabel">节奏最高 0</span>
+          </div>
+          <p class="game-sub">8 根水晶音阶柱：可以自由弹琴编曲、听自动演奏，也能玩「节奏挑战」——音符落到发光判定线时点击对应琴键打连击！</p>
+          <div class="music-bar">
+            <button class="btn btn-ghost cut-sm btn-xs music-mode-btn" type="button" data-mode="free">🎹 自由弹奏</button>
+            <button class="btn btn-ghost cut-sm btn-xs music-mode-btn" type="button" data-mode="auto">🎵 自动演奏</button>
+            <button class="btn btn-acc cut-sm btn-xs music-mode-btn" type="button" data-mode="game">🎯 节奏挑战</button>
+          </div>
+          <div class="game-stage" id="musicStage">
+            <canvas id="musicCanvas"></canvas>
+            <div class="stage-hud" id="musicHud" style="display:none;">
+              <span class="hud-pill mono" id="musicScoreText">SCORE 0 · COMBO 0</span>
+              <button class="hud-btn cut-sm" id="musicBackBtn" type="button">返回弹奏</button>
+            </div>
+            <div class="game-overlay hide" id="musicOverlay">
+              <div class="ov-tag mono">RHYTHM RESULT</div>
+              <div class="ov-title">演奏结束</div>
+              <div class="ov-score" id="musicFinalScore">0</div>
+              <div class="ov-rank" id="musicRankText"></div>
+              <div class="ov-desc" id="musicStatText"></div>
+              <div class="ov-btns">
+                <button class="btn btn-acc cut-sm" id="musicRetryBtn" type="button">🎯 再来一局</button>
+                <button class="btn btn-ghost cut-sm" id="musicShareBtn" type="button">📋 复制战绩炫耀</button>
+                <button class="btn btn-ghost cut-sm" id="musicMenuBtn" type="button">自由弹琴</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -1132,6 +1229,673 @@
     requestAnimationFrame(draw);
   }
   draw();
+
+  // =====================================================================
+  // 游戏公共：键盘焦点隔离 + 本地最高分存取 + 游戏音效
+  // =====================================================================
+  let activeGame = null;
+  window.addEventListener('pointerdown', function(e){
+    if (!e.target.closest) return;
+    if (e.target.closest('#shootStage')) activeGame = 'shoot';
+    else if (e.target.closest('#musicStage') || e.target.closest('.music-mode-btn')) activeGame = 'music';
+    else activeGame = null;
+  }, true);
+
+  function lsGet(k){ try { return parseInt(localStorage.getItem(k) || '0', 10) || 0; } catch(e){ return 0; } }
+  function lsSet(k, v){ try { localStorage.setItem(k, String(v)); } catch(e){} }
+
+  function gameTone(type, freq, endFreq, dur, vol, delaySec){
+    if (!soundEnabled) return;
+    try {
+      ensureAudio();
+      if (!audioCtx || audioCtx.state !== 'running') return;
+      const t = audioCtx.currentTime + (delaySec || 0);
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      if (endFreq && endFreq !== freq) o.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(masterGain);
+      o.start(t); o.stop(t + dur + 0.05);
+    } catch(e){}
+  }
+
+  // =====================================================================
+  // 游戏 1：星核防线（射击）
+  // =====================================================================
+  const sCanvas = $('shootCanvas'), sCtx = sCanvas.getContext('2d');
+  const sStage = $('shootStage');
+  let sW = 480, sH = 440, sRunning = false, sLast = 0;
+  let sPlayer, sBullets = [], sEnemies = [], sItems = [], sParts = [], sFloats = [], sStarsBg = [];
+  let sScore = 0, sLives = 3, sBombs = 2, sFirePower = 1, sShield = false;
+  let sFireTimer = 0, sSpawnTimer = 0, sElapsed = 0, sInvuln = 0, sShake = 0, sLaserCd = 0;
+  let sPointerId = null, sTargetX = null;
+  const sKeys = {};
+  const logoImg = new Image(); logoImg.crossOrigin = 'anonymous'; logoImg.src = URL_RED;
+
+  function sResize(){
+    sW = sCanvas.width = sStage.clientWidth || 480;
+    sH = sCanvas.height = sStage.clientHeight || 440;
+    if (sPlayer) { sPlayer.x = Math.min(Math.max(sPlayer.x, 28), sW - 28); sPlayer.y = Math.min(sPlayer.y, sH - 32); }
+  }
+  sResize();
+  window.addEventListener('resize', sResize);
+  for (let i = 0; i < 45; i++) sStarsBg.push({ x:Math.random()*600, y:Math.random()*500, s:0.5+Math.random()*1.5, v:40+Math.random()*90 });
+
+  function updateShootLabels(){
+    $('shootScoreText').textContent = '得分 ' + sScore;
+    $('bombBtn').textContent = '💥 脉冲炸弹 ×' + sBombs;
+  }
+  function sSpawnBoom(x, y, n, col){
+    for (let i = 0; i < n; i++){
+      const a = Math.random()*Math.PI*2, sp = 40 + Math.random()*200;
+      sParts.push({ x:x, y:y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, life:0.35+Math.random()*0.4, max:0.75, col:col });
+    }
+  }
+  function sFloatTxt(x, y, txt, col){
+    sFloats.push({ x:x, y:y, txt:txt, life:0.9, col:col || '#ffffff' });
+  }
+  function sSpawnEnemy(){
+    const type = Math.random() < 0.72 ? 'rock' : 'ship';
+    const r = type === 'rock' ? (16 + Math.random()*12) : 20;
+    const verts = [];
+    for (let i = 0; i < 8; i++) verts.push(r * (0.75 + Math.random()*0.35));
+    sEnemies.push({
+      type:type, x:30 + Math.random()*(sW - 60), y:-35, r:r,
+      vx:type === 'ship' ? (Math.random()<0.5?-1:1)*(40+Math.random()*45) : (Math.random()-0.5)*30,
+      vy:(type === 'rock' ? 75 + Math.random()*55 : 60 + Math.random()*35) + sElapsed*1.6,
+      hp:type === 'rock' ? 1 : 3, maxHp:type === 'rock' ? 1 : 3,
+      rot:Math.random()*6.28, vrot:(Math.random()-0.5)*2.5, verts:verts
+    });
+  }
+  function sStartGame(){
+    ensureAudio();
+    sResize();
+    sBullets = []; sEnemies = []; sItems = []; sParts = []; sFloats = [];
+    sScore = 0; sLives = 3; sBombs = 2; sFirePower = 1; sShield = false;
+    sFireTimer = 0; sSpawnTimer = 0.4; sElapsed = 0; sInvuln = 0; sShake = 0;
+    sPlayer = { x:sW/2, y:sH - 58 };
+    sTargetX = null;
+    sRunning = true; sLast = performance.now();
+    $('shootOverlay').classList.add('hide');
+    $('shootHud').classList.remove('hide');
+    activeGame = 'shoot';
+    updateShootLabels();
+    gameTone('triangle', 330, 660, 0.25, 0.12);
+    requestAnimationFrame(sLoop);
+  }
+  function useBomb(){
+    if (!sRunning || sBombs <= 0) return;
+    sBombs--; sShake = 12;
+    sFloatTxt(sPlayer.x, sPlayer.y - 50, '脉冲清场！', '#ffd24a');
+    gameTone('sawtooth', 180, 35, 0.5, 0.2);
+    gameTone('sine', 880, 220, 0.4, 0.1);
+    for (let i = sEnemies.length - 1; i >= 0; i--){
+      const e = sEnemies[i];
+      sSpawnBoom(e.x, e.y, 12, isBlue ? '#2bb8ff' : '#ff3d50');
+      sScore += 15;
+    }
+    sEnemies = [];
+    updateShootLabels();
+  }
+  $('bombBtn').addEventListener('click', function(e){ e.stopPropagation(); useBomb(); });
+
+  function sLoop(now){
+    if (!sRunning) return;
+    const dt = Math.min(0.05, (now - sLast)/1000); sLast = now;
+    sElapsed += dt;
+    if (sInvuln > 0) sInvuln -= dt;
+    if (sShake > 0) sShake = Math.max(0, sShake - dt*30);
+
+    // 键盘移动
+    let kDir = 0;
+    if (sKeys.ArrowLeft || sKeys.a || sKeys.A) kDir -= 1;
+    if (sKeys.ArrowRight || sKeys.d || sKeys.D) kDir += 1;
+    if (kDir !== 0) { sPlayer.x += kDir * 340 * dt; sTargetX = null; }
+    if (sTargetX !== null){
+      sPlayer.x += (sTargetX - sPlayer.x) * Math.min(1, dt*22);
+    }
+    sPlayer.x = Math.max(26, Math.min(sW - 26, sPlayer.x));
+    sPlayer.y = sH - 58;
+
+    // 自动开火
+    sFireTimer += dt;
+    const interval = sFirePower >= 3 ? 0.15 : 0.18;
+    if (sFireTimer >= interval){
+      sFireTimer = 0;
+      if (sFirePower === 1) sBullets.push({ x:sPlayer.x, y:sPlayer.y-26, vx:0, vy:-560 });
+      else if (sFirePower === 2) { sBullets.push({ x:sPlayer.x-10, y:sPlayer.y-24, vx:-25, vy:-560 }); sBullets.push({ x:sPlayer.x+10, y:sPlayer.y-24, vx:25, vy:-560 }); }
+      else { sBullets.push({ x:sPlayer.x, y:sPlayer.y-28, vx:0, vy:-600 }); sBullets.push({ x:sPlayer.x-14, y:sPlayer.y-22, vx:-110, vy:-560 }); sBullets.push({ x:sPlayer.x+14, y:sPlayer.y-22, vx:110, vy:-560 }); }
+      sLaserCd -= interval;
+      if (sLaserCd <= 0){ gameTone('square', 950, 320, 0.06, 0.022); sLaserCd = 0.12; }
+    }
+
+    // 生成敌人
+    sSpawnTimer -= dt;
+    if (sSpawnTimer <= 0){
+      sSpawnEnemy();
+      sSpawnTimer = Math.max(0.36, 0.92 - sElapsed*0.012);
+    }
+
+    // 子弹更新与碰撞
+    for (let i = sBullets.length - 1; i >= 0; i--){
+      const b = sBullets[i]; b.x += b.vx*dt; b.y += b.vy*dt;
+      if (b.y < -20 || b.x < -20 || b.x > sW + 20){ sBullets.splice(i,1); continue; }
+      for (let j = sEnemies.length - 1; j >= 0; j--){
+        const e = sEnemies[j], dx = b.x - e.x, dy = b.y - e.y;
+        if (dx*dx + dy*dy < (e.r + 4)*(e.r + 4)){
+          sBullets.splice(i,1);
+          e.hp--;
+          if (e.hp <= 0){
+            sEnemies.splice(j,1);
+            const pts = e.type === 'ship' ? 30 : 10;
+            sScore += pts;
+            sSpawnBoom(e.x, e.y, e.type === 'ship' ? 20 : 10, isBlue ? '#5cd0ff' : '#ff4b5e');
+            sFloatTxt(e.x, e.y, '+' + pts, '#ffffff');
+            gameTone('sine', 140, 45, 0.2, 0.09);
+            if (Math.random() < 0.18){
+              const r = Math.random(), kind = r < 0.45 ? 'P' : (r < 0.8 ? 'S' : 'B');
+              sItems.push({ x:e.x, y:e.y, kind:kind, vy:105 });
+            }
+            updateShootLabels();
+          } else {
+            sSpawnBoom(b.x, b.y, 3, '#ffd24a');
+          }
+          break;
+        }
+      }
+    }
+
+    // 敌人更新
+    for (let i = sEnemies.length - 1; i >= 0; i--){
+      const e = sEnemies[i];
+      e.x += e.vx*dt; e.y += e.vy*dt; e.rot += e.vrot*dt;
+      if (e.x < e.r || e.x > sW - e.r) e.vx = -e.vx;
+      if (e.y > sH + 40){ sEnemies.splice(i,1); continue; }
+      const dx = e.x - sPlayer.x, dy = e.y - sPlayer.y;
+      if (dx*dx + dy*dy < (e.r + 20)*(e.r + 20)){
+        sEnemies.splice(i,1);
+        if (sInvuln <= 0){
+          if (sShield){
+            sShield = false; sInvuln = 1.2; sShake = 8;
+            sFloatTxt(sPlayer.x, sPlayer.y - 34, '护盾抵挡！', '#6ef2ff');
+            gameTone('triangle', 600, 200, 0.25, 0.12);
+          } else {
+            sLives--; sInvuln = 1.6; sShake = 14;
+            if (sFirePower > 1) sFirePower--;
+            sSpawnBoom(sPlayer.x, sPlayer.y, 28, '#ff2a3a');
+            gameTone('sawtooth', 220, 40, 0.4, 0.18);
+            if (sLives <= 0){ endShootGame(); return; }
+          }
+          updateShootLabels();
+        }
+      }
+    }
+
+    // 道具拾取
+    for (let i = sItems.length - 1; i >= 0; i--){
+      const it = sItems[i]; it.y += it.vy*dt;
+      if (it.y > sH + 20){ sItems.splice(i,1); continue; }
+      const dx = it.x - sPlayer.x, dy = it.y - sPlayer.y;
+      if (dx*dx + dy*dy < 38*38){
+        sItems.splice(i,1);
+        gameTone('sine', 660, 990, 0.16, 0.1);
+        if (it.kind === 'P'){ if (sFirePower < 3){ sFirePower++; sFloatTxt(sPlayer.x, sPlayer.y-36, '火力升级 Lv.'+sFirePower, '#ffd24a'); } else { sScore += 50; sFloatTxt(sPlayer.x, sPlayer.y-36, '满级火力 +50', '#ffd24a'); } }
+        else if (it.kind === 'S'){ sShield = true; sFloatTxt(sPlayer.x, sPlayer.y-36, '能量护盾 ON', '#6ef2ff'); }
+        else { sBombs = Math.min(9, sBombs+1); sFloatTxt(sPlayer.x, sPlayer.y-36, '炸弹 +1', '#ff6b7a'); }
+        updateShootLabels();
+      }
+    }
+
+    // 粒子与浮动字
+    for (let i = sParts.length - 1; i >= 0; i--){
+      const p = sParts[i]; p.x += p.vx*dt; p.y += p.vy*dt; p.life -= dt;
+      if (p.life <= 0) sParts.splice(i,1);
+    }
+    for (let i = sFloats.length - 1; i >= 0; i--){
+      const f = sFloats[i]; f.y -= 38*dt; f.life -= dt;
+      if (f.life <= 0) sFloats.splice(i,1);
+    }
+
+    drawShoot();
+    requestAnimationFrame(sLoop);
+  }
+
+  function drawShoot(){
+    sCtx.save();
+    if (sShake > 0) sCtx.translate((Math.random()-0.5)*sShake, (Math.random()-0.5)*sShake);
+    sCtx.fillStyle = isBlue ? '#040b14' : '#07060b';
+    sCtx.fillRect(-20, -20, sW+40, sH+40);
+
+    const acc = isBlue ? '#2bb8ff' : '#ff2a3a';
+    // 速度星线
+    for (const st of sStarsBg){
+      st.y += st.v * 0.016; if (st.y > sH){ st.y = 0; st.x = Math.random()*sW; }
+      sCtx.strokeStyle = 'rgba(255,255,255,' + (st.s*0.16) + ')'; sCtx.lineWidth = st.s*0.7;
+      sCtx.beginPath(); sCtx.moveTo(st.x % sW, st.y); sCtx.lineTo(st.x % sW, st.y + st.s*5); sCtx.stroke();
+    }
+
+    // 道具
+    for (const it of sItems){
+      const col = it.kind === 'P' ? '#ffd24a' : (it.kind === 'S' ? '#6ef2ff' : '#ff4b5e');
+      sCtx.save(); sCtx.translate(it.x, it.y);
+      sCtx.shadowColor = col; sCtx.shadowBlur = 14;
+      sCtx.fillStyle = 'rgba(10,12,20,.9)'; sCtx.strokeStyle = col; sCtx.lineWidth = 2;
+      sCtx.beginPath(); sCtx.arc(0,0,13,0,Math.PI*2); sCtx.fill(); sCtx.stroke();
+      sCtx.shadowBlur = 0; sCtx.fillStyle = col; sCtx.font = 'bold 13px Consolas,monospace'; sCtx.textAlign = 'center'; sCtx.textBaseline = 'middle';
+      sCtx.fillText(it.kind, 0, 1);
+      sCtx.restore();
+    }
+
+    // 子弹
+    sCtx.fillStyle = isBlue ? '#8ef2ff' : '#ff6b7a';
+    sCtx.shadowColor = acc; sCtx.shadowBlur = 8;
+    for (const b of sBullets){ sCtx.fillRect(b.x-2, b.y-11, 4, 15); }
+    sCtx.shadowBlur = 0;
+
+    // 敌人
+    for (const e of sEnemies){
+      sCtx.save(); sCtx.translate(e.x, e.y); sCtx.rotate(e.rot);
+      sCtx.shadowColor = acc; sCtx.shadowBlur = 12;
+      sCtx.beginPath();
+      for (let i = 0; i < e.verts.length; i++){
+        const a = (i / e.verts.length) * Math.PI * 2, rr = e.verts[i];
+        const px = Math.cos(a)*rr, py = Math.sin(a)*rr;
+        if (i === 0) sCtx.moveTo(px, py); else sCtx.lineTo(px, py);
+      }
+      sCtx.closePath();
+      sCtx.fillStyle = e.type === 'ship' ? 'rgba(60,12,22,.95)' : 'rgba(42,30,36,.95)';
+      sCtx.strokeStyle = acc; sCtx.lineWidth = 2; sCtx.fill(); sCtx.stroke();
+      sCtx.shadowBlur = 0;
+      sCtx.beginPath(); sCtx.arc(0,0,e.r*0.28,0,Math.PI*2); sCtx.fillStyle = acc; sCtx.fill();
+      sCtx.restore();
+      if (e.maxHp > 1){
+        sCtx.fillStyle = 'rgba(255,255,255,.2)'; sCtx.fillRect(e.x-16, e.y-e.r-10, 32, 3);
+        sCtx.fillStyle = acc; sCtx.fillRect(e.x-16, e.y-e.r-10, 32*(e.hp/e.maxHp), 3);
+      }
+    }
+
+    // 粒子
+    for (const p of sParts){
+      sCtx.globalAlpha = Math.max(0, p.life / p.max);
+      sCtx.fillStyle = p.col; sCtx.fillRect(p.x-2, p.y-2, 4, 4);
+    }
+    sCtx.globalAlpha = 1;
+
+    // 玩家战机（瑞克星徽章）
+    if (sPlayer){
+      if (!(sInvuln > 0 && Math.floor(sInvuln*14) % 2 === 0)){
+        sCtx.save(); sCtx.translate(sPlayer.x, sPlayer.y);
+        sCtx.shadowColor = acc; sCtx.shadowBlur = 20;
+        if (sShield){ sCtx.strokeStyle = '#6ef2ff'; sCtx.lineWidth = 2.5; sCtx.beginPath(); sCtx.arc(0,0,32,0,Math.PI*2); sCtx.stroke(); }
+        sCtx.beginPath(); sCtx.arc(0,0,23,0,Math.PI*2); sCtx.fillStyle = '#f6f6f8'; sCtx.fill();
+        sCtx.strokeStyle = acc; sCtx.lineWidth = 3; sCtx.stroke();
+        if (logoImg.complete && logoImg.naturalWidth > 0){
+          sCtx.save(); sCtx.beginPath(); sCtx.arc(0,0,20,0,Math.PI*2); sCtx.clip();
+          sCtx.drawImage(logoImg, -21, -21, 42, 42); sCtx.restore();
+        } else {
+          sCtx.fillStyle = acc; sCtx.beginPath(); sCtx.moveTo(0,-14); sCtx.lineTo(13,11); sCtx.lineTo(-13,11); sCtx.closePath(); sCtx.fill();
+        }
+        sCtx.restore();
+      }
+      // 生命值格
+      for (let i = 0; i < 3; i++){
+        sCtx.fillStyle = i < sLives ? acc : 'rgba(255,255,255,.12)';
+        sCtx.beginPath(); sCtx.moveTo(18 + i*18, 58); sCtx.lineTo(24 + i*18, 52); sCtx.lineTo(30 + i*18, 58); sCtx.lineTo(24 + i*18, 64); sCtx.closePath(); sCtx.fill();
+      }
+    }
+
+    // 浮动字
+    sCtx.textAlign = 'center'; sCtx.font = 'bold 14px "Microsoft YaHei",sans-serif';
+    for (const f of sFloats){ sCtx.globalAlpha = Math.max(0, f.life); sCtx.fillStyle = f.col; sCtx.fillText(f.txt, f.x, f.y); }
+    sCtx.globalAlpha = 1;
+    sCtx.restore();
+  }
+
+  function endShootGame(){
+    sRunning = false;
+    const best = lsGet('rk_shoot_best');
+    if (sScore > best) lsSet('rk_shoot_best', sScore);
+    const newBest = Math.max(best, sScore);
+    $('shootBestLabel').textContent = '最高 ' + newBest;
+    let rank = '见习星航员';
+    if (sScore >= 600) rank = '👑 瑞克星主宰'; else if (sScore >= 300) rank = '🏆 王牌飞行员'; else if (sScore >= 120) rank = '⚡ 星核突击手';
+    $('shootFinalScore').style.display = 'block'; $('shootFinalScore').textContent = sScore;
+    $('shootRankText').style.display = 'inline-block'; $('shootRankText').textContent = (sScore > best ? '新纪录！' : '获得称号：') + rank;
+    $('shootShareBtn').style.display = 'inline-flex';
+    $('shootStartBtn').textContent = '🚀 再来一局';
+    $('shootHud').classList.add('hide');
+    $('shootOverlay').classList.remove('hide');
+    gameTone('triangle', 523.25, 523.25, 0.35, 0.1, 0);
+    gameTone('triangle', 659.25, 659.25, 0.35, 0.1, 0.16);
+    gameTone('triangle', 783.99, 783.99, 0.6, 0.12, 0.32);
+  }
+
+  $('shootStartBtn').addEventListener('click', sStartGame);
+  $('shootShareBtn').addEventListener('click', function(){
+    const rank = $('shootRankText').textContent.replace('新纪录！','').replace('获得称号：','');
+    copyText('我在【瑞克星 · 星核防线】打出了 ' + sScore + ' 分（称号：' + rank + '）！你能超过我吗？👉 https://xrx77.github.io/ruikstar/', '✔ 战绩已复制，直接发给别人挑战');
+  });
+
+  function sPosFromEvent(e){
+    const r = sCanvas.getBoundingClientRect();
+    return { x:(e.clientX - r.left) * (sW / r.width), y:(e.clientY - r.top) * (sH / r.height) };
+  }
+  sCanvas.addEventListener('pointerdown', function(e){
+    if (!sRunning) return;
+    e.preventDefault(); activeGame = 'shoot';
+    sPointerId = e.pointerId; sTargetX = sPosFromEvent(e).x;
+    try { sCanvas.setPointerCapture(e.pointerId); } catch(err){}
+  });
+  sCanvas.addEventListener('pointermove', function(e){
+    if (!sRunning) return;
+    if (sPointerId !== null && e.pointerId !== sPointerId) return;
+    sTargetX = sPosFromEvent(e).x;
+  });
+  sCanvas.addEventListener('pointerup', function(e){ if (e.pointerId === sPointerId){ sPointerId = null; } });
+  sCanvas.addEventListener('pointercancel', function(e){ if (e.pointerId === sPointerId){ sPointerId = null; } });
+  $('shootBestLabel').textContent = '最高 ' + lsGet('rk_shoot_best');
+
+  // =====================================================================
+  // 游戏 2：星核音浪（自由弹奏 / 自动演奏 / 节奏挑战）
+  // =====================================================================
+  const mCanvas = $('musicCanvas'), mCtx = mCanvas.getContext('2d');
+  const mStage = $('musicStage');
+  const M_FREQ = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25];
+  const M_SOLFEGE = ['Do','Re','Mi','Fa','Sol','La','Si','Do'];
+  const M_KEYMAP = ['a','s','d','f','g','h','j','k'];
+  const M_KEYLABEL = ['A','S','D','F','G','H','J','K'];
+  let mW = 480, mH = 440, mMode = 'free', mTime = 0, mLast = 0;
+  let mKeysGlow = [0,0,0,0,0,0,0,0], mNotes = [], mRings = [], mFloats = [];
+  let mScore = 0, mCombo = 0, mMaxCombo = 0, mPerfect = 0, mGood = 0, mMiss = 0;
+  let mAutoStep = 0, mAutoTimer = 0, mLastNoteTime = 0;
+  const mPointerLane = {};
+  let mBus = null, mBusRev = null;
+
+  function getMusicBus(){
+    ensureAudio();
+    if (!audioCtx) return null;
+    if (mBus) return mBus;
+    mBus = audioCtx.createGain(); mBus.gain.value = 0.6;
+    const rev = makeReverb(audioCtx, 1.9, 2.5), rg = audioCtx.createGain(); rg.gain.value = 0.32;
+    mBus.connect(mBusRev = rev); rev.connect(rg); rg.connect(masterGain);
+    mBus.connect(masterGain);
+    return mBus;
+  }
+  function playCrystalNote(lane, vel){
+    try {
+      const bus = getMusicBus(); if (!bus) return;
+      const ctx = audioCtx, t = ctx.currentTime, f = M_FREQ[lane];
+      const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), g2 = ctx.createGain();
+      o1.type = 'sine'; o1.frequency.value = f;
+      o2.type = 'triangle'; o2.frequency.value = f * 2;
+      g2.gain.value = 0.14;
+      const v = (vel || 0.22);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.15);
+      o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(bus);
+      o1.start(t); o1.stop(t + 1.2); o2.start(t); o2.stop(t + 1.2);
+    } catch(e){}
+  }
+  function triggerLane(lane){
+    mKeysGlow[lane] = 1;
+    playCrystalNote(lane, 0.24);
+    const tw = mW / 8, cx = tw*lane + tw/2, jy = mH - 68;
+    mRings.push({ x:cx, y:jy, r:8, a:0.8 });
+  }
+
+  function mResize(){
+    mW = mCanvas.width = mStage.clientWidth || 480;
+    mH = mCanvas.height = mStage.clientHeight || 440;
+  }
+  mResize();
+  window.addEventListener('resize', mResize);
+
+  // 自动演奏曲谱（音阶索引序列）
+  const AUTO_MELODY = [4,0,2,4, 7,5,4,2, 3,4,3,2, 0,2,4,0, 4,5,4,2, 0,2,4,7, 5,4,2,3, 0,0,2,4, 3,2,1,2, 0,4,2,0];
+
+  function setMusicMode(mode){
+    ensureAudio();
+    mMode = mode; mTime = 0; mNotes = []; mRings = []; mFloats = [];
+    mScore = 0; mCombo = 0; mMaxCombo = 0; mPerfect = 0; mGood = 0; mMiss = 0;
+    mAutoStep = 0; mAutoTimer = 0;
+    document.querySelectorAll('.music-mode-btn').forEach(function(b){
+      const m = b.getAttribute('data-mode');
+      b.classList.toggle('btn-acc', m === mode); b.classList.toggle('btn-ghost', m !== mode);
+    });
+    $('musicOverlay').classList.add('hide');
+    if (mode === 'game'){
+      mLastNoteTime = 1.8;
+      let prev = 3;
+      for (let i = 0; i < 42; i++){
+        const t = 1.8 + i * (i < 12 ? 0.52 : (i < 28 ? 0.44 : 0.36));
+        let lane = (prev + (Math.floor(Math.random()*5) - 2) + 8) % 8;
+        prev = lane;
+        mNotes.push({ time:t, lane:lane, hit:false, missed:false });
+        mLastNoteTime = t;
+      }
+      mLastNoteTime += 0.5;
+      $('musicHud').style.display = 'flex';
+      updateMusicHud();
+      activeGame = 'music';
+      mLast = performance.now();
+    } else {
+      $('musicHud').style.display = 'none';
+      if (mMode === 'auto') activeGame = 'music';
+    }
+  }
+
+  function updateMusicHud(){
+    $('musicScoreText').textContent = 'SCORE ' + mScore + ' · COMBO ' + mCombo;
+  }
+
+  function hitMusicLane(lane){
+    mKeysGlow[lane] = 1;
+    playCrystalNote(lane, 0.24);
+    const tw = mW/8, jy = mH - 68;
+    mRings.push({ x:tw*lane + tw/2, y:jy, r:8, a:0.85 });
+    if (mMode !== 'game') return;
+
+    let bestNote = null, bestDiff = 999;
+    for (const n of mNotes){
+      if (n.hit || n.missed || n.lane !== lane) continue;
+      const d = Math.abs(n.time - mTime);
+      if (d < 0.2 && d < bestDiff){ bestDiff = d; bestNote = n; }
+    }
+    if (bestNote){
+      bestNote.hit = true;
+      mCombo++; if (mCombo > mMaxCombo) mMaxCombo = mCombo;
+      let label = 'GOOD', pts = 60, col = '#ffd24a';
+      if (bestDiff <= 0.085){ label = 'PERFECT'; pts = 100; mPerfect++; col = '#7ef4ff'; }
+      else mGood++;
+      mScore += pts + Math.min(40, mCombo);
+      mFloats.push({ text:label, x:tw*lane + tw/2, y:jy - 46, life:0.7, col:col });
+    }
+    updateMusicHud();
+  }
+
+  function finishMusicGame(){
+    mMode = 'free';
+    $('musicHud').style.display = 'none';
+    const best = lsGet('rk_music_best');
+    if (mScore > best) lsSet('rk_music_best', mScore);
+    const newBest = Math.max(best, mScore);
+    $('musicBestLabel').textContent = '节奏最高 ' + newBest;
+    let rank = '音浪新手';
+    if (mScore >= 3200) rank = '👑 星核音神'; else if (mScore >= 2000) rank = '🏆 节奏大师'; else if (mScore >= 1000) rank = '🎵 旋律猎手';
+    $('musicFinalScore').textContent = mScore;
+    $('musicRankText').textContent = (mScore > best ? '新纪录！' : '') + rank + ' · 最大连击 ' + mMaxCombo;
+    $('musicStatText').textContent = '完美 PERFECT ×' + mPerfect + ' · GOOD ×' + mGood + ' · 漏拍 MISS ×' + mMiss;
+    $('musicOverlay').classList.remove('hide');
+    gameTone('triangle', 523.25, 523.25, 0.35, 0.1, 0);
+    gameTone('triangle', 659.25, 659.25, 0.35, 0.1, 0.15);
+    gameTone('triangle', 1046.5, 1046.5, 0.7, 0.12, 0.3);
+  }
+
+  function drawMusic(){
+    const acc = isBlue ? '#2bb8ff' : '#ff3d50';
+    const acc2 = isBlue ? '#7ef4ff' : '#ff8a54';
+    mCtx.fillStyle = isBlue ? '#040b14' : '#06070c';
+    mCtx.fillRect(0, 0, mW, mH);
+    const tw = mW / 8, keyH = 68, jy = mH - keyH;
+
+    // 轨道背景与分隔线
+    for (let i = 0; i < 8; i++){
+      const g = mKeysGlow[i];
+      if (g > 0.02){
+        const grad = mCtx.createLinearGradient(0, jy, 0, 0);
+        grad.addColorStop(0, 'rgba(' + (isBlue ? '43,184,255' : '255,61,80') + ',' + (g*0.32) + ')');
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        mCtx.fillStyle = grad; mCtx.fillRect(i*tw, 0, tw, jy);
+      }
+      mCtx.strokeStyle = 'rgba(255,255,255,.06)'; mCtx.lineWidth = 1;
+      mCtx.beginPath(); mCtx.moveTo(i*tw, 0); mCtx.lineTo(i*tw, jy); mCtx.stroke();
+    }
+
+    // 音符（仅节奏模式）
+    if (mMode === 'game'){
+      for (const n of mNotes){
+        if (n.hit || n.missed) continue;
+        const y = jy - (n.time - mTime) * 235;
+        if (y < -30 || y > jy + 20) continue;
+        const x = n.lane*tw + tw*0.16, w = tw*0.68;
+        mCtx.save(); mCtx.shadowColor = acc; mCtx.shadowBlur = 14;
+        mCtx.fillStyle = acc; mCtx.beginPath();
+        if (mCtx.roundRect) mCtx.roundRect(x, y-9, w, 18, 5); else mCtx.rect(x, y-9, w, 18);
+        mCtx.fill();
+        mCtx.fillStyle = 'rgba(255,255,255,.55)'; mCtx.fillRect(x+4, y-5, w-8, 3);
+        mCtx.restore();
+      }
+    }
+
+    // 判定线
+    mCtx.save(); mCtx.shadowColor = acc; mCtx.shadowBlur = 12;
+    mCtx.fillStyle = isBlue ? '#8ef2ff' : '#ff7a88'; mCtx.fillRect(0, jy-2, mW, 4);
+    mCtx.restore();
+
+    // 底部琴键
+    for (let i = 0; i < 8; i++){
+      const g = mKeysGlow[i];
+      mCtx.fillStyle = g > 0.15 ? (isBlue ? '#2bb8ff' : '#ff3d50') : 'rgba(255,255,255,.06)';
+      mCtx.fillRect(i*tw + 3, jy + 5, tw - 6, keyH - 10);
+      mCtx.strokeStyle = 'rgba(' + (isBlue ? '43,184,255' : '255,61,80') + ',' + (0.3 + g*0.7) + ')';
+      mCtx.lineWidth = 1.5; mCtx.strokeRect(i*tw + 3, jy + 5, tw - 6, keyH - 10);
+      mCtx.fillStyle = g > 0.4 ? '#ffffff' : '#c8ccd8';
+      mCtx.textAlign = 'center'; mCtx.font = 'bold 12px Consolas,monospace';
+      mCtx.fillText(M_SOLFEGE[i], i*tw + tw/2, jy + 27);
+      mCtx.fillStyle = g > 0.4 ? '#ffffff' : '#8a90a4'; mCtx.font = '11px Consolas,monospace';
+      mCtx.fillText(M_KEYLABEL[i], i*tw + tw/2, jy + 46);
+    }
+
+    // 光环扩散
+    for (let i = mRings.length - 1; i >= 0; i--){
+      const r = mRings[i]; r.r += 3.2; r.a -= 0.04;
+      if (r.a <= 0){ mRings.splice(i,1); continue; }
+      mCtx.strokeStyle = acc2; mCtx.globalAlpha = r.a; mCtx.lineWidth = 2;
+      mCtx.beginPath(); mCtx.arc(r.x, r.y, r.r, 0, Math.PI*2); mCtx.stroke();
+    }
+    mCtx.globalAlpha = 1;
+
+    // 浮动判定字
+    mCtx.textAlign = 'center'; mCtx.font = 'bold 14px Consolas,"Microsoft YaHei",sans-serif';
+    for (let i = mFloats.length - 1; i >= 0; i--){
+      const f = mFloats[i]; f.y -= 0.8; f.life -= 0.025;
+      if (f.life <= 0){ mFloats.splice(i,1); continue; }
+      mCtx.globalAlpha = Math.min(1, f.life*1.6); mCtx.fillStyle = f.col; mCtx.fillText(f.text, f.x, f.y);
+    }
+    mCtx.globalAlpha = 1;
+
+    // 提示文字
+    mCtx.fillStyle = 'rgba(255,255,255,.45)'; mCtx.font = '12px "Microsoft YaHei",sans-serif'; mCtx.textAlign = 'center';
+    if (mMode === 'free') mCtx.fillText('🎹 自由弹奏：点击任意轨道发声，按住左右滑动可滑奏，键盘 A S D F G H J K 也可弹', mW/2, 30);
+    else if (mMode === 'auto') mCtx.fillText('🎵 自动演奏中 · 正在循环「星核之环」（点击「自由弹奏」或琴键可接管）', mW/2, 30);
+    else {
+      mCtx.font = 'bold 30px Consolas,monospace'; mCtx.fillStyle = mCombo >= 5 ? acc : 'rgba(255,255,255,.7)';
+      mCtx.fillText(mCombo >= 2 ? mCombo + ' COMBO' : '', mW/2, 62);
+    }
+  }
+
+  function mLoop(now){
+    requestAnimationFrame(mLoop);
+    // 只在音乐卡片在可视区域内时绘制与计时，节省性能
+    const rect = mStage.getBoundingClientRect();
+    if (rect.bottom < 0 || rect.top > window.innerHeight) { mLast = now; return; }
+    const dt = Math.min(0.05, (now - mLast)/1000); mLast = now;
+    for (let i = 0; i < 8; i++) if (mKeysGlow[i] > 0) mKeysGlow[i] = Math.max(0, mKeysGlow[i] - dt*3.2);
+
+    if (mMode === 'auto'){
+      mAutoTimer += dt;
+      if (mAutoTimer >= 0.27){
+        mAutoTimer -= 0.27;
+        const lane = AUTO_MELODY[mAutoStep % AUTO_MELODY.length];
+        triggerLane(lane);
+        if (mAutoStep % 8 === 0) playCrystalNote((lane+4)%8, 0.12);
+        mAutoStep++;
+      }
+    } else if (mMode === 'game'){
+      mTime += dt;
+      for (const n of mNotes){
+        if (!n.hit && !n.missed && mTime - n.time > 0.2){
+          n.missed = true; mMiss++; mCombo = 0;
+          const tw = mW/8;
+          mFloats.push({ text:'MISS', x:tw*n.lane + tw/2, y:mH - 112, life:0.65, col:'#ff5566' });
+          updateMusicHud();
+        }
+      }
+      if (mTime > mLastNoteTime + 0.8){ drawMusic(); finishMusicGame(); return; }
+    }
+    drawMusic();
+  }
+  mResize(); mLast = performance.now(); requestAnimationFrame(mLoop);
+
+  function mLaneFromEvent(e){
+    const r = mCanvas.getBoundingClientRect();
+    const x = (e.clientX - r.left) * (mW / r.width);
+    return Math.max(0, Math.min(7, Math.floor(x / (mW/8))));
+  }
+  mCanvas.addEventListener('pointerdown', function(e){
+    e.preventDefault(); activeGame = 'music';
+    if (mMode === 'auto') { setMusicMode('free'); return; }
+    const lane = mLaneFromEvent(e);
+    mPointerLane[e.pointerId] = lane;
+    try { mCanvas.setPointerCapture(e.pointerId); } catch(err){}
+    hitMusicLane(lane);
+  });
+  mCanvas.addEventListener('pointermove', function(e){
+    if (!(e.pointerId in mPointerLane)) return;
+    const lane = mLaneFromEvent(e);
+    if (lane !== mPointerLane[e.pointerId]){
+      mPointerLane[e.pointerId] = lane;
+      if (mMode !== 'game') hitMusicLane(lane); // 滑奏只在非严格节奏模式触发，避免误触
+    }
+  });
+  function clearMP(e){ delete mPointerLane[e.pointerId]; }
+  mCanvas.addEventListener('pointerup', clearMP);
+  mCanvas.addEventListener('pointercancel', clearMP);
+
+  document.querySelectorAll('.music-mode-btn').forEach(function(b){
+    b.addEventListener('click', function(){ setMusicMode(b.getAttribute('data-mode')); });
+  });
+  $('musicBackBtn').addEventListener('click', function(){ setMusicMode('free'); });
+  $('musicMenuBtn').addEventListener('click', function(){ setMusicMode('free'); });
+  $('musicRetryBtn').addEventListener('click', function(){ setMusicMode('game'); });
+  $('musicShareBtn').addEventListener('click', function(){
+    copyText('我在【瑞克星 · 星核音浪】节奏挑战拿下 ' + mScore + ' 分，最大连击 ' + mMaxCombo + '！敢来 battle 吗 👉 https://xrx77.github.io/ruikstar/', '✔ 音游战绩已复制，直接发出去挑战');
+  });
+  $('musicBestLabel').textContent = '节奏最高 ' + lsGet('rk_music_best');
+
+  // 全局键盘路由（按当前聚焦的游戏分流，避免冲突）
+  window.addEventListener('keydown', function(e){
+    if (activeGame === 'shoot' && sRunning){
+      if (e.key === ' '){ e.preventDefault(); useBomb(); }
+      sKeys[e.key] = true;
+      if (e.key.indexOf('Arrow') === 0) e.preventDefault();
+    } else if (activeGame === 'music'){
+      const idx = M_KEYMAP.indexOf(e.key.toLowerCase());
+      if (idx !== -1 && !e.repeat){ e.preventDefault(); hitMusicLane(idx); }
+    }
+  });
+  window.addEventListener('keyup', function(e){ sKeys[e.key] = false; });
 })();
 </script>
 </body>
