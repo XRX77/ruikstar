@@ -597,12 +597,19 @@
 
         <!-- 5 & 6 配饰与场景 -->
         <div class="sp-panel" id="spPanel-dress" style="display:none;">
-          <div class="sp-sub-label">配饰换装（可叠加佩戴，自动记住搭配）</div>
+          <div class="sp-sub-label">配饰换装（可叠加佩戴，直接点画面上的配饰也能互动！）</div>
           <div class="sp-grid">
             <button type="button" class="btn btn-ghost cut-sm sp-toggle-btn" data-acc="hp">🎧 猫耳耳机</button>
             <button type="button" class="btn btn-ghost cut-sm sp-toggle-btn" data-acc="crown">👑 小皇冠</button>
             <button type="button" class="btn btn-ghost cut-sm sp-toggle-btn" data-acc="glasses">⭐ 星形眼镜</button>
             <button type="button" class="btn btn-ghost cut-sm sp-toggle-btn" data-acc="halo">😇 天使光环</button>
+          </div>
+          <div class="sp-sub-label">配饰互动（也能直接点她头上的配饰触发）</div>
+          <div class="sp-grid">
+            <button type="button" class="btn btn-ghost cut-sm sp-toggle-btn" id="spHpBeatBtn">🎵 耳机律动</button>
+            <button type="button" class="btn btn-ghost cut-sm sp-toggle-btn" data-sp-poke="crown">👑 戳皇冠</button>
+            <button type="button" class="btn btn-ghost cut-sm sp-toggle-btn" data-sp-poke="glasses">👓 推眼镜</button>
+            <button type="button" class="btn btn-ghost cut-sm sp-toggle-btn" data-sp-poke="halo">😇 亮光环</button>
           </div>
           <div class="sp-center-btn"><button type="button" class="btn btn-ghost cut-sm sp-mini-btn" id="spAccClearBtn">🧹 卸下全部配饰</button></div>
           <div class="sp-sub-label">场景氛围（只改光影色调和飘落特效，绝不压缩画质）</div>
@@ -3170,10 +3177,10 @@ window.RKSpiritHD = (function(){
 
   // 4 件配饰在原图坐标系里的固定锚点与绘制尺寸（经精确测量像素对齐）
   const ACC_SPEC = {
-    halo:     { urlKey:'accHaloUrl',  cx:1205, cy:108,  w:492, anchorX:563.5, anchorY:547, bob:true },
+    halo:     { urlKey:'accHaloUrl',  cx:1205, cy:116,  w:478, anchorX:563.5, anchorY:547, bob:true },
     hp:       { urlKey:'accHpUrl',    cx:1184.5, cy:790, customHp:true },
-    crown:    { urlKey:'accCrownUrl', cx:1335, cy:342,  w:225, anchorX:552.1, anchorY:741.6, tilt:-0.10 },
-    glasses:  { urlKey:'accGlUrl',    cx:1188.5, cy:766.5, w:405.6, anchorX:549.5, anchorY:246 }
+    crown:    { urlKey:'accCrownUrl', cx:1335, cy:352,  w:222, anchorX:552.1, anchorY:741.6, tilt:-0.06 },
+    glasses:  { urlKey:'accGlUrl',    cx:1184.5, cy:758.5, w:424, anchorX:549.5, anchorY:246 }
   };
 
   function initSpiritHD(canvas, overlay, opts){
@@ -3238,6 +3245,249 @@ window.RKSpiritHD = (function(){
       accImgs[k] = im;
     });
 
+    // 预烘焙配饰光影、边缘柔化、场景色温匹配与接触阴影（只在图片加载时算一次，运行期零滤镜开销）
+    const accBaked = { hp:null, crown:null, glasses:null, halo:null };
+    let hairFrontBaked = null;
+
+    function bakeOneVariant(im, key, sceneIdx){
+      const w = im.naturalWidth, h = im.naturalHeight;
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d');
+      x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+      // 轻微柔化抠图硬边（保留内部细节锐利）
+      try { x.filter = 'blur(1.4px)'; } catch(e){}
+      x.globalAlpha = 0.55; x.drawImage(im, 0, 0, w, h);
+      try { x.filter = 'none'; } catch(e){}
+      x.globalAlpha = 1; x.drawImage(im, 0, 0, w, h);
+      // 光照包裹与窗口方向高光（左上来光）
+      x.globalCompositeOperation = 'source-atop';
+      const lg = x.createLinearGradient(0, 0, w, h);
+      if (key === 'halo'){
+        lg.addColorStop(0, 'rgba(255,250,225,0.18)'); lg.addColorStop(1, 'rgba(255,190,90,0.10)');
+      } else {
+        lg.addColorStop(0, 'rgba(255,246,228,0.15)'); lg.addColorStop(0.55, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(24,28,58,0.17)');
+      }
+      x.fillStyle = lg; x.fillRect(0, 0, w, h);
+      // 与 WebGL uScene 一致的色温匹配
+      if (key !== 'halo'){
+        if (sceneIdx === 1){
+          x.fillStyle = 'rgba(28,44,115,0.34)'; x.fillRect(0, 0, w, h);
+          x.globalCompositeOperation = 'source-atop';
+          x.fillStyle = 'rgba(14,26,66,0.22)'; x.fillRect(0, 0, w, h);
+        } else if (sceneIdx === 2){
+          x.fillStyle = 'rgba(255,168,204,0.18)'; x.fillRect(0, 0, w, h);
+        } else if (sceneIdx === 3){
+          x.fillStyle = 'rgba(165,212,255,0.14)'; x.fillRect(0, 0, w, h);
+        }
+      }
+      x.globalCompositeOperation = 'source-over';
+      return c;
+    }
+    function bakeShadowCanvas(im, blurPx, alpha){
+      const pad = Math.ceil(blurPx * 2.4);
+      const c = document.createElement('canvas'); c.width = im.naturalWidth + pad*2; c.height = im.naturalHeight + pad*2;
+      const x = c.getContext('2d');
+      try { x.filter = 'blur(' + blurPx + 'px)'; } catch(e){}
+      x.drawImage(im, pad, pad);
+      try { x.filter = 'none'; } catch(e){}
+      x.globalCompositeOperation = 'source-in';
+      x.fillStyle = 'rgba(28,18,34,' + alpha + ')';
+      x.fillRect(0, 0, c.width, c.height);
+      x.globalCompositeOperation = 'source-over';
+      return { canvas:c, pad:pad };
+    }
+    function bakeHpShadowSlice(im, sx, sy, sw, sh, blurSrc){
+      const rx = im.naturalWidth/1074, ry = im.naturalHeight/1100;
+      const sliceW = Math.ceil(sw*rx), sliceH = Math.ceil(sh*ry);
+      const tmp = document.createElement('canvas'); tmp.width = sliceW; tmp.height = sliceH;
+      const tx = tmp.getContext('2d');
+      tx.drawImage(im, sx*rx, sy*ry, sliceW, sliceH, 0, 0, sliceW, sliceH);
+      const pad = Math.ceil(blurSrc * 2.2);
+      const c = document.createElement('canvas'); c.width = sliceW + pad*2; c.height = sliceH + pad*2;
+      const x = c.getContext('2d');
+      try { x.filter = 'blur(' + Math.round(blurSrc*rx) + 'px)'; } catch(e){}
+      x.drawImage(tmp, pad, pad);
+      try { x.filter = 'none'; } catch(e){}
+      x.globalCompositeOperation = 'source-in';
+      x.fillStyle = 'rgba(24,16,32,0.44)';
+      x.fillRect(0, 0, c.width, c.height);
+      x.globalCompositeOperation = 'source-over';
+      return { canvas:c, pad:pad };
+    }
+    Object.keys(ACC_SPEC).forEach(function(k){
+      const im = accImgs[k];
+      im.addEventListener('load', function(){
+        if (!im.naturalWidth) return;
+        const variants = [0,1,2,3].map(function(si){ return bakeOneVariant(im, k, si); });
+        if (k === 'hp'){
+          accBaked.hp = { imgs:variants, shadows:[
+            bakeHpShadowSlice(im, 0, 0, 1074, 515, 34),
+            bakeHpShadowSlice(im, 0, 515, 520, 585, 38),
+            bakeHpShadowSlice(im, 575, 515, 499, 585, 38)
+          ] };
+        } else {
+          const blurSrc = k === 'glasses' ? 26 : (k === 'crown' ? 52 : 30);
+          const alpha = k === 'halo' ? 0.0 : 0.42;
+          accBaked[k] = { imgs:variants, shadow: alpha > 0 ? bakeShadowCanvas(im, blurSrc, alpha) : null };
+        }
+      });
+    });
+
+    // 从原画提取两侧垂落发丝，生成前景遮挡层（让耳罩内侧被发丝自然压住，产生真实穿插感）
+    (function(){
+      const bim = new Image(); bim.crossOrigin = 'anonymous';
+      bim.onload = function(){
+        try {
+          const W = VW, H = VH;
+          const bc = document.createElement('canvas'); bc.width = W; bc.height = H;
+          const bx = bc.getContext('2d');
+          bx.drawImage(bim, 0, 0, W, H);
+          const srcD = bx.getImageData(0, 0, W, H).data;
+          const id = new ImageData(W, H), d = id.data;
+          const polys = [
+            [[935,590],[1000,598],[1012,690],[1005,800],[980,905],[922,900],[915,760]],
+            [[1392,638],[1468,622],[1482,725],[1475,845],[1400,850],[1388,735]]
+          ];
+          function inPoly(px, py, poly){
+            let inside = false;
+            for (let i=0, j=poly.length-1; i<poly.length; j=i++){
+              const xi=poly[i][0], yi=poly[i][1], xj=poly[j][0], yj=poly[j][1];
+              if (((yi>py)!==(yj>py)) && (px < (xj-xi)*(py-yi)/(yj-yi)+xi)) inside = !inside;
+            }
+            return inside;
+          }
+          for (let y=555; y<932; y++){
+            for (let x=898; x<1500; x++){
+              if (!inPoly(x,y,polys[0]) && !inPoly(x,y,polys[1])) continue;
+              const i = (y*W + x)*4, r = srcD[i], g = srcD[i+1], b = srcD[i+2];
+              const ok = (r > 124 && r > g + 6 && (r - g) < 33 && (g - b) > -5 && (g - b) < 24);
+              if (ok){
+                d[i] = r; d[i+1] = g; d[i+2] = b; d[i+3] = 255;
+              }
+            }
+          }
+          // 对遮罩 alpha 单独做柔化
+          const mc = document.createElement('canvas'); mc.width = W; mc.height = H;
+          mc.getContext('2d').putImageData(id, 0, 0);
+          const soft = document.createElement('canvas'); soft.width = W; soft.height = H;
+          const sx = soft.getContext('2d');
+          try { sx.filter = 'blur(1.6px)'; } catch(e){}
+          sx.drawImage(mc, 0, 0);
+          try { sx.filter = 'none'; } catch(e){}
+          sx.globalCompositeOperation = 'source-in';
+          sx.drawImage(bim, 0, 0, W, H);
+          sx.globalCompositeOperation = 'source-over';
+          // 4 个场景版本（与 shader sampleScene 精确同系数）
+          hairFrontBaked = [0,1,2,3].map(function(si){
+            if (si === 0) return soft;
+            const cc = document.createElement('canvas'); cc.width = W; cc.height = H;
+            const cx = cc.getContext('2d');
+            cx.drawImage(soft, 0, 0);
+            const ci = cx.getImageData(890, 555, 610, 380), cd = ci.data;
+            const mul = si===1 ? [0.56,0.70,1.10] : (si===2 ? [1.07,0.98,1.04] : [0.94,1.01,1.09]);
+            const add = si===1 ? [0.012*255,0.022*255,0.052*255] : (si===2 ? [0.018*255,0,0.012*255] : [0.015*255,0.024*255,0.04*255]);
+            for (let p=0; p<cd.length; p+=4){
+              if (!cd[p+3]) continue;
+              cd[p]   = Math.min(255, cd[p]*mul[0] + add[0]);
+              cd[p+1] = Math.min(255, cd[p+1]*mul[1] + add[1]);
+              cd[p+2] = Math.min(255, cd[p+2]*mul[2] + add[2]);
+            }
+            cx.putImageData(ci, 890, 555);
+            return cc;
+          });
+        } catch(e){}
+      };
+      bim.src = opts.baseUrl || '';
+    })();
+
+    // 弹簧物理状态与配饰互动状态
+    const accPhys = {
+      crown: { a:0, va:0, y:0, vy:0 },
+      hp:    { a:0, va:0, y:0, vy:0, s:0, vs:0 },
+      glasses:{ a:0, va:0, y:0, vy:0 },
+      halo:  { a:0, va:0, y:0, vy:0 }
+    };
+    let hpBeat = false, lastBeatIdx = -1, prevHeadAngle = 0, haloSpinUntil = 0, lastPhysNow = performance.now();
+
+    function stepAccSpring(p, k, damp, dt, targetA, targetY){
+      p.va += (k*((targetA||0) - p.a) - damp*p.va)*dt; p.a += p.va*dt;
+      p.vy += (k*((targetY||0) - p.y) - damp*p.vy)*dt; p.y += p.vy*dt;
+    }
+
+    function accHitTest(x, y){
+      // 只检测已佩戴的配饰；皇冠优先于耳机头梁，眼镜在脸部热区之前判定
+      const now = performance.now()/1000;
+      const haloOff = accOn.halo ? headDelta(ACC_SPEC.halo.cx, ACC_SPEC.halo.cy, now, headAngle, camX, camY) : {dx:0,dy:0};
+      if (accOn.halo){
+        const hx = ACC_SPEC.halo.cx + haloOff.dx, hy = ACC_SPEC.halo.cy + haloOff.dy + accPhys.halo.y + Math.sin(now*2.1)*6;
+        const q = Math.sqrt(Math.pow((x-hx)/238,2) + Math.pow((y-hy)/62,2));
+        if (q > 0.45 && q < 1.35) return 'halo';
+      }
+      if (accOn.crown){
+        const off = headDelta(ACC_SPEC.crown.cx, ACC_SPEC.crown.cy, now, headAngle, camX, camY);
+        const cx = ACC_SPEC.crown.cx + off.dx, cy = ACC_SPEC.crown.cy + accPhys.crown.y - 22;
+        if (Math.pow((x-cx)/118,2) + Math.pow((y-cy)/68,2) < 1.0) return 'crown';
+      }
+      if (accOn.glasses){
+        const off = headDelta(ACC_SPEC.glasses.cx, ACC_SPEC.glasses.cy, now, headAngle, camX, camY);
+        if (Math.abs(x - (ACC_SPEC.glasses.cx+off.dx)) < 200 && Math.abs(y - (ACC_SPEC.glasses.cy+off.dy+accPhys.glasses.y)) < 64) return 'glasses';
+      }
+      if (accOn.hp){
+        const off = headDelta(1184.5, 790, now, headAngle, camX, camY);
+        const ox = off.dx, oy = off.dy + accPhys.hp.y;
+        if (Math.pow((x-(854+ox))/122,2) + Math.pow((y-(795+oy))/132,2) < 1) return 'hp';
+        if (Math.pow((x-(1526+ox))/112,2) + Math.pow((y-(795+oy))/132,2) < 1) return 'hp';
+        if (x > 1035+ox && x < 1365+ox && y > 342+oy && y < 445+oy) return 'hp';
+      }
+      return null;
+    }
+
+    function pokeAccessory(k){
+      const nowS = performance.now()/1000;
+      if (k === 'hp'){
+        if (!accOn.hp){ api.setAccessory('hp', true); }
+        hpBeat = !hpBeat;
+        lastBeatIdx = -1;
+        if (hpBeat){
+          sayBubble('哇，音乐响起来啦！一起跟着节奏摇～', 4.5);
+          setExpr('happy', 3.5);
+          tone('sine',523,784,0.2,0.08,0); tone('sine',659,1046,0.25,0.08,0.12);
+        } else {
+          sayBubble('音乐先停一下，让耳朵休息一下～', 3.5);
+          setExpr('base', 0);
+        }
+        if (opts.onPart) opts.onPart('acc_hp');
+      } else if (k === 'crown'){
+        if (!accOn.crown) api.setAccessory('crown', true);
+        const p = accPhys.crown;
+        p.va += 2.4; p.vy -= 125;
+        sayBubble(Math.random()<0.5 ? '呀！皇冠歪啦，快帮我扶一下嘛～' : '嘿嘿，皇冠敲起来叮叮响！', 3.6);
+        setExpr('surprise', 1.5);
+        spawnParticles(16, true, { x:1335, y:305, spread:110, kind:'star', col:'255,215,90' });
+        tone('triangle',1174,1568,0.22,0.07,0); tone('sine',1568,2093,0.25,0.05,0.1);
+        if (opts.onPart) opts.onPart('acc_crown');
+      } else if (k === 'glasses'){
+        if (!accOn.glasses) api.setAccessory('glasses', true);
+        const p = accPhys.glasses;
+        p.vy -= 150; p.va += 1.6;
+        sayBubble(Math.random()<0.5 ? '眼镜推好啦！是不是更清晰了？' : '星星镜片bling一下～', 3.4);
+        setExpr('happy', 2.4);
+        spawnParticles(12, true, { x:1185, y:758, spread:240, kind:'glow', col:'120,210,255' });
+        tone('sine',880,1318,0.16,0.06,0);
+        if (opts.onPart) opts.onPart('acc_glasses');
+      } else if (k === 'halo'){
+        if (!accOn.halo) api.setAccessory('halo', true);
+        const p = accPhys.halo;
+        p.vy -= 115; p.va += 1.8;
+        haloSpinUntil = nowS + 1.6;
+        sayBubble('天使光环亮晶晶，许愿都会实现哦✨', 3.8);
+        setExpr('happy', 2.8);
+        spawnParticles(28, true, { x:1205, y:116, spread:320, kind:'star', col:'255,230,120' });
+        tone('sine',1046,1568,0.3,0.07,0); tone('triangle',1318,1975,0.4,0.05,0.12);
+        if (opts.onPart) opts.onPart('acc_halo');
+      }
+    }
+
     // 状态
     const start = performance.now();
     let pointerUV = null, lastPointerMove = -99;
@@ -3276,9 +3526,9 @@ window.RKSpiritHD = (function(){
         particles.push({
           x: cx + (opt.spread ? (Math.random()-.5)*opt.spread : 0), y: cy,
           vx: Math.cos(a)*sp, vy: Math.sin(a)*sp - (burst ? 60 : 25),
-          life: burst ? (1.2 + Math.random()*1.0) : (1.2 + Math.random()*0.6),
-          max: 2.0,
-          size: burst ? (5 + Math.random()*8) : (3 + Math.random()*4),
+          life: opt.small ? (0.65 + Math.random()*0.45) : (burst ? (1.2 + Math.random()*1.0) : (1.2 + Math.random()*0.6)),
+          max: opt.small ? 1.0 : 2.0,
+          size: opt.small ? (3 + Math.random()*3.5) : (burst ? (5 + Math.random()*8) : (3 + Math.random()*4)),
           kind: opt.kind || (burst && i%3===0 ? 'heart' : (i%5===0 ? 'star' : 'glow')),
           col: opt.col || (i%2 === 0 ? '255,72,100' : '70,195,255')
         });
@@ -3365,46 +3615,179 @@ window.RKSpiritHD = (function(){
 
     // 配饰绘制：先映射锚点像素位移再绕锚点旋转，与 WebGL 头部动作严格同步
     function drawAccessories(t, angle){
-      // 顺序：光环 -> 耳机 -> 皇冠 -> 眼镜
-      ['halo','hp','crown','glasses'].forEach(function(k){
-        if (!accOn[k]) return;
-        const im = accImgs[k];
-        if (!im.complete || !im.naturalWidth) return;
-        const sp = ACC_SPEC[k];
-        if (sp.customHp){
-          // 三段原图分片绘制：以 1074x1100 为基准按比例换算，任意分辨率像素零拉伸
-          const rx = im.naturalWidth / 1074, ry = im.naturalHeight / 1100;
-          const tL = 0.50, sL = 905, sR = 1464, yCup = 790, cx0 = 1184.5;
-          const bSX = 0.81, bSY = 0.56, bLeft = -312 - 160*bSX;
-          const off0 = headDelta(sp.cx, sp.cy, t, angle, camX, camY);
-          const offA = headDelta(sp.cx + 60, sp.cy, t, angle, camX, camY);
-          const rot0 = Math.atan2(offA.dy - off0.dy, 60 + (offA.dx - off0.dx));
-          const iw0 = 1074, ih0 = 1100;
-          octx.save();
-          octx.translate(sp.cx + off0.dx, sp.cy + off0.dy);
-          octx.rotate(rot0);
-          octx.shadowColor = 'rgba(0,0,0,0.24)'; octx.shadowBlur = 12; octx.shadowOffsetY = 5;
-          const seamY = (515 - 790)*tL;
-          octx.drawImage(im, 0, 0, iw0*rx, 515*ry, bLeft, seamY - 515*bSY, iw0*bSX, 515*bSY);
-          octx.drawImage(im, 0, 515*ry, 520*rx, (ih0-515)*ry, (sL - cx0) - 225*tL, seamY, 520*tL, (ih0-515)*tL);
-          octx.drawImage(im, 575*rx, 515*ry, (iw0-575)*rx, (ih0-515)*ry, (sR - cx0) + (575-852)*tL, seamY, (iw0-575)*tL, (ih0-515)*tL);
-          octx.restore();
-          return;
-        }
-        const bobY = sp.bob ? Math.sin(t*2.1)*7 : 0;
+      // 1. 光环：顶部暖色光晕投射到头发上 + 光环本体
+      if (accOn.halo && accImgs.halo.complete && accImgs.halo.naturalWidth){
+        const im = accImgs.halo, sp = ACC_SPEC.halo, b = accBaked.halo;
+        const p = accPhys.halo;
+        const spinBoost = (performance.now()/1000 < haloSpinUntil) ? Math.sin(t*26)*0.06 : 0;
+        const bobY = Math.sin(t*2.1)*6 + p.y;
         const off = headDelta(sp.cx, sp.cy + bobY, t, angle, camX, camY);
         const off2 = headDelta(sp.cx + 60, sp.cy + bobY, t, angle, camX, camY);
-        const rot = Math.atan2(off2.dy - off.dy, 60 + (off2.dx - off.dx)) + (sp.tilt || 0);
-        const drawW = sp.w, drawH = drawW * (im.naturalHeight / im.naturalWidth);
-        const scale = drawW / im.naturalWidth;
+        const rot = Math.atan2(off2.dy - off.dy, 60 + (off2.dx - off.dx)) + p.a*0.35 + spinBoost;
+        const drawW = sp.w, drawH = drawW * (im.naturalHeight/im.naturalWidth), scale = drawW / im.naturalWidth;
         const cx = sp.cx + off.dx, cy = sp.cy + bobY + off.dy;
+        // 光环向下洒的暖光
+        const lg = octx.createRadialGradient(cx, cy+190, 10, cx, cy+190, 330);
+        lg.addColorStop(0, sceneMode===1 ? 'rgba(255,215,120,0.13)' : 'rgba(255,225,140,0.11)');
+        lg.addColorStop(1, 'rgba(255,220,130,0)');
+        octx.save(); octx.fillStyle = lg;
+        octx.beginPath(); octx.ellipse(cx, cy+210, 340, 165, 0, 0, Math.PI*2); octx.fill(); octx.restore();
+        octx.save();
+        octx.translate(cx, cy); octx.rotate(rot);
+        octx.drawImage(b ? b.imgs[sceneMode] : im, -sp.anchorX*scale, -sp.anchorY*scale, drawW, drawH);
+        octx.restore();
+      }
+
+      // 2. 耳机（三段原图分片 + 接触阴影 + 节拍律动） + 3. 两侧发丝前遮挡层
+      let hpEndState = null;
+      if (accOn.hp && accImgs.hp.complete && accImgs.hp.naturalWidth){
+        const im = accImgs.hp, sp = ACC_SPEC.hp;
+        const rx = im.naturalWidth / 1074, ry = im.naturalHeight / 1100;
+        const tL = 0.45, sL = 838, sR = 1538, cx0 = 1184.5;
+        const bSX = 1.02, bSY = 0.60, bLeft = -339.5 - 215*bSX;
+        const p = accPhys.hp;
+        const bt = t * 2.05;
+        const beatPulse = hpBeat ? Math.pow(1 - (bt % 1), 3) : 0;
+        const off0 = headDelta(sp.cx, sp.cy, t, angle, camX, camY);
+        const offA = headDelta(sp.cx + 60, sp.cy, t, angle, camX, camY);
+        const rot0 = Math.atan2(offA.dy - off0.dy, 60 + (offA.dx - off0.dx)) + p.a;
+        const cx = sp.cx + off0.dx, cy = sp.cy + off0.dy + p.y;
+        const seamY = (515 - 790)*tL;
+        const b = accBaked.hp;
+        const hpImgDraw = b ? b.imgs[sceneMode] : im;
+
         octx.save();
         octx.translate(cx, cy);
-        octx.rotate(rot);
-        octx.shadowColor = 'rgba(0,0,0,0.22)'; octx.shadowBlur = 14; octx.shadowOffsetY = 6;
-        octx.drawImage(im, -sp.anchorX*scale, -sp.anchorY*scale, drawW, drawH);
+        octx.rotate(rot0);
+        // 先画三块接触阴影（偏移到右下方模拟左上窗光投影）
+        if (b && b.shadows){
+          const sh = b.shadows;
+          const sxScale = bSX, syScale = bSY;
+          // 头梁阴影
+          const s0 = sh[0], sw0 = s0.canvas.width * sxScale, sh0 = s0.canvas.height * syScale;
+          const tmpW0 = 1074*rx, tmpH0 = 515*ry;
+          const kx0 = (tmpW0 + s0.pad*2/rx) * 0 ;
+          const scaleSh0x = sw0 / (tmpW0 + s0.pad*2), scaleSh0y = sh0 / (tmpH0 + s0.pad*2);
+          octx.drawImage(s0.canvas, bLeft - s0.pad*scaleSh0x + 5, (seamY - 515*bSY) - s0.pad*scaleSh0y + 14, (1074*rx + s0.pad*2)*scaleSh0x, (515*ry + s0.pad*2)*scaleSh0y);
+          // 左右耳罩阴影
+          const lL = (sL - cx0) - 225*tL, lW = 520*tL, lH = (1100-515)*tL;
+          const s1 = sh[1], k1x = lW/(520*rx), k1y = lH/(585*ry);
+          octx.drawImage(s1.canvas, lL - s1.pad*k1x + 6, seamY - s1.pad*k1y + 14, (520*rx + s1.pad*2)*k1x, (585*ry + s1.pad*2)*k1y);
+          const rL = (sR - cx0) + (575-852)*tL, rW = (1074-575)*tL;
+          const s2 = sh[2], k2x = rW/((1074-575)*rx), k2y = lH/(585*ry);
+          octx.drawImage(s2.canvas, rL - s2.pad*k2x + 6, seamY - s2.pad*k2y + 14, ((1074-575)*rx + s2.pad*2)*k2x, (585*ry + s2.pad*2)*k2y);
+        }
+        // 头梁
+        octx.drawImage(hpImgDraw, 0, 0, 1074*rx, 515*ry, bLeft, seamY - 515*bSY, 1074*bSX, 515*bSY);
+        // 耳罩（带节拍微缩放，绕各自中心缩放）
+        const lL = (sL - cx0) - 225*tL, lW = 520*tL, lH = (1100-515)*tL;
+        const lcx = lL + lW*0.46, lcy = seamY + lH*0.52;
+        const scL = 1 + beatPulse*0.06;
+        octx.save(); octx.translate(lcx, lcy); octx.scale(scL, scL);
+        octx.drawImage(hpImgDraw, 0, 515*ry, 520*rx, (1100-515)*ry, -lW*0.46, -lH*0.52, lW, lH);
         octx.restore();
-      });
+
+        const rL = (sR - cx0) + (575-852)*tL, rW = (1074-575)*tL;
+        const rcx = rL + rW*0.52, rcy = seamY + lH*0.52;
+        const scR = 1 + beatPulse*0.06;
+        octx.save(); octx.translate(rcx, rcy); octx.scale(scR, scR);
+        octx.drawImage(hpImgDraw, 575*rx, 515*ry, (1074-575)*rx, (1100-515)*ry, -rW*0.52, -lH*0.52, rW, lH);
+        octx.restore();
+        octx.restore();
+
+        hpEndState = { lcx: cx + Math.cos(rot0)*(lcx) - Math.sin(rot0)*(lcy), lcy: cy + Math.sin(rot0)*(lcx) + Math.cos(rot0)*(lcy), rcx: cx + Math.cos(rot0)*(rcx) - Math.sin(rot0)*(rcy), rcy: cy + Math.sin(rot0)*(rcx) + Math.cos(rot0)*(rcy) };
+
+        // 耳机律动声波环
+        if (hpBeat){
+          for (let side=0; side<2; side++){
+            const ex = side===0 ? hpEndState.lcx : hpEndState.rcx, ey = side===0 ? hpEndState.lcy : hpEndState.rcy;
+            for (let k=0;k<2;k++){
+              const ph = ((bt + k*0.5) % 1);
+              const rad = 95 + ph*115, al = (1-ph)*0.48;
+              octx.save();
+              octx.strokeStyle = side===0 ? 'rgba(90,205,255,'+al+')' : 'rgba(255,105,180,'+al+')';
+              octx.lineWidth = 4*(1-ph)+1.5;
+              octx.beginPath(); octx.arc(ex, ey, rad, 0, Math.PI*2); octx.stroke();
+              octx.restore();
+            }
+          }
+        }
+      }
+
+      // 发丝前遮挡（压在左右耳罩内侧上方，产生头发在耳罩前的真实层次）
+      if (hairFrontBaked && (accOn.hp || accOn.crown)){
+        const hOff = headDelta(1184.5, 760, t, angle, camX, camY);
+        const hImg = hairFrontBaked[sceneMode] || hairFrontBaked[0];
+        octx.save();
+        octx.drawImage(hImg, hOff.dx, hOff.dy, VW, VH);
+        octx.restore();
+      }
+
+      // 4. 皇冠（接触阴影 + 弹簧晃动 + 光影）
+      if (accOn.crown && accImgs.crown.complete && accImgs.crown.naturalWidth){
+        const im = accImgs.crown, sp = ACC_SPEC.crown, b = accBaked.crown, p = accPhys.crown;
+        const off = headDelta(sp.cx, sp.cy + p.y, t, angle, camX, camY);
+        const off2 = headDelta(sp.cx + 60, sp.cy + p.y, t, angle, camX, camY);
+        const rot = Math.atan2(off2.dy - off.dy, 60 + (off2.dx - off.dx)) + (sp.tilt || 0) + p.a;
+        const drawW = sp.w, drawH = drawW * (im.naturalHeight / im.naturalWidth), scale = drawW / im.naturalWidth;
+        const cx = sp.cx + off.dx, cy = sp.cy + p.y + off.dy;
+        octx.save();
+        octx.translate(cx, cy); octx.rotate(rot);
+        if (b && b.shadow){
+          const sc = b.shadow, kw = drawW / im.naturalWidth;
+          octx.drawImage(sc.canvas, -sp.anchorX*scale - sc.pad*kw + 5, -sp.anchorY*scale - sc.pad*kw + 16, sc.canvas.width*kw, sc.canvas.height*kw);
+        }
+        octx.drawImage(b ? b.imgs[sceneMode] : im, -sp.anchorX*scale, -sp.anchorY*scale, drawW, drawH);
+        octx.restore();
+      }
+
+      // 5. 星形眼镜（皮肤接触阴影 + 半透镜片反光 + 镜框）
+      if (accOn.glasses && accImgs.glasses.complete && accImgs.glasses.naturalWidth){
+        const im = accImgs.glasses, sp = ACC_SPEC.glasses, b = accBaked.glasses, p = accPhys.glasses;
+        const bobY = p.y, drawW = sp.w, drawH = drawW * (im.naturalHeight / im.naturalWidth), scale = drawW / im.naturalWidth;
+        const off = headDelta(sp.cx, sp.cy + bobY, t, angle, camX, camY);
+        const off2 = headDelta(sp.cx + 60, sp.cy + bobY, t, angle, camX, camY);
+        const rot = Math.atan2(off2.dy - off.dy, 60 + (off2.dx - off.dx)) + p.a*0.5;
+        const cx = sp.cx + off.dx, cy = sp.cy + bobY + off.dy;
+        octx.save();
+        octx.translate(cx, cy); octx.rotate(rot);
+        if (b && b.shadow){
+          octx.drawImage(b.shadow.canvas, -sp.anchorX*scale - b.shadow.pad*scale + 3, -sp.anchorY*scale - b.shadow.pad*scale + 10, b.shadow.canvas.width*scale, b.shadow.canvas.height*scale);
+        }
+        // 镜片底色与高光（相对锚点偏移，注意 drawImage 原点是 -anchorX）
+        drawGlassesLensesAt(octx, sp.anchorX, sp.anchorY, scale);
+        octx.drawImage(b ? b.imgs[sceneMode] : im, -sp.anchorX*scale, -sp.anchorY*scale, drawW, drawH);
+        octx.restore();
+      }
+    }
+
+    function drawGlassesLensesAt(ctx, anchorX, anchorY, scale){
+      const specs = [[275.2, 267.9, 'rgba(135,205,255,0.10)'], [824.5, 266.0, 'rgba(255,140,195,0.10)']];
+      for (let i=0;i<2;i++){
+        const ax = (specs[i][0] - anchorX)*scale, ay = (specs[i][1] - anchorY)*scale;
+        ctx.save();
+        ctx.translate(ax, ay);
+        ctx.rotate(i===0 ? 0.04 : -0.04);
+        ctx.beginPath();
+        for (let p=0;p<10;p++){
+          const ang = -Math.PI/2 + p*Math.PI/5;
+          const r = (p%2===0 ? 166 : 94)*scale;
+          const px = Math.cos(ang)*r, py = Math.sin(ang)*r;
+          if (p===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+        }
+        ctx.closePath();
+        ctx.fillStyle = specs[i][2]; ctx.fill();
+        ctx.clip();
+        const sg = ctx.createLinearGradient(-130*scale, -130*scale, 90*scale, 120*scale);
+        sg.addColorStop(0, 'rgba(255,255,255,0.02)');
+        sg.addColorStop(0.38, 'rgba(255,255,255,0.04)');
+        sg.addColorStop(0.47, 'rgba(255,255,255,0.24)');
+        sg.addColorStop(0.55, 'rgba(255,255,255,0.04)');
+        sg.addColorStop(1, 'rgba(255,255,255,0.13)');
+        ctx.fillStyle = sg;
+        ctx.fillRect(-220*scale, -220*scale, 440*scale, 440*scale);
+        ctx.restore();
+      }
     }
 
     function drawButterfly(ctx, x, y, wingF, bank, drawW, alpha, glow){
@@ -3600,9 +3983,11 @@ window.RKSpiritHD = (function(){
 
       // 6. 互动粒子
       octx.save();
+      const nowRealP = performance.now()/1000;
+      const rdtP = Math.min(0.3, Math.max(0.0, nowRealP - (drawOverlay._lp || nowRealP))); drawOverlay._lp = nowRealP;
       for (let i=particles.length-1;i>=0;i--){
         const p = particles[i];
-        p.x += p.vx*dt; p.y += p.vy*dt; p.vy -= 4*dt; p.life -= dt;
+        p.x += p.vx*rdtP; p.y += p.vy*rdtP; p.vy -= 4*rdtP; p.life -= rdtP;
         if (p.life <= 0){ particles.splice(i,1); continue; }
         const a = Math.min(1, p.life / (p.max*0.6));
         if (p.kind === 'heart'){
@@ -3678,6 +4063,8 @@ window.RKSpiritHD = (function(){
       if (r.bottom < 0 || r.top > window.innerHeight || document.hidden){ lastT = now; return; }
       const dt = Math.min(0.05, (now - lastT)/1000 || 0.016); lastT = now;
       const t = (performance.now() - start)/1000, nowSec = performance.now()/1000;
+      // 配饰弹簧物理计时
+      const dtP = Math.min(0.05, Math.max(0.004, (now - lastPhysNow)/1000)); lastPhysNow = now;
       if (downPos && !tickleSession && !tickleMoved && (performance.now() - downTime) >= 1050){
         tickleSession = true; tickleHold = true; tickleUntil = nowSec + 1.2;
         addText('呀！好痒哈哈哈～');
@@ -3696,6 +4083,23 @@ window.RKSpiritHD = (function(){
       if (nowSec > wiggleUntil) wiggleAmp = Math.max(0, wiggleAmp - dt*0.05);
       if (nowSec < tickleUntil) wiggleAmp = 0.022;
       headAngle = baseAngle + wiggleAmp * Math.sin(t*42);
+      if (hpBeat && accOn.hp) headAngle += Math.sin(t*12.88)*0.0075;
+      // 弹簧惯性跟随头部角速度
+      const angVel = (headAngle - prevHeadAngle)/dtP; prevHeadAngle = headAngle;
+      stepAccSpring(accPhys.crown, 105, 6.5, dtP, Math.max(-0.08, Math.min(0.08, -angVel*0.55)), 0);
+      stepAccSpring(accPhys.glasses, 130, 7.5, dtP, Math.max(-0.05, Math.min(0.05, -angVel*0.3)), 0);
+      stepAccSpring(accPhys.halo, 70, 5.0, dtP, -angVel*0.2, 0);
+      stepAccSpring(accPhys.hp, 120, 8.0, dtP, -angVel*0.12, 0);
+      if (hpBeat && accOn.hp){
+        const btNow = t * 2.05, bIdx = Math.floor(btNow);
+        if (bIdx !== lastBeatIdx){
+          lastBeatIdx = bIdx;
+          const scaleNotes = [523.25, 659.25, 783.99, 659.25, 587.33, 783.99, 880, 783.99];
+          const n = scaleNotes[bIdx % scaleNotes.length];
+          tone('triangle', bIdx%4===0 ? 130 : 90, 55, 0.14, 0.05, 0);
+          tone('sine', n, n, 0.22, 0.028, 0.05);
+        }
+      }
 
       camX += (targetCamX - camX)*Math.min(1, dt*3);
       camY += (targetCamY - camY)*Math.min(1, dt*3);
@@ -3775,9 +4179,13 @@ window.RKSpiritHD = (function(){
         if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom){
           const p = toLogical(e);
           if (dist(p.x, p.y, downPos.x, downPos.y) < 38){
+            const ak = accHitTest(p.x, p.y);
+            if (ak){ pokeAccessory(ak); }
+            else {
             const part = hitTest(p.x, p.y);
             if (part){ doPart(part); if (opts.onPart) opts.onPart(part); }
             else { api.resonate(); if (opts.onPart) opts.onPart('resonate'); }
+            }
           }
         }
       }
@@ -3801,6 +4209,7 @@ window.RKSpiritHD = (function(){
 
     const api = {
       isHD: true,
+      _bakedDump: function(){ return { hp0: accBaked.hp ? accBaked.hp.imgs[0].toDataURL('image/png') : null, hpW: accBaked.hp ? accBaked.hp.imgs[0].width : 0, hpH: accBaked.hp ? accBaked.hp.imgs[0].height : 0 }; },
       summon: function(){
         summonUntil = performance.now()/1000 + 4.2;
         setExpr('happy', 4.0);
@@ -3831,11 +4240,19 @@ window.RKSpiritHD = (function(){
       setAccessory: function(key, on){
         if (key in accOn){
           accOn[key] = !!on;
+          if (key === 'hp' && !on){ hpBeat = false; }
           try { localStorage.setItem('rk_sp_acc', JSON.stringify(accOn)); } catch(e){}
-          if (on) spawnParticles(14, true, { x:1230, y:420, spread:300, kind:'star', col:'255,225,120' });
+          if (on){
+            const posMap = { crown:{x:1335,y:310}, halo:{x:1205,y:120}, glasses:{x:1185,y:758}, hp:{x:1185,y:520} };
+            const pp = posMap[key] || {x:1230,y:420};
+            spawnParticles(6, true, { x:pp.x, y:pp.y, spread:120, kind:'star', col:'255,225,120', small:true });
+            const pk = accPhys[key]; if (pk){ pk.vy -= 95; pk.va += 1.6; }
+          }
         }
         return accOn[key];
       },
+      pokeAccessory: pokeAccessory,
+      getHpBeat: function(){ return !!(hpBeat && accOn.hp); },
       getAccessories: function(){ return Object.assign({}, accOn); },
       setScene: function(idx){
         sceneMode = Math.max(0, Math.min(3, idx|0)); ambient.length = 0;
@@ -4107,7 +4524,7 @@ window.RKSpiritHD = (function(){
     return true;
   }
 
-  var PART_GAIN = { pat:[5,4], cheek:[4,4], ahoge:[3,4], badgeL:[3,4], badgeR:[3,4], resonate:[2,5] };
+  var PART_GAIN = { pat:[5,4], cheek:[4,4], ahoge:[3,4], badgeL:[3,4], badgeR:[3,4], resonate:[2,5], acc_hp:[4,6], acc_crown:[4,5], acc_glasses:[3,5], acc_halo:[3,6] };
   function wrapActionResult(part){
     if (PART_GAIN[part]) addAff(PART_GAIN[part][0], part, PART_GAIN[part][1]);
   }
@@ -4148,6 +4565,7 @@ window.RKSpiritHD = (function(){
   setInterval(function(){
     var mt = $('spMoodTag');
     if (mt) mt.textContent = sp.getExprCN();
+    syncAccUI();
   }, 450);
 
   // 标签页切换
@@ -4188,7 +4606,25 @@ window.RKSpiritHD = (function(){
     document.querySelectorAll('[data-acc]').forEach(function(b){
       b.classList.toggle('on', !!st[b.getAttribute('data-acc')]);
     });
+    var bb = $('spHpBeatBtn');
+    if (bb){
+      var on = !!(sp.getHpBeat && sp.getHpBeat());
+      bb.classList.toggle('on', on);
+      bb.textContent = on ? '🎵 律动中·点击停' : '🎵 耳机律动';
+    }
   }
+  document.querySelectorAll('[data-sp-poke]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var k = b.getAttribute('data-sp-poke');
+      sp.pokeAccessory(k);
+      syncAccUI();
+    });
+  });
+  var hpBeatBtn = $('spHpBeatBtn');
+  if (hpBeatBtn) hpBeatBtn.addEventListener('click', function(){
+    sp.pokeAccessory('hp');
+    syncAccUI();
+  });
   document.querySelectorAll('[data-acc]').forEach(function(b){
     b.addEventListener('click', function(){
       var k = b.getAttribute('data-acc');
