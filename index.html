@@ -396,6 +396,7 @@
     .sp-panel .sp-input-row .btn{flex:1 1 auto;}
   }
 </style><style>.sp-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));}.sp-tab{flex:none;width:100%;}@media(max-width:640px){.sp-tabs{grid-template-columns:repeat(2,minmax(0,1fr));}}</style>
+
 <style>.sp-hud,.sp-touch-tip,.sp-tabs,.sp-panel{width:100%;}.sp-panel{align-self:center;}</style>
 </head>
 <body>
@@ -3175,12 +3176,12 @@ window.RKSpiritHD = (function(){
   const EXPR_MAP = { base:0, blink:1, happy:2, shy:3, surprise:4, pout:5 };
   const EXPR_CN = { base:'乖乖看着你', blink:'眨眼ing', happy:'开心冒星星', shy:'害羞脸红中', surprise:'惊讶呆住', pout:'委屈嘟嘴中' };
 
-  // 4 件配饰在原图坐标系里的固定锚点与绘制尺寸（经精确测量像素对齐）
+  // 4 件配饰由 AI 直接画在原画上再无损差分提取：x,y,w,h 为 2054x1148 画布精确落位，ax,ay 为图层内局部旋转锚点
   const ACC_SPEC = {
-    halo:     { urlKey:'accHaloUrl',  cx:1205, cy:116,  w:478, anchorX:563.5, anchorY:547, bob:true },
-    hp:       { urlKey:'accHpUrl',    cx:1184.5, cy:790, customHp:true },
-    crown:    { urlKey:'accCrownUrl', cx:1335, cy:352,  w:222, anchorX:552.1, anchorY:741.6, tilt:-0.06 },
-    glasses:  { urlKey:'accGlUrl',    cx:1184.5, cy:758.5, w:424, anchorX:549.5, anchorY:246 }
+    halo:     { urlKey:'accHaloUrl',  aiLayer:true, x:1058, y:69,  w:534, h:243, ax:267, ay:121, cx:1325, cy:190 },
+    hp:       { urlKey:'accHpUrl',    aiLayer:true, x:851,  y:222, w:894, h:790, ax:403, ay:338, cx:1254, cy:560 },
+    crown:    { urlKey:'accCrownUrl', aiLayer:true, x:1194, y:195, w:399, h:301, ax:206, ay:190, cx:1400, cy:385 },
+    glasses:  { urlKey:'accGlUrl',    aiLayer:true, x:929,  y:616, w:541, h:293, ax:266, ay:139, cx:1195, cy:755 }
   };
 
   function initSpiritHD(canvas, overlay, opts){
@@ -3250,37 +3251,22 @@ window.RKSpiritHD = (function(){
     let hairFrontBaked = null;
 
     function bakeOneVariant(im, key, sceneIdx){
+      if (sceneIdx === 0) return im;
       const w = im.naturalWidth, h = im.naturalHeight;
       const c = document.createElement('canvas'); c.width = w; c.height = h;
       const x = c.getContext('2d');
-      x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
-      // 轻微柔化抠图硬边（保留内部细节锐利）
-      try { x.filter = 'blur(1.4px)'; } catch(e){}
-      x.globalAlpha = 0.55; x.drawImage(im, 0, 0, w, h);
-      try { x.filter = 'none'; } catch(e){}
-      x.globalAlpha = 1; x.drawImage(im, 0, 0, w, h);
-      // 光照包裹与窗口方向高光（左上来光）
-      x.globalCompositeOperation = 'source-atop';
-      const lg = x.createLinearGradient(0, 0, w, h);
-      if (key === 'halo'){
-        lg.addColorStop(0, 'rgba(255,250,225,0.18)'); lg.addColorStop(1, 'rgba(255,190,90,0.10)');
-      } else {
-        lg.addColorStop(0, 'rgba(255,246,228,0.15)'); lg.addColorStop(0.55, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(24,28,58,0.17)');
+      x.drawImage(im, 0, 0, w, h);
+      if (key === 'halo') return c; // 光环自带发光色温，保持原光感
+      const id = x.getImageData(0, 0, w, h), d = id.data;
+      const mul = sceneIdx===1 ? [0.56,0.70,1.10] : (sceneIdx===2 ? [1.07,0.98,1.04] : [0.94,1.01,1.09]);
+      const add = sceneIdx===1 ? [0.012*255,0.022*255,0.052*255] : (sceneIdx===2 ? [0.018*255,0,0.012*255] : [0.015*255,0.024*255,0.04*255]);
+      for (let i=0; i<d.length; i+=4){
+        if (!d[i+3]) continue;
+        d[i]   = Math.min(255, d[i]*mul[0]   + add[0]);
+        d[i+1] = Math.min(255, d[i+1]*mul[1] + add[1]);
+        d[i+2] = Math.min(255, d[i+2]*mul[2] + add[2]);
       }
-      x.fillStyle = lg; x.fillRect(0, 0, w, h);
-      // 与 WebGL uScene 一致的色温匹配
-      if (key !== 'halo'){
-        if (sceneIdx === 1){
-          x.fillStyle = 'rgba(28,44,115,0.34)'; x.fillRect(0, 0, w, h);
-          x.globalCompositeOperation = 'source-atop';
-          x.fillStyle = 'rgba(14,26,66,0.22)'; x.fillRect(0, 0, w, h);
-        } else if (sceneIdx === 2){
-          x.fillStyle = 'rgba(255,168,204,0.18)'; x.fillRect(0, 0, w, h);
-        } else if (sceneIdx === 3){
-          x.fillStyle = 'rgba(165,212,255,0.14)'; x.fillRect(0, 0, w, h);
-        }
-      }
-      x.globalCompositeOperation = 'source-over';
+      x.putImageData(id, 0, 0);
       return c;
     }
     function bakeShadowCanvas(im, blurPx, alpha){
@@ -3318,87 +3304,12 @@ window.RKSpiritHD = (function(){
       const im = accImgs[k];
       im.addEventListener('load', function(){
         if (!im.naturalWidth) return;
-        const variants = [0,1,2,3].map(function(si){ return bakeOneVariant(im, k, si); });
-        if (k === 'hp'){
-          accBaked.hp = { imgs:variants, shadows:[
-            bakeHpShadowSlice(im, 0, 0, 1074, 515, 34),
-            bakeHpShadowSlice(im, 0, 515, 520, 585, 38),
-            bakeHpShadowSlice(im, 575, 515, 499, 585, 38)
-          ] };
-        } else {
-          const blurSrc = k === 'glasses' ? 26 : (k === 'crown' ? 52 : 30);
-          const alpha = k === 'halo' ? 0.0 : 0.42;
-          accBaked[k] = { imgs:variants, shadow: alpha > 0 ? bakeShadowCanvas(im, blurSrc, alpha) : null };
-        }
+        accBaked[k] = { imgs: [0,1,2,3].map(function(si){ return bakeOneVariant(im, k, si); }), shadow: null };
       });
     });
 
-    // 从原画提取两侧垂落发丝，生成前景遮挡层（让耳罩内侧被发丝自然压住，产生真实穿插感）
-    (function(){
-      const bim = new Image(); bim.crossOrigin = 'anonymous';
-      bim.onload = function(){
-        try {
-          const W = VW, H = VH;
-          const bc = document.createElement('canvas'); bc.width = W; bc.height = H;
-          const bx = bc.getContext('2d');
-          bx.drawImage(bim, 0, 0, W, H);
-          const srcD = bx.getImageData(0, 0, W, H).data;
-          const id = new ImageData(W, H), d = id.data;
-          const polys = [
-            [[935,590],[1000,598],[1012,690],[1005,800],[980,905],[922,900],[915,760]],
-            [[1392,638],[1468,622],[1482,725],[1475,845],[1400,850],[1388,735]]
-          ];
-          function inPoly(px, py, poly){
-            let inside = false;
-            for (let i=0, j=poly.length-1; i<poly.length; j=i++){
-              const xi=poly[i][0], yi=poly[i][1], xj=poly[j][0], yj=poly[j][1];
-              if (((yi>py)!==(yj>py)) && (px < (xj-xi)*(py-yi)/(yj-yi)+xi)) inside = !inside;
-            }
-            return inside;
-          }
-          for (let y=555; y<932; y++){
-            for (let x=898; x<1500; x++){
-              if (!inPoly(x,y,polys[0]) && !inPoly(x,y,polys[1])) continue;
-              const i = (y*W + x)*4, r = srcD[i], g = srcD[i+1], b = srcD[i+2];
-              const ok = (r > 124 && r > g + 6 && (r - g) < 33 && (g - b) > -5 && (g - b) < 24);
-              if (ok){
-                d[i] = r; d[i+1] = g; d[i+2] = b; d[i+3] = 255;
-              }
-            }
-          }
-          // 对遮罩 alpha 单独做柔化
-          const mc = document.createElement('canvas'); mc.width = W; mc.height = H;
-          mc.getContext('2d').putImageData(id, 0, 0);
-          const soft = document.createElement('canvas'); soft.width = W; soft.height = H;
-          const sx = soft.getContext('2d');
-          try { sx.filter = 'blur(1.6px)'; } catch(e){}
-          sx.drawImage(mc, 0, 0);
-          try { sx.filter = 'none'; } catch(e){}
-          sx.globalCompositeOperation = 'source-in';
-          sx.drawImage(bim, 0, 0, W, H);
-          sx.globalCompositeOperation = 'source-over';
-          // 4 个场景版本（与 shader sampleScene 精确同系数）
-          hairFrontBaked = [0,1,2,3].map(function(si){
-            if (si === 0) return soft;
-            const cc = document.createElement('canvas'); cc.width = W; cc.height = H;
-            const cx = cc.getContext('2d');
-            cx.drawImage(soft, 0, 0);
-            const ci = cx.getImageData(890, 555, 610, 380), cd = ci.data;
-            const mul = si===1 ? [0.56,0.70,1.10] : (si===2 ? [1.07,0.98,1.04] : [0.94,1.01,1.09]);
-            const add = si===1 ? [0.012*255,0.022*255,0.052*255] : (si===2 ? [0.018*255,0,0.012*255] : [0.015*255,0.024*255,0.04*255]);
-            for (let p=0; p<cd.length; p+=4){
-              if (!cd[p+3]) continue;
-              cd[p]   = Math.min(255, cd[p]*mul[0] + add[0]);
-              cd[p+1] = Math.min(255, cd[p+1]*mul[1] + add[1]);
-              cd[p+2] = Math.min(255, cd[p+2]*mul[2] + add[2]);
-            }
-            cx.putImageData(ci, 890, 555);
-            return cc;
-          });
-        } catch(e){}
-      };
-      bim.src = opts.baseUrl || '';
-    })();
+    // AI 原生图层已内嵌发丝遮挡，无需额外色阈发丝层
+
 
     // 弹簧物理状态与配饰互动状态
     const accPhys = {
@@ -3415,29 +3326,30 @@ window.RKSpiritHD = (function(){
     }
 
     function accHitTest(x, y){
-      // 只检测已佩戴的配饰；皇冠优先于耳机头梁，眼镜在脸部热区之前判定
       const now = performance.now()/1000;
-      const haloOff = accOn.halo ? headDelta(ACC_SPEC.halo.cx, ACC_SPEC.halo.cy, now, headAngle, camX, camY) : {dx:0,dy:0};
       if (accOn.halo){
-        const hx = ACC_SPEC.halo.cx + haloOff.dx, hy = ACC_SPEC.halo.cy + haloOff.dy + accPhys.halo.y + Math.sin(now*2.1)*6;
-        const q = Math.sqrt(Math.pow((x-hx)/238,2) + Math.pow((y-hy)/62,2));
-        if (q > 0.45 && q < 1.35) return 'halo';
+        const sp = ACC_SPEC.halo, off = headDelta(sp.cx, sp.cy, now, headAngle, camX, camY);
+        const hx = sp.cx + off.dx, hy = sp.cy + off.dy + accPhys.halo.y + Math.sin(now*2.1)*6;
+        const q = Math.sqrt(Math.pow((x-hx)/258,2) + Math.pow((y-hy)/88,2));
+        if (q > 0.45 && q < 1.3) return 'halo';
       }
       if (accOn.crown){
-        const off = headDelta(ACC_SPEC.crown.cx, ACC_SPEC.crown.cy, now, headAngle, camX, camY);
-        const cx = ACC_SPEC.crown.cx + off.dx, cy = ACC_SPEC.crown.cy + accPhys.crown.y - 22;
-        if (Math.pow((x-cx)/118,2) + Math.pow((y-cy)/68,2) < 1.0) return 'crown';
+        const sp = ACC_SPEC.crown, off = headDelta(sp.cx, sp.cy, now, headAngle, camX, camY);
+        const cx = sp.cx + off.dx, cy = 330 + off.dy + accPhys.crown.y;
+        if (Math.pow((x-cx)/122,2) + Math.pow((y-cy)/88,2) < 1.0) return 'crown';
       }
       if (accOn.glasses){
-        const off = headDelta(ACC_SPEC.glasses.cx, ACC_SPEC.glasses.cy, now, headAngle, camX, camY);
-        if (Math.abs(x - (ACC_SPEC.glasses.cx+off.dx)) < 200 && Math.abs(y - (ACC_SPEC.glasses.cy+off.dy+accPhys.glasses.y)) < 64) return 'glasses';
+        const sp = ACC_SPEC.glasses, off = headDelta(sp.cx, sp.cy, now, headAngle, camX, camY);
+        const oy = off.dy + accPhys.glasses.y;
+        if (Math.pow((x-(1050+off.dx))/105,2) + Math.pow((y-(729+oy))/104,2) < 1.0) return 'glasses';
+        if (Math.pow((x-(1306+off.dx))/108,2) + Math.pow((y-(768+oy))/106,2) < 1.0) return 'glasses';
       }
       if (accOn.hp){
-        const off = headDelta(1184.5, 790, now, headAngle, camX, camY);
+        const sp = ACC_SPEC.hp, off = headDelta(sp.cx, sp.cy, now, headAngle, camX, camY);
         const ox = off.dx, oy = off.dy + accPhys.hp.y;
-        if (Math.pow((x-(854+ox))/122,2) + Math.pow((y-(795+oy))/132,2) < 1) return 'hp';
-        if (Math.pow((x-(1526+ox))/112,2) + Math.pow((y-(795+oy))/132,2) < 1) return 'hp';
-        if (x > 1035+ox && x < 1365+ox && y > 342+oy && y < 445+oy) return 'hp';
+        if (Math.pow((x-(962+ox))/108,2) + Math.pow((y-(825+oy))/122,2) < 1) return 'hp';
+        if (Math.pow((x-(1580+ox))/118,2) + Math.pow((y-(835+oy))/128,2) < 1) return 'hp';
+        if (x > 1010+ox && x < 1180+ox && y > 300+oy && y < 405+oy) return 'hp';
       }
       return null;
     }
@@ -3615,97 +3527,56 @@ window.RKSpiritHD = (function(){
 
     // 配饰绘制：先映射锚点像素位移再绕锚点旋转，与 WebGL 头部动作严格同步
     function drawAccessories(t, angle){
-      // 1. 光环：顶部暖色光晕投射到头发上 + 光环本体
-      if (accOn.halo && accImgs.halo.complete && accImgs.halo.naturalWidth){
-        const im = accImgs.halo, sp = ACC_SPEC.halo, b = accBaked.halo;
+      // 通用 AI 原生图层绘制：按画布精确 (x,y,w,h) 1:1 放置，绕锚点随头部呼吸/倾角/镜头同步，叠加点击弹簧
+      function drawAiLayer(k, extraRot, bobY, scaleExtra){
+        const im = accImgs[k], sp = ACC_SPEC[k], b = accBaked[k], p = accPhys[k];
+        if (!im.complete || !im.naturalWidth) return null;
+        const by = bobY || 0, sc = scaleExtra || 1;
+        const off = headDelta(sp.cx, sp.cy + by, t, angle, camX, camY);
+        const off2 = headDelta(sp.cx + 60, sp.cy + by, t, angle, camX, camY);
+        const rot = Math.atan2(off2.dy - off.dy, 60 + (off2.dx - off.dx)) + (extraRot || 0);
+        const cx = sp.cx + off.dx, cy = sp.cy + by + off.dy + p.y;
+        octx.save();
+        octx.translate(cx, cy);
+        octx.rotate(rot);
+        octx.scale(sc, sc);
+        octx.drawImage(b ? b.imgs[sceneMode] : im, -sp.ax, -sp.ay, sp.w, sp.h);
+        octx.restore();
+        return { offX: off.dx, offY: off.dy + p.y, rot: rot };
+      }
+
+      // 1. 光环：保留光晕洒落与点按微旋（AI 光晕已画入图层，下方仅加极淡暖色光衬）
+      if (accOn.halo){
         const p = accPhys.halo;
         const spinBoost = (performance.now()/1000 < haloSpinUntil) ? Math.sin(t*26)*0.06 : 0;
         const bobY = Math.sin(t*2.1)*6 + p.y;
-        const off = headDelta(sp.cx, sp.cy + bobY, t, angle, camX, camY);
-        const off2 = headDelta(sp.cx + 60, sp.cy + bobY, t, angle, camX, camY);
-        const rot = Math.atan2(off2.dy - off.dy, 60 + (off2.dx - off.dx)) + p.a*0.35 + spinBoost;
-        const drawW = sp.w, drawH = drawW * (im.naturalHeight/im.naturalWidth), scale = drawW / im.naturalWidth;
-        const cx = sp.cx + off.dx, cy = sp.cy + bobY + off.dy;
-        // 光环向下洒的暖光
-        const lg = octx.createRadialGradient(cx, cy+190, 10, cx, cy+190, 330);
-        lg.addColorStop(0, sceneMode===1 ? 'rgba(255,215,120,0.13)' : 'rgba(255,225,140,0.11)');
+        const off = headDelta(ACC_SPEC.halo.cx, ACC_SPEC.halo.cy + bobY, t, angle, camX, camY);
+        const hx = ACC_SPEC.halo.cx + off.dx, hy = ACC_SPEC.halo.cy + bobY + off.dy;
+        const lg = octx.createRadialGradient(hx, hy+150, 10, hx, hy+150, 310);
+        lg.addColorStop(0, 'rgba(255,222,130,0.10)');
         lg.addColorStop(1, 'rgba(255,220,130,0)');
         octx.save(); octx.fillStyle = lg;
-        octx.beginPath(); octx.ellipse(cx, cy+210, 340, 165, 0, 0, Math.PI*2); octx.fill(); octx.restore();
-        octx.save();
-        octx.translate(cx, cy); octx.rotate(rot);
-        octx.drawImage(b ? b.imgs[sceneMode] : im, -sp.anchorX*scale, -sp.anchorY*scale, drawW, drawH);
-        octx.restore();
+        octx.beginPath(); octx.ellipse(hx, hy+190, 320, 150, 0, 0, Math.PI*2); octx.fill(); octx.restore();
+        drawAiLayer('halo', p.a*0.35 + spinBoost, Math.sin(t*2.1)*6, 1);
       }
 
-      // 2. 耳机（三段原图分片 + 接触阴影 + 节拍律动） + 3. 两侧发丝前遮挡层
-      let hpEndState = null;
-      if (accOn.hp && accImgs.hp.complete && accImgs.hp.naturalWidth){
-        const im = accImgs.hp, sp = ACC_SPEC.hp;
-        const rx = im.naturalWidth / 1074, ry = im.naturalHeight / 1100;
-        const tL = 0.45, sL = 838, sR = 1538, cx0 = 1184.5;
-        const bSX = 1.02, bSY = 0.60, bLeft = -339.5 - 215*bSX;
+      // 2. 耳机：整层原生绘制 + 节拍律动微脉冲 + 左右耳罩声波环（声源中心与 AI 耳罩精确对齐）
+      if (accOn.hp){
         const p = accPhys.hp;
         const bt = t * 2.05;
         const beatPulse = hpBeat ? Math.pow(1 - (bt % 1), 3) : 0;
-        const off0 = headDelta(sp.cx, sp.cy, t, angle, camX, camY);
-        const offA = headDelta(sp.cx + 60, sp.cy, t, angle, camX, camY);
-        const rot0 = Math.atan2(offA.dy - off0.dy, 60 + (offA.dx - off0.dx)) + p.a;
-        const cx = sp.cx + off0.dx, cy = sp.cy + off0.dy + p.y;
-        const seamY = (515 - 790)*tL;
-        const b = accBaked.hp;
-        const hpImgDraw = b ? b.imgs[sceneMode] : im;
-
-        octx.save();
-        octx.translate(cx, cy);
-        octx.rotate(rot0);
-        // 先画三块接触阴影（偏移到右下方模拟左上窗光投影）
-        if (b && b.shadows){
-          const sh = b.shadows;
-          const sxScale = bSX, syScale = bSY;
-          // 头梁阴影
-          const s0 = sh[0], sw0 = s0.canvas.width * sxScale, sh0 = s0.canvas.height * syScale;
-          const tmpW0 = 1074*rx, tmpH0 = 515*ry;
-          const kx0 = (tmpW0 + s0.pad*2/rx) * 0 ;
-          const scaleSh0x = sw0 / (tmpW0 + s0.pad*2), scaleSh0y = sh0 / (tmpH0 + s0.pad*2);
-          octx.drawImage(s0.canvas, bLeft - s0.pad*scaleSh0x + 5, (seamY - 515*bSY) - s0.pad*scaleSh0y + 14, (1074*rx + s0.pad*2)*scaleSh0x, (515*ry + s0.pad*2)*scaleSh0y);
-          // 左右耳罩阴影
-          const lL = (sL - cx0) - 225*tL, lW = 520*tL, lH = (1100-515)*tL;
-          const s1 = sh[1], k1x = lW/(520*rx), k1y = lH/(585*ry);
-          octx.drawImage(s1.canvas, lL - s1.pad*k1x + 6, seamY - s1.pad*k1y + 14, (520*rx + s1.pad*2)*k1x, (585*ry + s1.pad*2)*k1y);
-          const rL = (sR - cx0) + (575-852)*tL, rW = (1074-575)*tL;
-          const s2 = sh[2], k2x = rW/((1074-575)*rx), k2y = lH/(585*ry);
-          octx.drawImage(s2.canvas, rL - s2.pad*k2x + 6, seamY - s2.pad*k2y + 14, ((1074-575)*rx + s2.pad*2)*k2x, (585*ry + s2.pad*2)*k2y);
-        }
-        // 头梁
-        octx.drawImage(hpImgDraw, 0, 0, 1074*rx, 515*ry, bLeft, seamY - 515*bSY, 1074*bSX, 515*bSY);
-        // 耳罩（带节拍微缩放，绕各自中心缩放）
-        const lL = (sL - cx0) - 225*tL, lW = 520*tL, lH = (1100-515)*tL;
-        const lcx = lL + lW*0.46, lcy = seamY + lH*0.52;
-        const scL = 1 + beatPulse*0.06;
-        octx.save(); octx.translate(lcx, lcy); octx.scale(scL, scL);
-        octx.drawImage(hpImgDraw, 0, 515*ry, 520*rx, (1100-515)*ry, -lW*0.46, -lH*0.52, lW, lH);
-        octx.restore();
-
-        const rL = (sR - cx0) + (575-852)*tL, rW = (1074-575)*tL;
-        const rcx = rL + rW*0.52, rcy = seamY + lH*0.52;
-        const scR = 1 + beatPulse*0.06;
-        octx.save(); octx.translate(rcx, rcy); octx.scale(scR, scR);
-        octx.drawImage(hpImgDraw, 575*rx, 515*ry, (1074-575)*rx, (1100-515)*ry, -rW*0.52, -lH*0.52, rW, lH);
-        octx.restore();
-        octx.restore();
-
-        hpEndState = { lcx: cx + Math.cos(rot0)*(lcx) - Math.sin(rot0)*(lcy), lcy: cy + Math.sin(rot0)*(lcx) + Math.cos(rot0)*(lcy), rcx: cx + Math.cos(rot0)*(rcx) - Math.sin(rot0)*(rcy), rcy: cy + Math.sin(rot0)*(rcx) + Math.cos(rot0)*(rcy) };
-
-        // 耳机律动声波环
-        if (hpBeat){
+        const st = drawAiLayer('hp', p.a + Math.sin(bt*Math.PI*2)*0.004*(hpBeat?1:0), Math.sin(t*1.9)*2, 1 + beatPulse*0.012);
+        if (hpBeat && st){
+          const cups = [{lx:962-1254, ly:825-560, col:'90,205,255'}, {lx:1580-1254, ly:835-560, col:'255,105,180'}];
           for (let side=0; side<2; side++){
-            const ex = side===0 ? hpEndState.lcx : hpEndState.rcx, ey = side===0 ? hpEndState.lcy : hpEndState.rcy;
+            const c = cups[side];
+            const ex = ACC_SPEC.hp.cx + st.offX + c.lx*Math.cos(st.rot) - c.ly*Math.sin(st.rot);
+            const ey = ACC_SPEC.hp.cy + st.offY + c.lx*Math.sin(st.rot) + c.ly*Math.cos(st.rot);
             for (let k=0;k<2;k++){
               const ph = ((bt + k*0.5) % 1);
               const rad = 95 + ph*115, al = (1-ph)*0.48;
               octx.save();
-              octx.strokeStyle = side===0 ? 'rgba(90,205,255,'+al+')' : 'rgba(255,105,180,'+al+')';
+              octx.strokeStyle = 'rgba(' + c.col + ',' + al.toFixed(3) + ')';
               octx.lineWidth = 4*(1-ph)+1.5;
               octx.beginPath(); octx.arc(ex, ey, rad, 0, Math.PI*2); octx.stroke();
               octx.restore();
@@ -3714,50 +3585,16 @@ window.RKSpiritHD = (function(){
         }
       }
 
-      // 发丝前遮挡（压在左右耳罩内侧上方，产生头发在耳罩前的真实层次）
-      if (hairFrontBaked && (accOn.hp || accOn.crown)){
-        const hOff = headDelta(1184.5, 760, t, angle, camX, camY);
-        const hImg = hairFrontBaked[sceneMode] || hairFrontBaked[0];
-        octx.save();
-        octx.drawImage(hImg, hOff.dx, hOff.dy, VW, VH);
-        octx.restore();
+      // 3. 星形眼镜：AI 原生细星框与镜片高光已在图层内，保持镜片 100% 透出实时表情
+      if (accOn.glasses){
+        const p = accPhys.glasses;
+        drawAiLayer('glasses', p.a*0.5, 0, 1);
       }
 
-      // 4. 皇冠（接触阴影 + 弹簧晃动 + 光影）
-      if (accOn.crown && accImgs.crown.complete && accImgs.crown.naturalWidth){
-        const im = accImgs.crown, sp = ACC_SPEC.crown, b = accBaked.crown, p = accPhys.crown;
-        const off = headDelta(sp.cx, sp.cy + p.y, t, angle, camX, camY);
-        const off2 = headDelta(sp.cx + 60, sp.cy + p.y, t, angle, camX, camY);
-        const rot = Math.atan2(off2.dy - off.dy, 60 + (off2.dx - off.dx)) + (sp.tilt || 0) + p.a;
-        const drawW = sp.w, drawH = drawW * (im.naturalHeight / im.naturalWidth), scale = drawW / im.naturalWidth;
-        const cx = sp.cx + off.dx, cy = sp.cy + p.y + off.dy;
-        octx.save();
-        octx.translate(cx, cy); octx.rotate(rot);
-        if (b && b.shadow){
-          const sc = b.shadow, kw = drawW / im.naturalWidth;
-          octx.drawImage(sc.canvas, -sp.anchorX*scale - sc.pad*kw + 5, -sp.anchorY*scale - sc.pad*kw + 16, sc.canvas.width*kw, sc.canvas.height*kw);
-        }
-        octx.drawImage(b ? b.imgs[sceneMode] : im, -sp.anchorX*scale, -sp.anchorY*scale, drawW, drawH);
-        octx.restore();
-      }
-
-      // 5. 星形眼镜（皮肤接触阴影 + 半透镜片反光 + 镜框）
-      if (accOn.glasses && accImgs.glasses.complete && accImgs.glasses.naturalWidth){
-        const im = accImgs.glasses, sp = ACC_SPEC.glasses, b = accBaked.glasses, p = accPhys.glasses;
-        const bobY = p.y, drawW = sp.w, drawH = drawW * (im.naturalHeight / im.naturalWidth), scale = drawW / im.naturalWidth;
-        const off = headDelta(sp.cx, sp.cy + bobY, t, angle, camX, camY);
-        const off2 = headDelta(sp.cx + 60, sp.cy + bobY, t, angle, camX, camY);
-        const rot = Math.atan2(off2.dy - off.dy, 60 + (off2.dx - off.dx)) + p.a*0.5;
-        const cx = sp.cx + off.dx, cy = sp.cy + bobY + off.dy;
-        octx.save();
-        octx.translate(cx, cy); octx.rotate(rot);
-        if (b && b.shadow){
-          octx.drawImage(b.shadow.canvas, -sp.anchorX*scale - b.shadow.pad*scale + 3, -sp.anchorY*scale - b.shadow.pad*scale + 10, b.shadow.canvas.width*scale, b.shadow.canvas.height*scale);
-        }
-        // 镜片底色与高光（相对锚点偏移，注意 drawImage 原点是 -anchorX）
-        drawGlassesLensesAt(octx, sp.anchorX, sp.anchorY, scale);
-        octx.drawImage(b ? b.imgs[sceneMode] : im, -sp.anchorX*scale, -sp.anchorY*scale, drawW, drawH);
-        octx.restore();
+      // 4. 小皇冠：压在最上层（皇冠在头顶前侧），保留点击歪斜弹簧
+      if (accOn.crown){
+        const p = accPhys.crown;
+        drawAiLayer('crown', p.a, 0, 1);
       }
     }
 
@@ -4537,10 +4374,10 @@ window.RKSpiritHD = (function(){
     surpriseUrl: BASE + 'sp_surprise.webp',
     poutUrl: BASE + 'sp_pout.webp',
     bflyUrl: BASE + 'spirit_bfly.webp',
-    accHpUrl: BASE + 'acc_hp.webp?v=3',
-    accCrownUrl: BASE + 'acc_crown.webp',
-    accGlUrl: BASE + 'acc_glasses.webp',
-    accHaloUrl: BASE + 'acc_halo.webp',
+    accHpUrl: BASE + 'acc_ai_hp.webp?v=20261225ai',
+    accCrownUrl: BASE + 'acc_ai_crown.webp?v=20261225ai',
+    accGlUrl: BASE + 'acc_ai_glasses.webp?v=20261225ai',
+    accHaloUrl: BASE + 'acc_ai_halo.webp?v=20261225ai',
     onPart: function(part){ wrapActionResult(part); },
     onTickle: function(on){ if (on){ addAff(4, 'tickle', 5); } },
     onDualCore: function(){ addAff(15, 'dualcore', 12); tip('🔥 红蓝双徽章同时点亮，共鸣爆发！'); }
