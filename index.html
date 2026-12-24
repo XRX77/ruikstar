@@ -5520,196 +5520,125 @@ window.RKSpiritHD = (function(){
 </script>
 
 <style id="rkPassGateCss">
-  #spiritSec{ position:relative; }
-  .rk-gate-mask{
-    position:fixed; inset:0; z-index:99999;
-    background:
-      radial-gradient(circle at 30% 35%, rgba(255,72,104,.18), transparent 45%),
-      radial-gradient(circle at 72% 66%, rgba(80,180,255,.20), transparent 48%),
-      rgba(6,7,12,.94);
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    display:flex; align-items:center; justify-content:center; padding:22px;
-    font-family:inherit;
-  }
-  .rk-gate-mask[hidden]{ display:none !important; }
-  .rk-gate-card{
-    width:100%; max-width:400px; box-sizing:border-box;
-    background:linear-gradient(160deg, rgba(26,22,34,.96), rgba(13,18,30,.97));
-    border:1px solid rgba(255,255,255,.14); border-radius:26px;
-    padding:30px 26px 24px; text-align:center; color:#f5f7ff;
-    box-shadow:0 24px 70px rgba(0,0,0,.55), 0 0 0 4px rgba(255,255,255,.03), -12px -8px 40px rgba(255,70,100,.14), 12px 8px 40px rgba(70,180,255,.16);
-    position:relative; overflow:hidden;
-  }
-  .rk-gate-card::before{
-    content:''; position:absolute; top:0; left:12%; right:12%; height:3px;
-    background:linear-gradient(90deg,#ff4d6d,#ff8fa8,#fff,#8fd8ff,#38b6ff); opacity:.9;
-  }
-  .rk-gate-emblem{ width:68px; height:68px; margin:2px auto 12px; display:block; }
-  .rk-gate-kicker{ font-size:11px; letter-spacing:3px; color:#9fb4d8; margin-bottom:6px; font-weight:600; }
-  .rk-gate-title{ font-size:22px; font-weight:800; margin:0 0 8px; letter-spacing:1px; }
-  .rk-gate-desc{ font-size:13px; line-height:1.7; color:#c6d2e8; margin:0 0 20px; }
-  .rk-gate-input{
-    width:100%; box-sizing:border-box; height:58px; font-size:28px; font-weight:700;
-    letter-spacing:8px; text-align:center; color:#fff;
-    background:rgba(255,255,255,.06); border:2px solid rgba(143,216,255,.38);
-    border-radius:16px; outline:none; font-variant-numeric:tabular-nums;
-    transition:border-color .2s, box-shadow .2s;
-  }
-  .rk-gate-input::placeholder{ font-size:16px; letter-spacing:2px; color:#7f8ea8; font-weight:500; }
-  .rk-gate-input:focus{ border-color:#5cc8ff; box-shadow:0 0 0 4px rgba(92,200,255,.16); }
-  .rk-gate-btn{
-    width:100%; margin-top:12px; height:52px; border:none; border-radius:16px;
-    font-size:16px; font-weight:800; letter-spacing:2px; color:#fff; cursor:pointer;
-    background:linear-gradient(100deg, #e53b5c, #ff6b8b 45%, #3aa8f5 56%, #1976d2);
-    box-shadow:0 8px 24px rgba(58,168,245,.22); transition:transform .12s, filter .2s;
-  }
-  .rk-gate-btn:active{ transform:scale(.97); filter:brightness(1.1); }
-  .rk-gate-err{ min-height:22px; margin-top:10px; font-size:13px; color:#ff8ea3; font-weight:600; }
-  .rk-gate-skip{
-    display:inline-block; margin-top:8px; font-size:12px; color:#93a5c4;
-    text-decoration:underline; text-underline-offset:4px; cursor:pointer;
-  }
-  .rk-gate-skip:hover{ color:#d6e6ff; }
-  @keyframes rkGateShake{ 0%,100%{transform:translateX(0)} 20%{transform:translateX(-10px)} 40%{transform:translateX(10px)} 60%{transform:translateX(-7px)} 80%{transform:translateX(7px)} }
-  .rk-gate-shake{ animation:rkGateShake .38s ease; }
+  #spiritSec .game-card{ position:relative; }
   #rkPassInlineWrap{
-    position:absolute; inset:0; z-index:40; border-radius:24px;
-    background:rgba(7,9,16,.86); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    position:absolute; inset:0; z-index:40; border-radius:inherit;
+    background:rgba(7,9,16,.80); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
     display:flex; align-items:center; justify-content:center; padding:20px; box-sizing:border-box;
   }
   #rkPassInlineWrap[hidden]{ display:none !important; }
-  #rkPassInlineWrap .rk-gate-card{ max-width:360px; padding:24px 22px 20px; }
-  #rkLockNowBtn{ cursor:pointer; }
+  .rk-inline-card{
+    width:100%; max-width:360px; box-sizing:border-box;
+    background:linear-gradient(160deg, rgba(26,22,34,.96), rgba(13,18,30,.97));
+    border:1px solid rgba(255,255,255,.15); border-radius:24px;
+    padding:24px 22px 20px; text-align:center; color:#f5f7ff;
+    box-shadow:0 20px 56px rgba(0,0,0,.5), -10px -6px 32px rgba(255,70,100,.14), 10px 6px 32px rgba(70,180,255,.16);
+    position:relative; overflow:hidden;
+  }
+  .rk-inline-card::before{
+    content:''; position:absolute; top:0; left:12%; right:12%; height:3px;
+    background:linear-gradient(90deg,#ff4d6d,#ff8fa8,#fff,#8fd8ff,#38b6ff); opacity:.9;
+  }
+  .rk-inline-kicker{ font-size:10px; letter-spacing:2.5px; color:#9fb4d8; margin-bottom:6px; font-weight:600; }
+  .rk-inline-title{ font-size:20px; font-weight:800; margin:0 0 8px; }
+  .rk-inline-desc{ font-size:13px; line-height:1.65; color:#c6d2e8; margin:0 0 16px; }
+  .rk-inline-input{
+    width:100%; box-sizing:border-box; height:50px; font-size:24px; font-weight:700;
+    letter-spacing:7px; text-align:center; color:#fff;
+    background:rgba(255,255,255,.06); border:2px solid rgba(143,216,255,.38);
+    border-radius:14px; outline:none; font-variant-numeric:tabular-nums;
+  }
+  .rk-inline-input::placeholder{ font-size:15px; letter-spacing:1.5px; color:#7f8ea8; font-weight:500; }
+  .rk-inline-input:focus{ border-color:#5cc8ff; box-shadow:0 0 0 4px rgba(92,200,255,.16); }
+  .rk-inline-btn{
+    width:100%; margin-top:10px; height:46px; border:none; border-radius:14px;
+    font-size:15px; font-weight:800; letter-spacing:2px; color:#fff; cursor:pointer;
+    background:linear-gradient(100deg, #e53b5c, #ff6b8b 45%, #3aa8f5 56%, #1976d2);
+  }
+  .rk-inline-btn:active{ transform:scale(.98); filter:brightness(1.1); }
+  .rk-inline-err{ min-height:20px; margin-top:8px; font-size:12px; color:#ff8ea3; font-weight:600; }
+  @keyframes rkInlineShake{ 0%,100%{transform:translateX(0)} 20%{transform:translateX(-9px)} 40%{transform:translateX(9px)} 60%{transform:translateX(-6px)} 80%{transform:translateX(6px)} }
+  .rk-inline-shake{ animation:rkInlineShake .36s ease; }
 </style>
 
-<div class="rk-gate-mask" id="rkPassGate" role="dialog" aria-modal="true" aria-label="暗号门禁">
-  <div class="rk-gate-card" id="rkGateCard">
-    <svg class="rk-gate-emblem" viewBox="0 0 100 100" aria-hidden="true">
-      <defs>
-        <linearGradient id="rkGG" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#ff4d6d"/><stop offset="48%" stop-color="#ff9db2"/>
-          <stop offset="52%" stop-color="#8fd8ff"/><stop offset="100%" stop-color="#2998ff"/>
-        </linearGradient>
-      </defs>
-      <circle cx="50" cy="50" r="42" fill="none" stroke="url(#rkGG)" stroke-width="3.5" opacity=".85"/>
-      <circle cx="50" cy="50" r="32" fill="rgba(255,255,255,.04)" stroke="url(#rkGG)" stroke-width="1.5" stroke-dasharray="4 4"/>
-      <path d="M50 26l7.4 15.1L74.6 43l-12.3 12 2.9 17-15.2-8-15.2 8 2.9-17L25.4 43l17.2-1.9z" fill="url(#rkGG)"/>
-      <rect x="41" y="45" width="18" height="12" rx="4" fill="#121524" stroke="url(#rkGG)" stroke-width="2"/>
-      <path d="M45 45v-3a5 5 0 0 1 10 0v3" fill="none" stroke="url(#rkGG)" stroke-width="2.4" stroke-linecap="round"/>
-    </svg>
-    <div class="rk-gate-kicker">RUIK STAR · SECRET ACCESS</div>
-    <h2 class="rk-gate-title">输入暗号，来找她玩</h2>
-    <p class="rk-gate-desc">这里的星灵小世界上了锁哦～<br>在下面的数字框里输入暗号就能进去互动啦！</p>
-    <input class="rk-gate-input" id="rkPassInput" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" autocorrect="off" placeholder="请输入数字暗号" aria-label="数字暗号">
-    <button class="rk-gate-btn" id="rkPassBtn" type="button">确认解锁</button>
-    <div class="rk-gate-err" id="rkPassErr" aria-live="polite"></div>
-    <a class="rk-gate-skip" id="rkPassDlSkip">只是来下载资源包？点这里先去下载区</a>
-  </div>
-</div>
-
 <div id="rkPassInlineWrap" hidden>
-  <div class="rk-gate-card" id="rkGateInlineCard">
-    <div class="rk-gate-kicker">RUIK STAR · LOCKED</div>
-    <h2 class="rk-gate-title" style="font-size:20px;">星灵互动舱未解锁</h2>
-    <p class="rk-gate-desc" style="margin-bottom:14px;">输入暗号就能打开星灵，和她摸头、换装、聊天啦！</p>
-    <input class="rk-gate-input" id="rkPassInline" style="height:50px;font-size:24px;" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="输入数字暗号" aria-label="互动区数字暗号">
-    <button class="rk-gate-btn" id="rkPassInlineBtn" style="height:46px;font-size:15px;" type="button">解锁星灵</button>
-    <div class="rk-gate-err" id="rkPassInlineErr"></div>
+  <div class="rk-inline-card" id="rkInlineCard">
+    <div class="rk-inline-kicker">RUIK STAR · INTERACTIVE LOCK</div>
+    <h3 class="rk-inline-title">🔒 星灵互动区已上锁</h3>
+    <p class="rk-inline-desc">外面随便逛～想进去摸头、换装、聊天的话，<br>在下面的数字框输入暗号就能解锁啦！</p>
+    <input class="rk-inline-input" id="rkPassInline" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" autocorrect="off" placeholder="输入数字暗号" aria-label="互动区数字暗号">
+    <button class="rk-inline-btn" id="rkPassInlineBtn" type="button">确认解锁</button>
+    <div class="rk-inline-err" id="rkPassInlineErr" aria-live="polite"></div>
   </div>
 </div>
 
 <script>
 (function(){
   var PASS = '54188';
-  var gate = document.getElementById('rkPassGate');
-  var inlineWrap = document.getElementById('rkPassInlineWrap');
-  var sec = document.getElementById('spiritSec');
-  if (sec && inlineWrap && inlineWrap.parentNode !== sec) sec.appendChild(inlineWrap);
-  var inp = document.getElementById('rkPassInput');
-  var btn = document.getElementById('rkPassBtn');
-  var err = document.getElementById('rkPassErr');
-  var card = document.getElementById('rkGateCard');
-  var skip = document.getElementById('rkPassDlSkip');
-  var iInp = document.getElementById('rkPassInline');
-  var iBtn = document.getElementById('rkPassInlineBtn');
-  var iErr = document.getElementById('rkPassInlineErr');
+  var wrap = document.getElementById('rkPassInlineWrap');
+  var card = document.getElementById('rkInlineCard');
+  var inp = document.getElementById('rkPassInline');
+  var btn = document.getElementById('rkPassInlineBtn');
+  var err = document.getElementById('rkPassInlineErr');
   var lockBtn = document.getElementById('rkLockNowBtn');
+  var host = document.querySelector('#spiritSec .game-card') || document.getElementById('spiritSec');
+  if (host && wrap.parentNode !== host) host.appendChild(wrap);
 
   function ssGet(k){ try { return sessionStorage.getItem(k); } catch(e){ return null; } }
   function ssSet(k, v){ try { v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch(e){} }
   function isUnlocked(){ return ssGet('rk_gate_ok') === '1'; }
 
-  function hideIntro(){
-    var o = document.getElementById('introOverlay');
-    if (o) o.style.display = 'none';
-  }
-  function syncUI(){
-    var ok = isUnlocked();
-    gate.hidden = ok || ssGet('rk_dl_skip') === '1';
-    if (!gate.hidden){
-      hideIntro();
-      setTimeout(function(){ try { inp.focus(); } catch(e){} }, 80);
+  function scrollToLock(){
+    var sec = document.getElementById('spiritSec');
+    if (sec){
+      try { sec.scrollIntoView({ behavior:'smooth', block:'start' }); } catch(e){ sec.scrollIntoView(); }
     }
-    inlineWrap.hidden = ok;
-    if (lockBtn){
-      lockBtn.textContent = ok ? '🔒 重新上锁' : '🔒 输入暗号';
-      lockBtn.title = ok ? '点击重新锁住互动区' : '输入暗号解锁星灵互动';
-    }
-  }
-  function fail(which){
-    var eEl = which === 'inline' ? iErr : err;
-    var cEl = which === 'inline' ? document.getElementById('rkGateInlineCard') : card;
-    eEl.textContent = '暗号不对哦，再输一次试试～';
-    cEl.classList.remove('rk-gate-shake');
-    void cEl.offsetWidth;
-    cEl.classList.add('rk-gate-shake');
-    var target = which === 'inline' ? iInp : inp;
-    target.value = '';
-    try { target.focus(); } catch(e){}
-    if (window.RKGameTone) window.RKGameTone('sine', 260, 190, 0.18, 0.06, 0);
-  }
-  function unlock(fromInline){
-    var val = (fromInline ? iInp.value : inp.value).trim();
-    if (val !== PASS){ fail(fromInline ? 'inline' : 'gate'); return; }
-    ssSet('rk_gate_ok', '1');
-    ssSet('rk_dl_skip', null);
-    err.textContent = ''; iErr.textContent = '';
-    inp.value = ''; iInp.value = '';
-    hideIntro();
-    syncUI();
-    if (window.RKGameTone) window.RKGameTone('sine', 660, 1320, 0.28, 0.08, 0);
-    var target = document.getElementById('spiritSec');
-    if (target && (!fromInline || !ssGet('rk_scrolled'))){
-      try { target.scrollIntoView({ behavior:'smooth', block:'start' }); } catch(e){ target.scrollIntoView(); }
-      try { sessionStorage.setItem('rk_scrolled','1'); } catch(e){}
-    }
-  }
-  function lockAll(scrollTop){
-    ssSet('rk_gate_ok', null);
-    ssSet('rk_dl_skip', null);
-    ssSet('rk_scrolled', null);
-    err.textContent = ''; iErr.textContent = '';
-    inp.value = ''; iInp.value = '';
-    syncUI();
-    if (scrollTop) window.scrollTo({ top:0, behavior:'instant' });
+    setTimeout(function(){ try { inp.focus({ preventScroll:true }); } catch(e){ try { inp.focus(); } catch(e2){} } }, 350);
   }
 
-  btn.addEventListener('click', function(){ unlock(false); });
-  inp.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); unlock(false); } });
-  iBtn.addEventListener('click', function(){ unlock(true); });
-  iInp.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); unlock(true); } });
-  skip.addEventListener('click', function(){
-    ssSet('rk_dl_skip', '1');
-    hideIntro();
+  function syncUI(){
+    var ok = isUnlocked();
+    wrap.hidden = ok;
+    if (lockBtn){
+      lockBtn.textContent = ok ? '🔒 锁上互动区' : '🔒 互动区上锁中';
+      lockBtn.title = '只锁双核星灵互动区，网站其他地方不锁';
+    }
+  }
+
+  function unlockInline(){
+    if (inp.value.trim() !== PASS){
+      err.textContent = '暗号不对哦，再输一次试试～';
+      card.classList.remove('rk-inline-shake');
+      void card.offsetWidth;
+      card.classList.add('rk-inline-shake');
+      inp.value = '';
+      try { inp.focus(); } catch(e){}
+      if (window.RKGameTone) window.RKGameTone('sine', 260, 190, 0.18, 0.06, 0);
+      return;
+    }
+    ssSet('rk_gate_ok', '1');
+    err.textContent = '';
+    inp.value = '';
     syncUI();
-    var dl = document.getElementById('download') || document.querySelector('.dl-grid, .downloads, [id*="download"]');
-    if (dl){ try { dl.scrollIntoView({ behavior:'smooth', block:'start' }); } catch(e){ dl.scrollIntoView(); } }
-  });
+    if (window.RKGameTone) window.RKGameTone('sine', 660, 1320, 0.28, 0.08, 0);
+  }
+
+  function lockOnlySection(){
+    ssSet('rk_gate_ok', null);
+    err.textContent = '';
+    inp.value = '';
+    syncUI();
+    scrollToLock();
+  }
+
+  btn.addEventListener('click', unlockInline);
+  inp.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); unlockInline(); } });
   if (lockBtn) lockBtn.addEventListener('click', function(){
-    if (isUnlocked()) lockAll(true);
-    else { ssSet('rk_dl_skip', null); syncUI(); }
+    if (isUnlocked()) lockOnlySection();
+    else scrollToLock();
   });
-  window.__rkGate = { isUnlocked: isUnlocked, lock: function(){ lockAll(true); }, unlock: unlock };
+
+  window.__rkGate = { isUnlocked: isUnlocked, lock: lockOnlySection, unlock: unlockInline };
   syncUI();
 })();
 </script>
