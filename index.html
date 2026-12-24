@@ -334,8 +334,9 @@
   }
 
   @media (min-width:901px) and (max-width:1280px){ .duo-grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
-  .spirit-wrap{max-width:980px;margin:0 auto;border:1px solid var(--line);background:#07080c;position:relative;overflow:hidden;}
-  .spirit-canvas{width:100%;height:auto;aspect-ratio:960/560;display:block;cursor:pointer;touch-action:pan-y;}
+  .spirit-wrap{width:100%;max-width:1180px;margin:0 auto;border:1px solid var(--line);background:#0a0b10;position:relative;overflow:hidden;aspect-ratio:2054/1148;}
+  .spirit-main{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:pan-y;}
+  .spirit-fx{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;}
   .spirit-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;}
 </style>
 </head>
@@ -476,23 +477,24 @@
       </div>
     </section>
 
-    <!-- 双核星灵互动动画 -->
+    <!-- 双核星灵超高清原画互动动画 -->
     <section class="wrap block" id="spiritSec">
       <div class="game-card cut">
         <div class="game-head">
-          <h3>🦋 双核星灵 · 窗台小剧场</h3>
-          <span class="game-best mono">LIVE // 赤核 × 冰核</span>
+          <h3>🦋 双核星灵 · 超清动态壁纸</h3>
+          <span class="game-best mono">2054×1148 // 无损画质</span>
         </div>
-        <p class="game-sub">你的红色与蓝色瑞克星 Logo 化成的小星灵——左冰蓝徽章、右赤红徽章，异色双瞳会追着窗外的蝴蝶转。<b>移动鼠标（或手指滑动）可以引蝴蝶</b>，点她一下触发「红蓝共鸣」！支持切换昼夜、保存高清壁纸、录制 5 秒动态视频发给别人。</p>
+        <p class="game-sub">整张画面都是超高清 3D 手办 CG 原画直接动起来：她会呼吸起伏、发丝随风轻摆、脑袋跟着蝴蝶轻轻转、自然眨眼。鼠标移到她附近会互动，<b>点她一下会笑给你看并绽放红蓝星花</b>。壁纸导出直接保存 2054×1148 无损 PNG 原图。</p>
         <div class="spirit-wrap">
-          <canvas id="spiritCanvas" class="spirit-canvas" width="960" height="560"></canvas>
+          <canvas id="spiritCanvas" class="spirit-main" width="2054" height="1148"></canvas>
+          <canvas id="spiritOverlay" class="spirit-fx" width="2054" height="1148"></canvas>
         </div>
         <div class="spirit-btns">
           <button class="btn btn-ghost cut-sm" id="spSummonBtn" type="button">🦋 引蝴蝶到鼻尖</button>
-          <button class="btn btn-acc cut-sm" id="spResonateBtn" type="button">💖 红蓝共鸣</button>
-          <button class="btn btn-ghost cut-sm" id="spNightBtn" type="button">🌙 切换昼 / 夜</button>
-          <button class="btn btn-ghost cut-sm" id="spWallBtn" type="button">🖼️ 保存高清壁纸</button>
-          <button class="btn btn-ghost cut-sm" id="spRecBtn" type="button">🎬 录5秒视频</button>
+          <button class="btn btn-acc cut-sm" id="spResonateBtn" type="button">💖 摸摸头·红蓝共鸣</button>
+          <a class="btn btn-ghost cut-sm" href="https://xrx77.github.io/ruikstar/sp_base_full.png" target="_blank" rel="noopener" style="text-decoration:none;">🔍 打开无损原图（可放大看）</a>
+          <button class="btn btn-ghost cut-sm" id="spWallBtn" type="button">🖼️ 存当前帧无损壁纸</button>
+          <button class="btn btn-ghost cut-sm" id="spRecBtn" type="button">🎬 录5秒高清视频</button>
         </div>
       </div>
     </section>
@@ -2861,693 +2863,470 @@
 })();
 </script>
 <script>
-window.RKSpirit = (function(){
-  function initSpirit(canvas, opts){
-    opts = opts || {};
-    const ctx = canvas.getContext('2d');
-    const W = 960, H = 560;
-    const SILL_Y = 466;
-    const RED_URL = opts.redUrl || 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SBO2bAAYPowB1lxfijGcqUxlnGa';
-    const BLUE_URL = opts.blueUrl || 'https://xrx77.github.io/ruikstar/blue_logo.jpg';
-    const redImg = new Image(), blueImg = new Image();
-    redImg.crossOrigin = 'anonymous'; blueImg.crossOrigin = 'anonymous';
-    redImg.src = RED_URL; blueImg.src = BLUE_URL;
+window.RKSpiritHD = (function(){
+  'use strict';
+  const VW = 2054, VH = 1148;
 
-    let night = false, happyUntil = 0, summonUntil = 0, startTs = performance.now();
-    let bx = 290, by = 210, bvx = 0, bvy = 0;
-    let pointer = null, lookX = 0, lookY = 0;
-    const trail = [], sparks = [], hearts = [];
+  const VERT_SRC = [
+    'attribute vec2 aUV;',
+    'varying vec2 vUV;',
+    'void main(){',
+    '  vUV = aUV;',
+    '  gl_Position = vec4(aUV.x*2.0-1.0, 1.0-aUV.y*2.0, 0.0, 1.0);',
+    '}'
+  ].join('\n');
 
-    function nowSec(){ return (performance.now() - startTs) / 1000; }
-    function isHappy(t){ return performance.now() < happyUntil; }
-    function lerp(a,b,k){ return a + (b-a)*k; }
-    function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+  const FRAG_SRC = [
+    'precision highp float;',
+    'varying vec2 vUV;',
+    'uniform sampler2D uBase;',
+    'uniform sampler2D uBlink;',
+    'uniform sampler2D uHappy;',
+    'uniform float uBlinkMix;',
+    'uniform float uHappyMix;',
+    'uniform float uTime;',
+    'uniform float uHeadAngle;',
+    'uniform vec2 uCam;',
+    'vec2 calcUV(vec2 p){',
+    '  vec2 q = vec2(p.x*1.789, p.y);',
+    '  vec2 hq = vec2(0.60*1.789, 0.56);',
+    '  float d = length((q - hq) / vec2(0.36, 0.42));',
+    '  float wHead = exp(-d*d*1.65) * smoothstep(0.88, 0.77, p.y);',
+    '  vec2 piv = vec2(0.60, 0.63);',
+    '  float a = -uHeadAngle * wHead;',
+    '  float ca = cos(a), sa = sin(a);',
+    '  vec2 rel = p - piv;',
+    '  rel = vec2(rel.x*ca - rel.y*sa, rel.x*sa + rel.y*ca);',
+    '  p = piv + mix(p - piv, rel, wHead);',
+    '  p.y += sin(uTime*1.85) * 0.0032 * wHead;',
+    '  vec2 hpos = (q - vec2(0.60*1.789, 0.31)) / vec2(0.34, 0.17);',
+    '  float hairW = exp(-dot(hpos,hpos)*1.4);',
+    '  p.x += sin(p.y*24.0 + uTime*2.7) * 0.0016 * hairW;',
+    '  return clamp(p, vec2(0.001), vec2(0.999));',
+    '}',
+    'vec3 sampleScene(vec2 uv){',
+    '  vec3 col = texture2D(uBase, uv).rgb;',
+    '  if (uBlinkMix > 0.001) col = mix(col, texture2D(uBlink, uv).rgb, uBlinkMix);',
+    '  if (uHappyMix > 0.001) col = mix(col, texture2D(uHappy, uv).rgb, uHappyMix);',
+    '  return col;',
+    '}',
+    'void main(){',
+    '  vec2 baseP = vec2(vUV.x, vUV.y) + uCam;',
+    '  vec2 tuv = calcUV(baseP);',
+    '  vec2 tx = vec2(1.0/2054.0, 1.0/1148.0);',
+    // 3x3 邻域只在采样点位移时才锐化；未变形处 1:1 直采最清晰
+    '  float moved = length(calcUV(baseP) - baseP);',
+    '  vec3 c = sampleScene(tuv);',
+    '  if (moved > 0.00035){',
+    '    vec3 nb = sampleScene(tuv + vec2(tx.x,0.0)) + sampleScene(tuv - vec2(tx.x,0.0)) + sampleScene(tuv + vec2(0.0,tx.y)) + sampleScene(tuv - vec2(0.0,tx.y));',
+    '    c = c * 2.05 - nb * 0.2625;',
+    '  }',
+    '  gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);',
+    '}'
+  ].join('\n');
 
-    // 颜色随蓝核模式自动适配辅助色
-    function accBlue(){ return !!document.body.classList.contains('overdrive'); }
+  function compile(gl, type, src){
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
 
-    // 圆角/圆形徽标绘制
-    function drawMedallion(x, y, r, img, isRed, t, glowBoost){
+  function initSpiritHD(canvas, overlay, opts){
+    const gl = canvas.getContext('webgl', { preserveDrawingBuffer: true, premultipliedAlpha: false, antialias: true })
+            || canvas.getContext('experimental-webgl', { preserveDrawingBuffer: true });
+    canvas.width = VW; canvas.height = VH;
+    overlay.width = VW; overlay.height = VH;
+    const octx = overlay.getContext('2d');
+    octx.imageSmoothingEnabled = true; octx.imageSmoothingQuality = 'high';
+
+    if (!gl) return initFallback(canvas, overlay, opts);
+
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl, gl.VERTEX_SHADER, VERT_SRC));
+    gl.attachShader(prog, compile(gl, gl.FRAGMENT_SHADER, FRAG_SRC));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+    gl.useProgram(prog);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    // 全屏四边形（两个三角形）
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0,0, 1,0, 0,1, 0,1, 1,0, 1,1]), gl.STATIC_DRAW);
+    const aUV = gl.getAttribLocation(prog, 'aUV');
+    gl.enableVertexAttribArray(aUV);
+    gl.vertexAttribPointer(aUV, 2, gl.FLOAT, false, 0, 0);
+
+    const U = {};
+    ['uBase','uBlink','uHappy','uBlinkMix','uHappyMix','uTime','uHeadAngle','uCam'].forEach(function(n){
+      U[n] = gl.getUniformLocation(prog, n);
+    });
+
+    function makeTex(){
+      const t = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([20,20,26,255]));
+      return t;
+    }
+    const texBase = makeTex(), texBlink = makeTex(), texHappy = makeTex();
+    const texList = [texBase, texBlink, texHappy];
+    const urls = [opts.baseUrl, opts.blinkUrl, opts.happyUrl];
+    let loadedScene = 0;
+
+    const bflyImg = new Image();
+    bflyImg.crossOrigin = 'anonymous';
+    bflyImg.src = opts.bflyUrl;
+
+    urls.forEach(function(u, idx){
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = function(){
+        gl.bindTexture(gl.TEXTURE_2D, texList[idx]);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        loadedScene++;
+      };
+      img.src = u;
+    });
+
+    const start = performance.now();
+    let pointerUV = null;
+    let headAngle = 0, targetAngle = 0;
+    let blinkMix = 0, happyMix = 0;
+    let nextBlinkAt = 2.4, blinkT = -1;
+    let happyUntil = -1, doubleBlinkDone = false;
+    let camX = 0, camY = 0, targetCamX = 0, targetCamY = 0;
+
+    // 蝴蝶飞行状态（在 2054×1148 逻辑坐标里）
+    let bX = 520, bY = 390, bVX = 0, bVY = 0;
+    let summonUntil = -1;
+    let resonanceT = -1;
+    const particles = [];
+
+    function spawnParticles(n, burst){
+      for (let i=0;i<n;i++){
+        const a = Math.random()*Math.PI*2, sp = burst ? (90 + Math.random()*380) : (20 + Math.random()*60);
+        particles.push({
+          x: burst ? 1230 + (Math.random()-.5)*320 : bX + (Math.random()-.5)*30,
+          y: burst ? 720 + (Math.random()-.5)*180 : bY + (Math.random()-.5)*30,
+          vx: Math.cos(a)*sp, vy: Math.sin(a)*sp - (burst ? 60 : 30),
+          life: burst ? (1.3 + Math.random()*1.1) : (1.2 + Math.random()),
+          max: burst ? 2.0 : 2.2,
+          size: burst ? (5 + Math.random()*9) : (3 + Math.random()*4),
+          kind: burst && i%4===0 ? 'heart' : 'glow',
+          col: i%2 === 0 ? '255,72,100' : '70,195,255'
+        });
+      }
+    }
+
+    function triggerHappy(durSec){
+      happyUntil = performance.now()/1000 + (durSec || 3.6);
+    }
+
+    function drawButterfly(ctx, x, y, wingF, bank, drawW, alpha, glow){
+      if (!bflyImg.complete || !bflyImg.naturalWidth) return;
+      const iw = bflyImg.naturalWidth, ih = bflyImg.naturalHeight, hw = iw/2;
+      const drawH = drawW * (ih / iw);
       ctx.save();
+      ctx.globalAlpha = alpha;
+      if (glow){
+        const rg = ctx.createRadialGradient(x, y, 4, x, y, drawW*0.65);
+        rg.addColorStop(0, 'rgba(255,200,120,.20)'); rg.addColorStop(0.6, 'rgba(150,90,255,.10)'); rg.addColorStop(1, 'rgba(120,80,255,0)');
+        ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(x, y, drawW*0.65, 0, Math.PI*2); ctx.fill();
+      }
       ctx.translate(x, y);
-      const col = isRed ? '255,42,58' : '43,184,255';
-      const halo = ctx.createRadialGradient(0,0,r*0.7,0,0,r*1.9);
-      halo.addColorStop(0, 'rgba(' + col + ',' + (0.35 + (glowBoost||0)) + ')');
-      halo.addColorStop(1, 'rgba(' + col + ',0)');
-      ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(0,0,r*1.9,0,Math.PI*2); ctx.fill();
-
-      // 旋转外光环
-      ctx.save(); ctx.rotate(t * (isRed ? 0.9 : -0.9));
-      ctx.strokeStyle = 'rgba(' + col + ',.85)'; ctx.lineWidth = 2.5;
-      ctx.setLineDash([10, 8]); ctx.beginPath(); ctx.arc(0,0,r+7,0,Math.PI*2); ctx.stroke();
+      ctx.rotate(bank);
+      ctx.shadowColor = 'rgba(0,0,0,.28)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 10;
+      ctx.scale(wingF, 1);
+      // 左半翅
+      ctx.drawImage(bflyImg, 0, 0, hw, ih, -drawW/2, -drawH/2, drawW/2, drawH);
+      // 右半翅
+      ctx.drawImage(bflyImg, hw, 0, hw, ih, 0, -drawH/2, drawW/2, drawH);
       ctx.restore();
-
-      ctx.shadowColor = 'rgba(' + col + ',.6)'; ctx.shadowBlur = 16;
-      ctx.fillStyle = '#f8f8fb'; ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.strokeStyle = isRed ? '#ff6b78' : '#5cc8ff'; ctx.lineWidth = 3; ctx.stroke();
-
+      // 修正右半翅绘制（独立不缩放 X 偏移重绘以保证对齐）
+      // 蝶身中心细条不随扇翅横向压缩，避免身体变窄
       ctx.save();
-      ctx.beginPath(); ctx.arc(0,0,r-3,0,Math.PI*2); ctx.clip();
-      if (img.complete && img.naturalWidth > 0){
-        // 蓝/红 Logo 原图略留白，居中放大裁掉方角边缘
-        ctx.drawImage(img, -r*1.03, -r*1.03, r*2.06, r*2.06);
-      }
-      ctx.restore();
+      ctx.globalAlpha = alpha;
+      ctx.translate(x, y); ctx.rotate(bank);
+      ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+      ctx.drawImage(bflyImg, hw - iw*0.035, 0, iw*0.07, ih, -drawW*0.035, -drawH/2, drawW*0.07, drawH);
       ctx.restore();
     }
 
-    // 蝴蝶结飘带
-    function drawBowRibbons(x, y, isRed, t, dir){
-      ctx.save(); ctx.translate(x, y);
-      const col = isRed ? '#ff3b52' : '#38b6ff', dark = isRed ? '#c9142a' : '#1673c9';
-      // 两条飘带
-      for (let s = -1; s <= 1; s += 2){
-        ctx.beginPath();
-        const sway = Math.sin(t*2.4 + s)*7;
-        ctx.moveTo(0, 8);
-        ctx.bezierCurveTo(dir*18*s, 45, dir*(26 + sway), 95, dir*(40 + sway), 142 + s*8);
-        ctx.lineTo(dir*(22 + sway), 150 + s*8);
-        ctx.bezierCurveTo(dir*(16 + sway), 98, dir*8*s, 52, -4, 12);
-        ctx.closePath();
-        const g = ctx.createLinearGradient(0, 0, dir*40, 150);
-        g.addColorStop(0, col); g.addColorStop(1, isRed ? 'rgba(255,59,82,.25)' : 'rgba(56,182,255,.25)');
-        ctx.fillStyle = g; ctx.fill();
-      }
-      ctx.restore();
-    }
-
-    function drawWingShards(mx, my, side, t, happy){
-      // 左蓝右红几何能量翼（呼应两个 R 图标的锐利几何线条）
-      const isRed = side > 0;
-      const col = isRed ? '255,42,58' : '43,184,255';
-      const cx = mx + side*128, cy = my + 52;
-      const spread = (happy ? 0.22 : 0) + Math.sin(t*1.8)*0.03;
-      ctx.save(); ctx.translate(cx, cy); ctx.scale(side, 1); ctx.rotate(-spread);
-      const shards = [
-        [0,0, 125,-88, 72,18],
-        [-4,18, 112,-22, 78,44],
-        [-8,36, 86,42, 60,62]
-      ];
-      for (let i = 0; i < shards.length; i++){
-        const s = shards[i];
-        ctx.save(); ctx.rotate(Math.sin(t*2 + i*0.8)*0.03);
-        const g = ctx.createLinearGradient(0,0,s[2],s[3]);
-        g.addColorStop(0, 'rgba(' + col + ',.5)');
-        g.addColorStop(1, 'rgba(' + col + ',.06)');
-        ctx.fillStyle = g;
-        ctx.strokeStyle = 'rgba(' + col + ',.65)'; ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.moveTo(s[0], s[1]); ctx.lineTo(s[2], s[3]); ctx.lineTo(s[4], s[5]); ctx.lineTo(s[0]+14, s[1]+10);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.restore();
-      }
-      ctx.restore();
-    }
-
-    function drawBackground(t){
-      // 室内暖光虚化背景 / 夜晚星空
-      const bg = ctx.createLinearGradient(0, 30, 0, SILL_Y);
-      if (!night){
-        bg.addColorStop(0, '#7f7876'); bg.addColorStop(0.45, '#a99d94'); bg.addColorStop(1, '#6d655e');
-      } else {
-        bg.addColorStop(0, '#0b1530'); bg.addColorStop(0.5, '#1b2d58'); bg.addColorStop(1, '#111c3a');
-      }
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-
-      if (!night){
-        // 左侧白窗框透光区（参考图左侧白色竖框）
-        ctx.fillStyle = '#eae6e1'; ctx.fillRect(62, 46, 82, SILL_Y - 46);
-        ctx.fillStyle = '#cfc9c3'; ctx.fillRect(134, 46, 10, SILL_Y - 46);
-        // 远处模糊家居轮廓
-        ctx.fillStyle = 'rgba(90,76,66,.32)';
-        ctx.fillRect(560, 160, 300, 14);
-        ctx.fillStyle = 'rgba(110,92,78,.28)';
-        ctx.fillRect(610, 174, 230, 120);
-        ctx.fillStyle = 'rgba(70,88,62,.3)';
-        ctx.beginPath(); ctx.ellipse(280, 340, 58, 95, -0.25, 0, Math.PI*2); ctx.fill();
-        // 暖光斑 bokeh（径向渐变天然柔化）
-        const lights = [[220,210,80,'255,226,170'],[370,170,52,'255,190,120'],[810,120,95,'255,235,190'],[450,300,70,'200,220,255'],[880,280,65,'255,180,140']];
-        for (let i=0;i<lights.length;i++){
-          const L = lights[i], fx = L[0] + Math.sin(t*0.4+i)*10, fy = L[1] + Math.cos(t*0.3+i)*8;
-          const rg = ctx.createRadialGradient(fx,fy,0,fx,fy,L[2]);
-          rg.addColorStop(0, 'rgba(' + L[3] + ',.26)'); rg.addColorStop(1, 'rgba(' + L[3] + ',0)');
-          ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(fx,fy,L[2],0,Math.PI*2); ctx.fill();
-        }
-        // 斜射阳光束
-        const sun = ctx.createLinearGradient(150, 40, 520, SILL_Y);
-        sun.addColorStop(0, 'rgba(255,246,220,.24)'); sun.addColorStop(1, 'rgba(255,246,220,0)');
-        ctx.fillStyle = sun;
-        ctx.beginPath(); ctx.moveTo(145, 45); ctx.lineTo(310, 45); ctx.lineTo(600, SILL_Y); ctx.lineTo(350, SILL_Y); ctx.closePath(); ctx.fill();
-      } else {
-        // 月亮与星星
-        ctx.save();
-        ctx.shadowColor = 'rgba(190,220,255,.9)'; ctx.shadowBlur = 40;
-        ctx.fillStyle = '#f4f8ff'; ctx.beginPath(); ctx.arc(220, 130, 34, 0, Math.PI*2); ctx.fill();
-        ctx.restore();
-        ctx.fillStyle = '#1b2d58'; ctx.beginPath(); ctx.arc(236, 118, 28, 0, Math.PI*2); ctx.fill();
-        for (let i = 0; i < 45; i++){
-          const sx = 170 + ((i*173) % 690), sy = 65 + ((i*97) % 290);
-          const a = 0.3 + 0.6*Math.abs(Math.sin(t*1.5 + i));
-          ctx.fillStyle = 'rgba(220,235,255,' + a + ')';
-          ctx.beginPath(); ctx.arc(sx, sy, (i%3===0)?2:1.2, 0, Math.PI*2); ctx.fill();
-        }
-        // 远处城市灯光光斑
-        for (let i = 0; i < 12; i++){
-          const lx = 180 + i*58, ly = 395 - (i%4)*14;
-          const rg = ctx.createRadialGradient(lx,ly,0,lx,ly,28);
-          const c = i%3===0 ? '255,120,160' : (i%3===1 ? '255,205,110' : '70,180,255');
-          rg.addColorStop(0, 'rgba(' + c + ',.45)'); rg.addColorStop(1, 'rgba(' + c + ',0)');
-          ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(lx,ly,28,0,Math.PI*2); ctx.fill();
-        }
-      }
-    }
-
-    function drawHairBack(mx, my, t){
-      ctx.save();
-      const hg = ctx.createLinearGradient(mx-150, my-140, mx+150, SILL_Y);
-      hg.addColorStop(0, '#f6f0e8'); hg.addColorStop(0.6, '#e8dcd1'); hg.addColorStop(1, '#d4c3b6');
-      ctx.fillStyle = hg;
-      ctx.beginPath();
-      ctx.moveTo(mx, my-132);
-      ctx.bezierCurveTo(mx+135, my-132, mx+166, my-40, mx+158, my+90);
-      ctx.bezierCurveTo(mx+154, my+160, mx+138, SILL_Y-6, mx+108, SILL_Y);
-      ctx.lineTo(mx-108, SILL_Y);
-      ctx.bezierCurveTo(mx-138, SILL_Y-6, mx-154, my+160, mx-158, my+90);
-      ctx.bezierCurveTo(mx-166, my-40, mx-135, my-132, mx, my-132);
-      ctx.closePath(); ctx.fill();
-      // 两侧垂落发丝束与红蓝环境反光
-      for (let s = -1; s <= 1; s += 2){
-        const sway = Math.sin(t*1.9 + s)*5;
-        ctx.beginPath();
-        ctx.moveTo(mx + s*118, my-45);
-        ctx.bezierCurveTo(mx + s*(152 + sway), my+35, mx + s*(146 - sway), my+110, mx + s*(132 + sway), SILL_Y-2);
-        ctx.quadraticCurveTo(mx + s*118, SILL_Y-8, mx + s*106, SILL_Y-2);
-        ctx.bezierCurveTo(mx + s*122, my+100, mx + s*116, my+20, mx + s*100, my-30);
-        ctx.closePath();
-        ctx.fillStyle = s < 0 ? '#efe7de' : '#f5ebe4';
-        ctx.fill();
-        ctx.strokeStyle = s < 0 ? 'rgba(56,182,255,.45)' : 'rgba(255,59,82,.45)';
-        ctx.lineWidth = 3.5; ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(mx + s*128, my-18);
-        ctx.bezierCurveTo(mx + s*150, my+50, mx + s*144, my+120, mx + s*131 + sway*0.6, SILL_Y-8);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-
-    function drawFace(mx, my, t, happy, bxCur, byCur){
-      ctx.save();
-      const tilt = clamp((bxCur - mx)/1100, -0.075, 0.075) + Math.sin(t*1.2)*0.016;
-      ctx.translate(mx, my + 135); ctx.rotate(tilt); ctx.translate(-mx, -(my + 135));
-
-      // 小身体与小衣服（白蓝制服领 + 红蓝双子领结）
-      ctx.fillStyle = '#e9eef7';
-      ctx.beginPath();
-      ctx.moveTo(mx-92, my+98); ctx.quadraticCurveTo(mx, my+82, mx+92, my+98);
-      ctx.lineTo(mx+112, SILL_Y+6); ctx.lineTo(mx-112, SILL_Y+6); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#cfe0f4';
-      ctx.beginPath(); ctx.moveTo(mx-86, my+98); ctx.lineTo(mx-24, my+120); ctx.lineTo(mx-62, my+146); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(mx+86, my+98); ctx.lineTo(mx+24, my+120); ctx.lineTo(mx+62, my+146); ctx.closePath(); ctx.fill();
-      // 红蓝小领结
-      ctx.fillStyle = '#38b6ff';
-      ctx.beginPath(); ctx.moveTo(mx, my+126); ctx.lineTo(mx-20, my+116); ctx.lineTo(mx-20, my+136); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#ff3b52';
-      ctx.beginPath(); ctx.moveTo(mx, my+126); ctx.lineTo(mx+20, my+116); ctx.lineTo(mx+20, my+136); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(mx, my+126, 4.5, 0, Math.PI*2); ctx.fill();
-
-      // 脸部轮廓（宽圆脸颊小下巴）
-      const skin = ctx.createLinearGradient(0, my-100, 0, my+118);
-      skin.addColorStop(0, '#fff8f3'); skin.addColorStop(0.7, '#ffefe7'); skin.addColorStop(1, '#ffe2d6');
-      ctx.fillStyle = skin;
-      ctx.beginPath();
-      ctx.moveTo(mx, my-118);
-      ctx.bezierCurveTo(mx+112, my-118, mx+140, my-30, mx+134, my+32);
-      ctx.bezierCurveTo(mx+130, my+86, mx+74, my+114, mx, my+116);
-      ctx.bezierCurveTo(mx-74, my+114, mx-130, my+86, mx-134, my+32);
-      ctx.bezierCurveTo(mx-140, my-30, mx-112, my-118, mx, my-118);
-      ctx.closePath(); ctx.fill();
-
-      // 腮红
-      for (let s = -1; s <= 1; s += 2){
-        const bx0 = mx + s*84, by0 = my + 54;
-        const rg = ctx.createRadialGradient(bx0, by0, 2, bx0, by0, happy ? 34 : 28);
-        rg.addColorStop(0, happy ? 'rgba(255,105,140,.62)' : 'rgba(255,128,152,.45)');
-        rg.addColorStop(1, 'rgba(255,128,152,0)');
-        ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(bx0, by0, 36, 0, Math.PI*2); ctx.fill();
-      }
-
-      const wantLX = clamp((bxCur - (mx-56))/160, -1, 1)*8.5;
-      const wantLY = clamp((byCur - (my+16))/160, -1, 1)*6.5;
-      lookX = lerp(lookX, wantLX, 0.14); lookY = lerp(lookY, wantLY, 0.14);
-      const phase = (t % 4.1);
-      const blinkAmt = (phase > 3.92 && phase < 4.08) ? Math.sin((phase-3.92)/0.16*Math.PI) : 0;
-
-      for (let s = -1; s <= 1; s += 2){
-        const ex = mx + s*56, ey = my + 16;
-        const isLeftEye = s < 0;
-        ctx.save(); ctx.translate(ex, ey);
-
-        if (blinkAmt > 0.82 || (happy && Math.sin(t*1.5) > -0.7)){
-          ctx.strokeStyle = '#43262e'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.arc(0, 6, 24, Math.PI*1.12, Math.PI*1.88); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(s*20, -12); ctx.lineTo(s*28, -18); ctx.stroke();
-        } else {
-          ctx.save(); ctx.scale(1, 1 - blinkAmt*0.88);
-          // 眼形裁剪（杏仁圆眼）
-          ctx.beginPath();
-          ctx.moveTo(-28, -2); ctx.bezierCurveTo(-26,-28, 26,-28, 28,-2);
-          ctx.bezierCurveTo(26,28, -26,28, -28,-2); ctx.closePath();
-          ctx.fillStyle = '#ffffff'; ctx.fill();
-          ctx.save(); ctx.clip();
-          const ix = lookX, iy = lookY + 2;
-          const ig = ctx.createRadialGradient(ix, iy+12, 2, ix, iy, 30);
-          if (isLeftEye){
-            ig.addColorStop(0, '#b9f6ff'); ig.addColorStop(0.38, '#38b8ff'); ig.addColorStop(0.78, '#1464c8'); ig.addColorStop(1, '#0b2d66');
-          } else {
-            ig.addColorStop(0, '#ffd7dc'); ig.addColorStop(0.38, '#ff4668'); ig.addColorStop(0.78, '#c2163b'); ig.addColorStop(1, '#5e0a1f');
-          }
-          ctx.fillStyle = ig; ctx.beginPath(); ctx.arc(ix, iy, 25.5, 0, Math.PI*2); ctx.fill();
-          ctx.fillStyle = 'rgba(25,16,32,.84)';
-          ctx.beginPath(); ctx.ellipse(ix, iy-1, 9.2, 11.5, 0, 0, Math.PI*2); ctx.fill();
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath(); ctx.arc(ix - 10, iy - 12, 8.6, 0, Math.PI*2); ctx.fill();
-          ctx.beginPath(); ctx.arc(ix + 10, iy + 12, 4.2, 0, Math.PI*2); ctx.fill();
-          ctx.fillStyle = isLeftEye ? 'rgba(185,246,255,.92)' : 'rgba(255,215,220,.92)';
-          ctx.beginPath(); ctx.arc(ix - 5, iy + 15, 2.6, 0, Math.PI*2); ctx.fill();
-          // 顶部虹膜柔和阴影
-          const tg = ctx.createLinearGradient(0,-30,0,4);
-          tg.addColorStop(0,'rgba(30,15,35,.38)'); tg.addColorStop(1,'rgba(30,15,35,0)');
-          ctx.fillStyle = tg; ctx.fillRect(-30,-32,60,34);
-          ctx.restore();
-          ctx.restore();
-
-          // 贴合眼型的上睫毛
-          ctx.strokeStyle = '#3a2027'; ctx.lineWidth = 5.5; ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.moveTo(-27, 2); ctx.bezierCurveTo(-27,-30, 27,-30, 28, 2); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(s*23, -20); ctx.quadraticCurveTo(s*33, -26, s*35, -17); ctx.stroke();
-          // 下眼线细描
-          ctx.strokeStyle = 'rgba(150,90,100,.55)'; ctx.lineWidth = 1.8;
-          ctx.beginPath(); ctx.moveTo(-24, 16); ctx.quadraticCurveTo(0, 32, 25, 14); ctx.stroke();
-        }
-
-        // 眼角泪珠
-        if (s === 1){
-          const cyc = (t % 6.5);
-          const ty = 30 + (cyc > 4.8 ? (cyc-4.8)*13 : 0);
-          ctx.save(); ctx.translate(21, ty);
-          ctx.fillStyle = 'rgba(175,230,255,.82)';
-          ctx.beginPath(); ctx.moveTo(0,-7); ctx.quadraticCurveTo(7,4,0,7); ctx.quadraticCurveTo(-7,4,0,-7); ctx.fill();
-          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(-1.5, 1, 1.8, 0, Math.PI*2); ctx.fill();
-          ctx.restore();
-        }
-        ctx.restore();
-      }
-
-      ctx.fillStyle = 'rgba(238,148,138,.42)'; ctx.beginPath(); ctx.arc(mx, my+44, 2.4, 0, Math.PI*2); ctx.fill();
-
-      // 嘴巴
-      ctx.strokeStyle = '#a05260'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
-      if (happy){
-        ctx.fillStyle = '#d85570';
-        ctx.beginPath(); ctx.moveTo(mx-10, my+55); ctx.quadraticCurveTo(mx, my+74, mx+10, my+55); ctx.closePath(); ctx.fill();
-        ctx.stroke();
-      } else {
-        ctx.beginPath();
-        ctx.moveTo(mx-8, my+56); ctx.quadraticCurveTo(mx-4, my+52.5, mx, my+56.5); ctx.quadraticCurveTo(mx+4, my+52.5, mx+8, my+56);
-        ctx.stroke();
-      }
-
-      // 二次元尖发束刘海
-      const hairG = ctx.createLinearGradient(0, my-136, 0, my-18);
-      hairG.addColorStop(0, '#fbf6f0'); hairG.addColorStop(0.55, '#f1e7dc'); hairG.addColorStop(1, '#dfd0c3');
-      ctx.fillStyle = hairG;
-      ctx.beginPath();
-      ctx.moveTo(mx-135, my+10);
-      ctx.bezierCurveTo(mx-152, my-78, mx-106, my-138, mx, my-138);
-      ctx.bezierCurveTo(mx+106, my-138, mx+152, my-78, mx+135, my+10);
-      // 两侧鬓发尖 + 中间刘海尖束
-      ctx.lineTo(mx+116, my-8); ctx.lineTo(mx+108, my-32);
-      ctx.lineTo(mx+92, my-18); ctx.lineTo(mx+80, my-42);
-      ctx.lineTo(mx+62, my-24); ctx.lineTo(mx+44, my-48);
-      ctx.lineTo(mx+28, my-22); ctx.lineTo(mx+10, my-50);
-      ctx.lineTo(mx-6, my-22); ctx.lineTo(mx-24, my-48);
-      ctx.lineTo(mx-40, my-20); ctx.lineTo(mx-60, my-42);
-      ctx.lineTo(mx-78, my-18); ctx.lineTo(mx-96, my-34);
-      ctx.lineTo(mx-112, my-6); ctx.lineTo(mx-122, my+6);
-      ctx.closePath(); ctx.fill();
-
-      // 发丝暗部线条
-      ctx.strokeStyle = 'rgba(180,158,142,.38)'; ctx.lineWidth = 1.8; ctx.lineCap='round';
-      for (const sx of [-66, -30, 6, 42, 78]){
-        ctx.beginPath(); ctx.moveTo(mx+sx*0.7, my-98); ctx.quadraticCurveTo(mx+sx*0.9, my-68, mx+sx, my-30); ctx.stroke();
-      }
-      // 高光弧
-      ctx.strokeStyle = 'rgba(255,255,255,.78)'; ctx.lineWidth = 7;
-      ctx.beginPath(); ctx.arc(mx, my-62, 82, Math.PI*1.24, Math.PI*1.76); ctx.stroke();
-
-      // 呆毛
-      const sway = Math.sin(t*3)*8;
-      const ag = ctx.createLinearGradient(mx-10, my-186, mx+30, my-135);
-      ag.addColorStop(0, '#38b6ff'); ag.addColorStop(1, '#ff3b52');
-      ctx.strokeStyle = '#efe5da'; ctx.lineWidth = 8;
-      ctx.beginPath();
-      ctx.moveTo(mx-4, my-132);
-      ctx.bezierCurveTo(mx-24, my-184, mx+36 + sway, my-192, mx+32 + sway, my-152);
-      ctx.stroke();
-      ctx.strokeStyle = ag; ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(mx+16, my-174);
-      ctx.bezierCurveTo(mx+36 + sway, my-192, mx+32 + sway, my-168, mx+32 + sway, my-152);
-      ctx.stroke();
-
-      ctx.restore();
-    }
-
-    function drawHands(mx, t, happy){
-      const tap = happy ? Math.abs(Math.sin(t*7))*5 : Math.max(0, Math.sin(t*2.2))*1.5;
-      for (let s = -1; s <= 1; s += 2){
-        ctx.save(); ctx.translate(mx + s*74, SILL_Y + 5 - tap);
-        ctx.shadowColor = 'rgba(0,0,0,.22)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 3;
-        ctx.fillStyle = '#fff0e8';
-        ctx.beginPath();
-        ctx.moveTo(-25, 20); ctx.lineTo(25, 20); ctx.lineTo(23, 2);
-        for (let f = 0; f < 4; f++){
-          const fx = 16 - f*11;
-          ctx.arc(fx, 1, 6.4, 0, Math.PI, false);
-        }
-        ctx.lineTo(-23, 20); ctx.closePath(); ctx.fill();
-        ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-        ctx.strokeStyle = 'rgba(205,145,132,.6)'; ctx.lineWidth = 1.5; ctx.stroke();
-        ctx.strokeStyle = 'rgba(215,155,140,.5)';
-        for (let f = 0; f < 3; f++){
-          const fx = 10 - f*11;
-          ctx.beginPath(); ctx.moveTo(fx, 8); ctx.lineTo(fx, 15); ctx.stroke();
-        }
-        ctx.restore();
-      }
-    }
-
-    function drawButterfly(t){
-      const flap = 0.18 + 0.82*Math.abs(Math.sin(t*13.5));
-      const bank = Math.atan2(bvy, bvx)*0.18;
-      ctx.save();
-      ctx.translate(bx, by);
-      ctx.rotate(clamp(bvx*0.0025, -0.35, 0.35) + 0.12 + bank*0.3);
-      // 柔光
-      const gl = ctx.createRadialGradient(0,0,5,0,0,72);
-      gl.addColorStop(0, 'rgba(255,200,90,.32)'); gl.addColorStop(1, 'rgba(255,200,90,0)');
-      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(0,0,72,0,Math.PI*2); ctx.fill();
-
-      for (let side = -1; side <= 1; side += 2){
-        ctx.save(); ctx.scale(side*flap, 1);
-        // 后翅（橙黄→紫边）
-        ctx.beginPath();
-        ctx.moveTo(0, 6); ctx.bezierCurveTo(26, 6, 42, 30, 30, 44); ctx.bezierCurveTo(18, 54, 2, 36, -2, 12); ctx.closePath();
-        ctx.fillStyle = '#f59b23'; ctx.fill();
-        ctx.strokeStyle = '#2c1d33'; ctx.lineWidth = 4; ctx.stroke();
-
-        // 前翅（大翅，橙黄核心+紫黑边缘）
-        ctx.beginPath();
-        ctx.moveTo(2, 4); ctx.bezierCurveTo(10, -34, 42, -68, 62, -62);
-        ctx.bezierCurveTo(74, -58, 62, -22, 40, 2); ctx.quadraticCurveTo(18, 14, 2, 4); ctx.closePath();
-        ctx.save(); ctx.clip();
-        const wg = ctx.createRadialGradient(14, -8, 4, 30, -24, 58);
-        wg.addColorStop(0, '#ffe866'); wg.addColorStop(0.45, '#ff9f2e'); wg.addColorStop(0.78, '#e84f7a'); wg.addColorStop(1, '#6c2f8f');
-        ctx.fillStyle = wg; ctx.fillRect(-10, -80, 95, 110);
-        // 黑色翅脉
-        ctx.strokeStyle = 'rgba(40,20,40,.8)'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(4, 4); ctx.lineTo(52, -56); ctx.moveTo(4, 4); ctx.lineTo(60, -28); ctx.moveTo(4, 4); ctx.lineTo(34, -44); ctx.stroke();
-        // 蓝色和白色缘斑（参考图蝴蝶特征）
-        const dots = [[56,-58,4.5,'#6ee7ff'],[63,-46,3.8,'#ffffff'],[58,-32,3.4,'#7dd8ff'],[50,-18,3,'#ffffff'],[40,4,3.2,'#6ee7ff']];
-        for (const d of dots){
-          ctx.fillStyle = d[3]; ctx.beginPath(); ctx.arc(d[0], d[1], d[2], 0, Math.PI*2); ctx.fill();
-        }
-        ctx.restore();
-        ctx.strokeStyle = '#26182e'; ctx.lineWidth = 3.5; ctx.stroke();
-        ctx.restore();
-      }
-
-      // 身体与触角
-      ctx.strokeStyle = '#2b1d2d'; ctx.lineWidth = 2; ctx.lineCap='round';
-      ctx.beginPath(); ctx.moveTo(-2,-12); ctx.quadraticCurveTo(-10,-28,-16,-28); ctx.moveTo(2,-12); ctx.quadraticCurveTo(10,-28,16,-28); ctx.stroke();
-      ctx.fillStyle = '#2b1d2d'; ctx.beginPath(); ctx.ellipse(0, 4, 4.2, 17, 0, 0, Math.PI*2); ctx.fill();
-      ctx.beginPath(); ctx.arc(0,-13,5,0,Math.PI*2); ctx.fill();
-      ctx.restore();
-    }
-
-    function drawWindowFrame(t){
-      // 玻璃斜反光条
-      ctx.save();
-      ctx.fillStyle = 'rgba(255,255,255,' + (night ? '.035' : '.06') + ')';
-      ctx.beginPath(); ctx.moveTo(260, 45); ctx.lineTo(340, 45); ctx.lineTo(210, SILL_Y); ctx.lineTo(130, SILL_Y); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(375, 45); ctx.lineTo(395, 45); ctx.lineTo(265, SILL_Y); ctx.lineTo(245, SILL_Y); ctx.closePath(); ctx.fill();
-
-      // 外层深灰金属窗框
-      ctx.lineWidth = 28; ctx.strokeStyle = '#2f323b';
-      ctx.strokeRect(28, 28, W-56, SILL_Y - 28 + 4);
-      ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(255,255,255,.22)';
-      ctx.strokeRect(42, 42, W-84, SILL_Y - 42 - 12);
-      // 顶部横梁
-      ctx.fillStyle = '#2b2e36'; ctx.fillRect(28, 22, W-56, 26);
-      ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(36, 25, W-72, 3);
-
-      // 窗台（白色高光台面）
-      const sg = ctx.createLinearGradient(0, SILL_Y, 0, SILL_Y+38);
-      sg.addColorStop(0, '#f5f2ee'); sg.addColorStop(0.25, '#e5e0da'); sg.addColorStop(1, '#bdb6af');
-      ctx.fillStyle = sg; ctx.fillRect(14, SILL_Y, W-28, 36);
-      ctx.fillStyle = '#2b2e36'; ctx.fillRect(28, SILL_Y-8, W-56, 10);
-      ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.fillRect(14, SILL_Y+36, W-28, 12);
-      ctx.restore();
-    }
-
-    function spawnResonance(){
-      happyUntil = performance.now() + 3800;
-      const mx = 605, my = 296;
-      for (let i=0;i<70;i++){
-        const a = Math.random()*Math.PI*2, sp = 90+Math.random()*260, isR = i%2===0;
-        sparks.push({ x:mx + Math.cos(a)*80, y:my + Math.sin(a)*80, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp - 40, life:1.2, max:1.2, col:isR ? '255,60,80' : '56,190,255' });
-      }
-      for (let i=0;i<9;i++){
-        hearts.push({ x:mx + (Math.random()-0.5)*160, y:my + 20, vy:-45-Math.random()*40, life:2.2+Math.random(), s:8+Math.random()*7, c:i%2?'#ff4d68':'#3cbfff' });
-      }
-      // 播放网站已有音效
-      try {
-        const fn = window.RKGameTone;
-        if (fn){
-          fn('triangle',523.25,523.25,0.4,0.12,0);
-          fn('triangle',659.25,659.25,0.4,0.12,0.12);
-          fn('triangle',783.99,783.99,0.5,0.12,0.24);
-          fn('sine',1046.5,1046.5,0.9,0.12,0.36);
-        }
-      } catch(e){}
-    }
-
-    function drawEffects(dt, t, mx, my){
-      const happy = isHappy(t);
-      // 共鸣时红蓝双螺旋光带环绕
-      if (happy){
-        for (let k = 0; k < 26; k++){
-          const p = k/26, a = t*4 + p*Math.PI*4;
-          const rx = Math.cos(a)*205, ry = Math.sin(a)*70 + (p-0.5)*230;
-          ctx.fillStyle = k%2===0 ? 'rgba(255,50,75,.75)' : 'rgba(56,184,255,.75)';
-          ctx.beginPath(); ctx.arc(mx + rx, my + 20 + ry, 3.5, 0, Math.PI*2); ctx.fill();
-        }
-      }
-      for (let i = sparks.length-1; i >= 0; i--){
-        const s = sparks[i]; s.x += s.vx*dt; s.y += s.vy*dt; s.vy += 80*dt; s.life -= dt;
-        if (s.life <= 0){ sparks.splice(i,1); continue; }
-        ctx.fillStyle = 'rgba(' + s.col + ',' + (s.life/s.max) + ')';
-        ctx.beginPath(); ctx.arc(s.x, s.y, 3.2, 0, Math.PI*2); ctx.fill();
-      }
-      for (let i = hearts.length-1; i >= 0; i--){
-        const h = hearts[i]; h.y += h.vy*dt; h.x += Math.sin(t*4+i)*0.7; h.life -= dt;
-        if (h.life <= 0){ hearts.splice(i,1); continue; }
-        ctx.save(); ctx.translate(h.x, h.y); ctx.scale(h.s/10, h.s/10);
-        ctx.globalAlpha = Math.min(1, h.life/1.2); ctx.fillStyle = h.c;
-        ctx.beginPath(); ctx.moveTo(0, 6);
-        ctx.bezierCurveTo(-12,-4,-6,-12,0,-5); ctx.bezierCurveTo(6,-12,12,-4,0,6); ctx.fill();
-        ctx.restore();
-      }
-      ctx.globalAlpha = 1;
-    }
-
-    let lastNow = performance.now();
-    function renderFrame(now){
-      const t = (now - startTs)/1000, dt = Math.min(0.05, (now - lastNow)/1000);
-      lastNow = now;
-      const mx = 605, my = 296 + Math.sin(t*2)*3, happy = isHappy(t);
-
-      // 蝴蝶运动目标
+    function drawOverlay(t, dt){
+      octx.clearRect(0, 0, VW, VH);
+      // 蝴蝶飞行轨迹：默认在窗外左侧翩翩起舞；引蝴蝶时飞到女孩鼻尖斜上方悬停
+      const nowSec = performance.now()/1000;
       let tx, ty;
-      const inSummon = now < summonUntil;
-      if (inSummon){
-        tx = mx - 34 + Math.sin(t*5)*12; ty = my - 38 + Math.cos(t*6)*8;
-      } else if (pointer){
-        tx = pointer.x; ty = pointer.y;
+      if (nowSec < summonUntil){
+        const u = Math.min(1, (summonUntil - nowSec) / 3.6);
+        tx = 948 + Math.sin(t*2.2)*14;
+        ty = 742 + Math.cos(t*3.0)*12;
+      } else if (pointerUV){
+        tx = Math.max(140, Math.min(1720, pointerUV.x * VW));
+        ty = Math.max(110, Math.min(840, pointerUV.y * VH));
       } else {
-        tx = 285 + Math.sin(t*0.85)*125 + Math.sin(t*2.1)*22;
-        ty = 195 + Math.cos(t*1.15)*78 + Math.sin(t*3.1)*12;
+        tx = 725 + Math.sin(t*0.58)*235 + Math.sin(t*1.27)*32;
+        ty = 478 + Math.cos(t*0.81)*105 + Math.sin(t*1.6)*22;
       }
-      if (happy){
-        // 开心时绕头飞
-        const a = t*4.2;
-        tx = mx + Math.cos(a)*205; ty = my - 15 + Math.sin(a)*115;
-      }
-      bvx = (tx - bx)*3.2; bvy = (ty - by)*3.2;
-      bx = lerp(bx, tx, Math.min(1, dt*4.2));
-      by = lerp(by, ty, Math.min(1, dt*4.2));
+      const ax = (tx - bX)*3.2 - bVX*2.4, ay = (ty - bY)*3.2 - bVY*2.4;
+      bVX += ax*dt; bVY += ay*dt;
+      bX += bVX*dt; bY += bVY*dt;
+      const bank = Math.max(-0.42, Math.min(0.42, bVX*0.0011));
+      // 高速飞时扇翅快、悬停时柔和扇翅
+      const speed = Math.min(1, Math.hypot(bVX,bVY)/400);
+      const phase = t * (16 + speed*12);
+      const wingF = 0.30 + 0.70*Math.abs(Math.cos(phase*0.5));
 
-      // 蝴蝶金色拖尾
-      if (Math.random() < 0.55){
-        trail.push({ x:bx + (Math.random()-0.5)*12, y:by + 10, life:0.8, vy:-12 - Math.random()*15 });
-      }
+      drawButterfly(octx, bX, bY, wingF, bank, 235, 1, true);
 
-      ctx.clearRect(0, 0, W, H);
-      drawBackground(t);
-      drawWingShards(mx, my, -1, t, happy);
-      drawWingShards(mx, my, 1, t, happy);
-
-      // 蝴蝶若飞在角色身后则先画（默认窗外左侧）
-      if (bx < mx - 115){
-        drawButterfly(t);
+      if (Math.random() < 0.35){
+        particles.push({ x: bX + (Math.random()-.5)*40, y: bY + 20, vx:(Math.random()-.5)*20, vy:20+Math.random()*25, life:1.4, max:1.4, size:2.5+Math.random()*2.5, kind:'glow', col: Math.random()<0.5 ? '255,215,130' : '255,120,150' });
       }
 
-      drawHairBack(mx, my, t);
-      drawBowRibbons(mx - 134, my - 58, false, t, -1);
-      drawBowRibbons(mx + 134, my - 58, true, t, 1);
-      drawFace(mx, my, t, happy, bx, by);
-      drawMedallion(mx - 136, my - 68, 30, blueImg, false, t, happy ? 0.3 : 0);
-      drawMedallion(mx + 136, my - 68, 30, redImg, true, t, happy ? 0.3 : 0);
-
-      if (bx >= mx - 115){
-        drawButterfly(t);
+      // 红蓝微光粒子（柔和光尘， additive 发光）
+      octx.save();
+      octx.globalCompositeOperation = 'lighter';
+      for (let i=particles.length-1;i>=0;i--){
+        const p = particles[i];
+        p.x += p.vx*dt; p.y += p.vy*dt; p.vy -= 4*dt; p.life -= dt;
+        if (p.life <= 0){ particles.splice(i,1); continue; }
+        const a = Math.min(1, p.life / (p.max*0.6));
+        if (p.kind === 'heart'){
+          octx.save();
+          octx.globalAlpha = a*0.95;
+          octx.globalCompositeOperation = 'source-over';
+          const r = p.size*1.8;
+          octx.translate(p.x, p.y); octx.scale(r/20, r/20);
+          octx.fillStyle = p.col === '255,72,100' ? '#ff4f70' : '#45c4ff';
+          octx.beginPath(); octx.moveTo(0,6);
+          octx.bezierCurveTo(-22,-10,-10,-24,0,-12); octx.bezierCurveTo(10,-24,22,-10,0,6);
+          octx.fill(); octx.restore();
+        } else {
+          const r = p.size*3.2;
+          const g = octx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+          g.addColorStop(0, 'rgba(' + p.col + ',' + (a*0.9) + ')');
+          g.addColorStop(0.35, 'rgba(' + p.col + ',' + (a*0.35) + ')');
+          g.addColorStop(1, 'rgba(' + p.col + ',0)');
+          octx.fillStyle = g; octx.beginPath(); octx.arc(p.x, p.y, r, 0, Math.PI*2); octx.fill();
+        }
       }
-
-      // 拖尾粒子
-      for (let i = trail.length - 1; i >= 0; i--){
-        const p = trail[i]; p.y += p.vy*dt; p.life -= dt;
-        if (p.life <= 0){ trail.splice(i,1); continue; }
-        ctx.fillStyle = 'rgba(255,220,120,' + (p.life*0.65) + ')';
-        ctx.beginPath(); ctx.arc(p.x, p.y, 2.4, 0, Math.PI*2); ctx.fill();
-      }
-
-      drawEffects(dt, t, mx, my);
-      drawWindowFrame(t);
-      drawHands(mx, t, happy);
+      octx.restore();
     }
 
-    function resize(){
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      canvas.width = Math.round(W * dpr);
-      canvas.height = Math.round(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    let lastT = performance.now();
+    function renderGL(t){
+      gl.viewport(0, 0, VW, VH);
+      gl.useProgram(prog);
+      const units = [0, 1, 2];
+      units.forEach(function(u){
+        gl.activeTexture(gl.TEXTURE0 + u);
+        gl.bindTexture(gl.TEXTURE_2D, texList[u]);
+      });
+      gl.uniform1i(U.uBase, 0); gl.uniform1i(U.uBlink, 1); gl.uniform1i(U.uHappy, 2);
+      gl.uniform1f(U.uBlinkMix, blinkMix);
+      gl.uniform1f(U.uHappyMix, happyMix);
+      gl.uniform1f(U.uTime, t);
+      gl.uniform1f(U.uHeadAngle, headAngle);
+      gl.uniform2f(U.uCam, camX, camY);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
-    resize();
-    window.addEventListener('resize', resize);
 
-    function loop(now){
-      requestAnimationFrame(loop);
+    function frame(now){
+      requestAnimationFrame(frame);
       const r = canvas.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > window.innerHeight || document.hidden) { lastNow = now; return; }
-      renderFrame(now);
-    }
-    requestAnimationFrame(loop);
+      if (r.bottom < 0 || r.top > window.innerHeight || document.hidden){ lastT = now; return; }
+      const dt = Math.min(0.05, (now - lastT)/1000 || 0.016); lastT = now;
+      const t = (now - start)/1000, nowSec = now/1000;
 
-    // 交互：指针吸引蝴蝶、点击触发彩蛋
-    function toLogical(e){
+      // 蝴蝶目标影响脑袋朝向：蝴蝶在左时头轻轻左倾追随（角度幅度克制，避免穿帮）
+      let desiredAngle = Math.sin(t*0.7)*0.012;
+      if (pointerUV){
+        desiredAngle = Math.max(-0.048, Math.min(0.048, (pointerUV.x - 0.60) * 0.11));
+      } else if (nowSec < summonUntil){
+        desiredAngle = -0.038 + Math.sin(t*1.4)*0.01;
+      } else {
+        desiredAngle = -0.016 + Math.sin(t*0.6)*0.018;
+      }
+      headAngle += (desiredAngle - headAngle)*Math.min(1, dt*3);
+
+      camX += (targetCamX - camX)*Math.min(1, dt*3);
+      camY += (targetCamY - camY)*Math.min(1, dt*3);
+
+      // 自然眨眼
+      if (blinkT < 0 && t > nextBlinkAt && nowSec > happyUntil){
+        blinkT = 0;
+        nextBlinkAt = t + 2.8 + Math.random()*2.8;
+      }
+      if (blinkT >= 0){
+        blinkT += dt;
+        const D = 0.19;
+        blinkMix = blinkT < D/2 ? (blinkT/(D/2)) : Math.max(0, 1 - (blinkT - D/2)/(D/2));
+        if (blinkT >= D){ blinkT = -1; blinkMix = 0; }
+      }
+      const isHappy = nowSec < happyUntil;
+      happyMix += ((isHappy ? 1 : 0) - happyMix)*Math.min(1, dt*8);
+      if (isHappy && blinkMix > 0.05) blinkMix = 0;
+
+      renderGL(t);
+      drawOverlay(t, dt);
+    }
+    requestAnimationFrame(frame);
+
+    function toUV(e){
       const r = canvas.getBoundingClientRect();
-      return { x:(e.clientX - r.left)/r.width * W, y:(e.clientY - r.top)/r.height * H };
+      return { x: (e.clientX - r.left)/r.width, y: (e.clientY - r.top)/r.height };
     }
     canvas.addEventListener('pointermove', function(e){
-      const p = toLogical(e);
-      if (p.x > 60 && p.x < W-60 && p.y > 50 && p.y < SILL_Y) pointer = p; else pointer = null;
+      const p = toUV(e);
+      pointerUV = p;
+      targetCamX = (0.5 - p.x)*0.012; targetCamY = (0.5 - p.y)*0.008;
     });
-    canvas.addEventListener('pointerleave', function(){ pointer = null; });
-    canvas.addEventListener('pointerdown', function(e){
-      e.preventDefault();
-      const p = toLogical(e);
-      if (Math.hypot(p.x-605, p.y-296) < 165){ spawnResonance(); }
-      else {
-        pointer = p; summonUntil = performance.now() + 2200;
-        for (let i=0;i<22;i++){
-          const a = Math.random()*Math.PI*2, sp = 50+Math.random()*120;
-          sparks.push({ x:p.x, y:p.y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, life:0.9, max:0.9, col:i%2?'255,210,90':'255,90,140' });
-        }
-      }
+    canvas.addEventListener('pointerleave', function(){ pointerUV = null; targetCamX = 0; targetCamY = 0; });
+    canvas.addEventListener('pointerdown', function(){
+      api.resonate();
     });
 
-    return {
-      summon: function(){ summonUntil = performance.now() + 4500; happyUntil = performance.now() + 2600; },
-      resonate: spawnResonance,
-      toggleNight: function(){ night = !night; return night; },
+    function drawComposite(dstW, dstH){
+      const c = document.createElement('canvas');
+      c.width = dstW; c.height = dstH;
+      const ctx = c.getContext('2d');
+      renderGL((performance.now() - start)/1000);
+      ctx.drawImage(canvas, 0, 0, dstW, dstH);
+      ctx.drawImage(overlay, 0, 0, dstW, dstH);
+      return c;
+    }
+
+    const api = {
+      isHD: true,
+      summon: function(){
+        summonUntil = performance.now()/1000 + 4.2;
+        triggerHappy(4.2);
+        spawnParticles(14, false);
+      },
+      resonate: function(){
+        triggerHappy(3.8);
+        spawnParticles(42, true);
+        try {
+          const fn = window.RKGameTone;
+          if (fn){
+            fn('triangle',523.25,523.25,0.35,0.10,0);
+            fn('triangle',659.25,659.25,0.35,0.10,0.09);
+            fn('triangle',783.99,783.99,0.4,0.10,0.18);
+            fn('triangle',1046.5,1046.5,0.55,0.10,0.28);
+          }
+        } catch(e){}
+      },
       snapshot: function(){
-        renderFrame(performance.now());
+        const c = drawComposite(VW, VH);
         const a = document.createElement('a');
-        a.download = '瑞克星_双核星灵_' + (night ? '夜景' : '昼景') + '.png';
-        a.href = canvas.toDataURL('image/png');
+        a.download = '瑞克星_双核星灵_超清原画.png';
+        a.href = c.toDataURL('image/png');
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
       },
       record: function(cb){
         if (!canvas.captureStream || typeof MediaRecorder === 'undefined') return false;
         try {
-          const stream = canvas.captureStream(30);
+          const rc = document.createElement('canvas');
+          const RW = 1536, RH = Math.round(VH * (1536/VW));
+          rc.width = RW; rc.height = RH;
+          const rctx = rc.getContext('2d');
+          const stream = rc.captureStream(30);
           const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
-          const rec = new MediaRecorder(stream, { mimeType:mime, videoBitsPerSecond:8000000 });
+          const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 12000000 });
           const chunks = [];
           rec.ondataavailable = function(ev){ if (ev.data.size) chunks.push(ev.data); };
           rec.onstop = function(){
             const blob = new Blob(chunks, { type:'video/webm' });
             const url = URL.createObjectURL(blob), a = document.createElement('a');
-            a.href = url; a.download = '瑞克星_双核星灵_动画.webm';
+            a.href = url; a.download = '瑞克星_双核星灵_高清动画.webm';
             document.body.appendChild(a); a.click();
-            setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 1500);
+            setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 2000);
             if (cb) cb();
           };
-          spawnResonance();
+          api.summon();
+          api.resonate();
           rec.start();
+          let recording = true;
+          const recStart = performance.now();
+          function drawRec(){
+            if (!recording) return;
+            rctx.drawImage(drawComposite(RW, RH), 0, 0);
+            requestAnimationFrame(drawRec);
+          }
+          drawRec();
           let left = 5;
           if (cb) cb(left);
           const iv = setInterval(function(){
             left--;
-            if (left <= 0){ clearInterval(iv); rec.stop(); }
+            if (left <= 0){ clearInterval(iv); recording = false; rec.stop(); }
             else if (cb) cb(left);
           }, 1000);
           return true;
         } catch(e){ return false; }
       }
     };
+    return api;
   }
-  return { initSpirit: initSpirit };
+
+  // 若极老设备不支持 WebGL，退回 2D 绘制原画（依然是超清原画，不画简笔画）
+  function initFallback(canvas, overlay, opts){
+    const ctx = canvas.getContext('2d');
+    overlay.style.display = 'none';
+    canvas.width = VW; canvas.height = VH;
+    const img = new Image(); img.src = opts.baseUrl;
+    const happy = new Image(); happy.src = opts.happyUrl;
+    let happyUntil = 0;
+    (function loop(){
+      requestAnimationFrame(loop);
+      if (img.complete && img.naturalWidth){
+        ctx.clearRect(0,0,VW,VH);
+        ctx.drawImage(img, 0, 0, VW, VH);
+        if (performance.now() < happyUntil && happy.complete) ctx.drawImage(happy, 0, 0, VW, VH);
+      }
+    })();
+    return {
+      isHD: false,
+      summon: function(){ happyUntil = performance.now() + 3500; },
+      resonate: function(){ happyUntil = performance.now() + 3500; },
+      snapshot: function(){ const a=document.createElement('a'); a.download='瑞克星_双核星灵_超清原画.png'; a.href=canvas.toDataURL('image/png'); a.click(); },
+      record: function(){ return false; }
+    };
+  }
+
+  return { init: initSpiritHD };
 })();
 
-
 (function(){
-  var c = document.getElementById('spiritCanvas');
-  if (!c || !window.RKSpirit) return;
-  var sp = RKSpirit.initSpirit(c, {
-    redUrl: 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SBO2bAAYPowB1lxfijGcqUxlnGa',
-    blueUrl: 'blue_logo.jpg'
+  var c = document.getElementById('spiritCanvas'), fx = document.getElementById('spiritOverlay');
+  if (!c || !fx || !window.RKSpiritHD) return;
+  var sp = RKSpiritHD.init(c, fx, {
+    baseUrl: 'https://xrx77.github.io/ruikstar/sp_base.webp',
+    blinkUrl: 'https://xrx77.github.io/ruikstar/sp_blink.webp',
+    happyUrl: 'https://xrx77.github.io/ruikstar/sp_happy.webp',
+    bflyUrl: 'https://xrx77.github.io/ruikstar/spirit_bfly.webp'
   });
+  window.__spHD = sp;
   function tip(m){
     var t = document.getElementById('toast');
     if (t){ t.textContent = m; t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 2600); }
   }
-  document.getElementById('spSummonBtn').addEventListener('click', function(){ sp.summon(); tip('🦋 蝴蝶飞来啦——看它停在星灵鼻尖！'); });
+  document.getElementById('spSummonBtn').addEventListener('click', function(){ sp.summon(); tip('🦋 蝴蝶飞来鼻尖啦——快看她笑起来的样子！'); });
   document.getElementById('spResonateBtn').addEventListener('click', function(){ sp.resonate(); });
-  document.getElementById('spNightBtn').addEventListener('click', function(){ tip(sp.toggleNight() ? '🌙 已切换到星夜窗台' : '☀️ 已切换回暖阳窗台'); });
   document.getElementById('spWallBtn').addEventListener('click', function(){
-    try { sp.snapshot(); tip('🖼️ 高清壁纸 PNG 已开始下载'); } catch(e){ tip('当前浏览器不支持导出图片'); }
+    try { sp.snapshot(); tip('🖼️ 2054×1148 无损高清壁纸 PNG 已开始下载'); } catch(e){ tip('当前浏览器不支持导出图片'); }
   });
   var recBtn = document.getElementById('spRecBtn'), recBusy = false;
   recBtn.addEventListener('click', function(){
     if (recBusy) return;
     var ok = sp.record(function(v){
       if (typeof v === 'number'){ recBusy = true; recBtn.textContent = '⏺ 录制中 ' + v + 's'; }
-      else { recBusy = false; recBtn.textContent = '🎬 录5秒视频'; tip('🎬 5 秒动态视频已导出（WebM 格式）'); }
+      else { recBusy = false; recBtn.textContent = '🎬 录5秒高清视频'; tip('🎬 5 秒高清动态视频已导出（WebM）'); }
     });
-    if (!ok) tip('当前浏览器不支持录制视频，可用「保存高清壁纸」');
+    if (!ok) tip('当前浏览器不支持录制视频，可用「存当前帧无损壁纸」');
   });
 })();
 
