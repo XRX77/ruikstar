@@ -339,6 +339,64 @@
   .spirit-fx{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;}
   .spirit-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;}
 </style>
+<style id="spV3Style">
+  .sp-hud{max-width:1180px;margin:0 auto 14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:12px 16px;}
+  .sp-hud-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+  .sp-lv-wrap{display:flex;align-items:center;flex-wrap:wrap;gap:12px;}
+  .sp-lv-badge{font-weight:800;font-size:15px;padding:4px 12px;border-radius:999px;background:linear-gradient(90deg,rgba(255,60,92,.24),rgba(56,182,255,.24));border:1px solid rgba(120,180,255,.35);color:#fff;}
+  .sp-mood{font-size:13px;color:#aeb6c8;}.sp-mood b{color:#ffd2dc;}
+  .sp-aff-num{font-size:14px;color:#ffd2dc;}.sp-aff-num b{font-size:19px;color:#ff5f7c;}
+  .sp-bar{height:9px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:10px 0 7px;}
+  .sp-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff3b5c,#b85cff,#38b6ff);transition:width .4s ease;}
+  .sp-hud-bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:12px;color:#9ea8bd;}
+  .sp-touch-tip{max-width:1180px;margin:10px auto 12px;font-size:12.5px;color:#9fb0c8;line-height:1.55;}
+  .sp-tabs{max-width:1180px;margin:0 auto 12px;display:flex;flex-wrap:wrap;gap:8px;}
+  .sp-tab{flex:1 1 130px;padding:10px 8px;border-radius:10px;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.04);color:#cfd7e6;font-weight:700;font-size:14px;cursor:pointer;transition:.18s;}
+  .sp-tab.on{background:linear-gradient(90deg,rgba(255,59,92,.28),rgba(56,182,255,.28));border-color:rgba(110,170,255,.6);color:#fff;}
+  .sp-panel{max-width:1180px;margin:0 auto 14px;padding:12px 14px;border:1px solid rgba(255,255,255,.08);border-radius:14px;background:rgba(255,255,255,.02);}
+  .sp-sub-label{font-size:12.5px;color:#93a0b8;margin:4px 0 8px;}
+  .sp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px;}
+  .sp-grid-3{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .sp-grid-4{grid-template-columns:repeat(4,minmax(0,1fr));}
+  .sp-panel .btn{justify-content:center;padding:10px 8px;font-size:13px;min-height:42px;width:100%;}
+  .sp-food-btn small{opacity:.72;font-weight:500;margin-left:2px;}
+  .sp-toggle-btn.on{border-color:#ff5b78 !important;background:linear-gradient(90deg,rgba(255,59,92,.3),rgba(56,182,255,.3)) !important;color:#fff !important;box-shadow:0 0 14px rgba(90,160,255,.22);}
+  .sp-center-btn{text-align:center;margin:-2px 0 10px;}
+  .sp-panel .btn.sp-mini-btn{width:auto;padding:7px 12px;min-height:34px;font-size:12.5px;}
+  .sp-input-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;}
+  .sp-input{flex:1 1 200px;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(10,14,24,.8);color:#eef3ff;font-size:14px;outline:none;}
+  .sp-input:focus{border-color:#56b9ff;}
+  .sp-panel .sp-input-row .btn{width:auto;padding:10px 16px;}
+  .sp-check-row{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#a7b2c6;margin:6px 0 10px;cursor:pointer;}
+  .sp-check-inline{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:#cfd7e6;cursor:pointer;}
+  .sp-dict{border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;background:rgba(0,0,0,.18);}
+  .sp-dict summary{cursor:pointer;font-size:13px;font-weight:700;color:#dbe6ff;outline:none;}
+  .sp-dict-body{margin-top:10px;}
+  .sp-dict-grid{display:grid;grid-template-columns:1.2fr 1.6fr 1fr;gap:8px;}
+  .sp-dict-grid .sp-input{flex:none;width:100%;}
+  .sp-dict-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0;}
+  .sp-dict-actions .btn{width:auto;padding:8px 12px;min-height:36px;font-size:12.5px;}
+  .sp-dict-count{font-size:12px;color:#8f9bb2;margin-bottom:8px;}
+  .sp-rule-list{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto;}
+  .sp-rule-empty{font-size:12px;color:#8f9bb2;padding:8px 0;}
+  .sp-rule-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);font-size:12px;}
+  .sp-rule-txt{flex:1;min-width:0;word-break:break-word;line-height:1.5;}
+  .sp-rule-tag{flex:none;font-size:11px;padding:2px 7px;border-radius:99px;background:rgba(90,170,255,.18);color:#bfe0ff;}
+  .sp-rule-del{flex:none;border:0;background:rgba(255,80,100,.18);color:#ff9aaa;width:26px;height:26px;border-radius:50%;cursor:pointer;}
+  .sp-rps-board{text-align:center;font-weight:800;font-size:19px;padding:16px 10px;border-radius:12px;background:linear-gradient(90deg,rgba(255,59,92,.12),rgba(56,182,255,.12));border:1px solid rgba(255,255,255,.1);margin-bottom:8px;}
+  .sp-rps-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12.5px;color:#b8c4d8;margin-bottom:12px;}
+  .sp-util-row{margin-top:6px;}
+  @media (max-width:900px){
+    .sp-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .sp-grid-3{grid-template-columns:repeat(3,minmax(0,1fr));}
+    .sp-grid-4{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .sp-panel .sp-grid-3 .btn{padding:9px 4px;font-size:12px;}
+    .sp-food-btn small{display:none;}
+    .sp-dict-grid{grid-template-columns:1fr;}
+    .sp-panel .sp-input-row .btn{flex:1 1 auto;}
+  }
+</style><style>.sp-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));}.sp-tab{flex:none;width:100%;}@media(max-width:640px){.sp-tabs{grid-template-columns:repeat(2,minmax(0,1fr));}}</style>
+<style>.sp-hud,.sp-touch-tip,.sp-tabs,.sp-panel{width:100%;}.sp-panel{align-self:center;}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;width:0;height:0;" aria-hidden="true">
@@ -477,22 +535,143 @@
       </div>
     </section>
 
-    <!-- 双核星灵超高清原画互动动画 -->
+    <!-- 双核星灵超高清原画互动养成舱 -->
     <section class="wrap block" id="spiritSec">
       <div class="game-card cut">
         <div class="game-head">
-          <h3>🦋 双核星灵 · 超清动态壁纸</h3>
+          <h3>🦋 双核星灵 · 互动养成舱</h3>
           <span class="game-best mono">2054×1148 // 无损画质</span>
         </div>
-        <p class="game-sub">整张画面都是超高清 3D 手办 CG 原画直接动起来：她会呼吸起伏、发丝随风轻摆、脑袋跟着蝴蝶轻轻转、自然眨眼。鼠标移到她附近会互动，<b>点她一下会笑给你看并绽放红蓝星花</b>。壁纸导出直接保存 2054×1148 无损 PNG 原图。</p>
+        <p class="game-sub">超高清 3D 手办 CG 原画实时驱动：<b>直接点她的头顶、脸颊、呆毛、左右徽章</b>有不同反应，<b>长按不放挠痒痒</b>，移动鼠标或手指她的眼睛会跟着你转！还可以喂零食、戴配饰、换天气、打字让她开口说话、自定义整蛊暗号。</p>
+
+        <!-- 好感度养成面板 -->
+        <div class="sp-hud">
+          <div class="sp-hud-top">
+            <div class="sp-lv-wrap">
+              <span class="sp-lv-badge" id="spLevelTitle">Lv.1 初识星灵</span>
+              <span class="sp-mood">心情：<b id="spMoodTag">乖乖看着你</b></span>
+            </div>
+            <div class="sp-aff-num">❤️ 好感度 <b id="spAffNow">0</b></div>
+          </div>
+          <div class="sp-bar"><i id="spAffFill" style="width:0%"></i></div>
+          <div class="sp-hud-bottom">
+            <span id="spAffNext">距下一级还差 30 好感</span>
+            <span id="spTotalPat">互动 0 次 · 摸头 0 次</span>
+          </div>
+        </div>
+
         <div class="spirit-wrap">
           <canvas id="spiritCanvas" class="spirit-main" width="2054" height="1148"></canvas>
           <canvas id="spiritOverlay" class="spirit-fx" width="2054" height="1148"></canvas>
         </div>
-        <div class="spirit-btns">
-          <button class="btn btn-ghost cut-sm" id="spSummonBtn" type="button">🦋 引蝴蝶到鼻尖</button>
-          <button class="btn btn-acc cut-sm" id="spResonateBtn" type="button">💖 摸摸头·红蓝共鸣</button>
-          <a class="btn btn-ghost cut-sm" href="https://xrx77.github.io/ruikstar/sp_base_full.png?v=2" target="_blank" rel="noopener" style="text-decoration:none;">🔍 打开无损原图（可放大看）</a>
+        <div class="sp-touch-tip">💡 小提示：左右两边徽章间隔 3 秒内都点一下会触发「红蓝双核共鸣」彩蛋；长按她约 1 秒开始挠痒痒，松手停止。</div>
+
+        <!-- 功能切换页签 -->
+        <div class="sp-tabs">
+          <button type="button" class="sp-tab on" data-sptab="touch">💗 摸她·投喂</button>
+          <button type="button" class="sp-tab" data-sptab="dress">🎀 换装·天气</button>
+          <button type="button" class="sp-tab" data-sptab="talk">💬 说话·整蛊</button>
+          <button type="button" class="sp-tab" data-sptab="game">✊ 猜拳·拍立得</button>
+        </div>
+
+        <!-- 1 & 4 亲密互动 + 投喂 -->
+        <div class="sp-panel" id="spPanel-touch">
+          <div class="sp-sub-label">部位互动（也可以直接点画面上的她）</div>
+          <div class="sp-grid">
+            <button type="button" class="btn btn-ghost cut-sm" data-sp-part="pat">🤚 摸摸头</button>
+            <button type="button" class="btn btn-ghost cut-sm" data-sp-part="cheek">👉 戳脸颊</button>
+            <button type="button" class="btn btn-ghost cut-sm" data-sp-part="ahoge">🌱 拉呆毛</button>
+            <button type="button" class="btn btn-ghost cut-sm" data-sp-part="tickle">🪶 挠痒痒</button>
+            <button type="button" class="btn btn-ghost cut-sm" data-sp-part="badgeL">🔵 点亮蓝徽章</button>
+            <button type="button" class="btn btn-ghost cut-sm" data-sp-part="badgeR">🔴 点亮红徽章</button>
+            <button type="button" class="btn btn-ghost cut-sm" id="spSummonBtn">🦋 引蝴蝶到鼻尖</button>
+            <button type="button" class="btn btn-acc cut-sm" id="spResonateBtn">💖 红蓝共鸣</button>
+          </div>
+          <div class="sp-sub-label">投喂小零食（食物会飞进嘴里）</div>
+          <div class="sp-grid sp-grid-3">
+            <button type="button" class="btn btn-ghost cut-sm sp-food-btn" data-feed="candy">🍬 星星糖 <small>+4好感</small></button>
+            <button type="button" class="btn btn-ghost cut-sm sp-food-btn" data-feed="cake">🍰 草莓蛋糕 <small>+8好感</small></button>
+            <button type="button" class="btn btn-ghost cut-sm sp-food-btn" data-feed="cola">🥤 冰可乐 <small>+6好感</small></button>
+          </div>
+        </div>
+
+        <!-- 5 & 6 配饰与场景 -->
+        <div class="sp-panel" id="spPanel-dress" style="display:none;">
+          <div class="sp-sub-label">配饰换装（可叠加佩戴，自动记住搭配）</div>
+          <div class="sp-grid">
+            <button type="button" class="btn btn-ghost cut-sm sp-toggle-btn" data-acc="hp">🎧 猫耳耳机</button>
+            <button type="button" class="btn btn-ghost cut-sm sp-toggle-btn" data-acc="crown">👑 小皇冠</button>
+            <button type="button" class="btn btn-ghost cut-sm sp-toggle-btn" data-acc="glasses">⭐ 星形眼镜</button>
+            <button type="button" class="btn btn-ghost cut-sm sp-toggle-btn" data-acc="halo">😇 天使光环</button>
+          </div>
+          <div class="sp-center-btn"><button type="button" class="btn btn-ghost cut-sm sp-mini-btn" id="spAccClearBtn">🧹 卸下全部配饰</button></div>
+          <div class="sp-sub-label">场景氛围（只改光影色调和飘落特效，绝不压缩画质）</div>
+          <div class="sp-grid sp-grid-4">
+            <button type="button" class="btn btn-ghost cut-sm sp-toggle-btn" data-scene="0">☀️ 暖阳窗台</button>
+            <button type="button" class="btn btn-ghost cut-sm sp-toggle-btn" data-scene="1">🌙 静谧星夜</button>
+            <button type="button" class="btn btn-ghost cut-sm sp-toggle-btn" data-scene="2">🌸 樱花飘落</button>
+            <button type="button" class="btn btn-ghost cut-sm sp-toggle-btn" data-scene="3">❄️ 初雪纷飞</button>
+          </div>
+        </div>
+
+        <!-- 7 & 8 说话 TTS 与词库整蛊 -->
+        <div class="sp-panel" id="spPanel-talk" style="display:none;">
+          <div class="sp-input-row">
+            <input type="text" id="spChatInput" class="sp-input" maxlength="60" placeholder="跟她说话（如：你好 / 你好可爱）或写字让她念…">
+            <button type="button" class="btn btn-acc cut-sm" id="spChatSendBtn">💬 发送聊天</button>
+            <button type="button" class="btn btn-ghost cut-sm" id="spChatTTSBtn">🔊 念原文</button>
+          </div>
+          <label class="sp-check-row"><input type="checkbox" id="spTTSAuto" checked> 聊天回复自动语音念出来（念的时候会张嘴对口型，需要右上角声音开启）</label>
+
+          <details class="sp-dict">
+            <summary>⚙️ 整蛊词库设置（自定义触发词 → 她的专属反应，还能生成整蛊链接）</summary>
+            <div class="sp-dict-body">
+              <div class="sp-dict-grid">
+                <input type="text" id="spRuleKw" class="sp-input" maxlength="40" placeholder="触发词（如：猪 / 猪头，多个用逗号隔开）">
+                <input type="text" id="spRuleReply" class="sp-input" maxlength="80" placeholder="她的回复（如：你才是猪，哼！）">
+                <select id="spRuleExpr" class="sp-input">
+                  <option value="happy">表情：开心</option>
+                  <option value="shy">表情：害羞</option>
+                  <option value="surprise">表情：惊讶</option>
+                  <option value="pout">表情：委屈</option>
+                  <option value="base">表情：默认</option>
+                </select>
+              </div>
+              <div class="sp-dict-actions">
+                <label class="sp-check-inline"><input type="checkbox" id="spRuleSpeak" checked> 同时语音念出</label>
+                <button type="button" class="btn btn-acc cut-sm" id="spRuleAddBtn">＋ 添加规则</button>
+                <button type="button" class="btn btn-ghost cut-sm" id="spShareDictBtn">🔗 复制专属整蛊链接</button>
+                <button type="button" class="btn btn-ghost cut-sm sp-mini-btn" id="spResetDictBtn">清空自定义</button>
+              </div>
+              <div class="sp-dict-count" id="spDictCount"></div>
+              <div class="sp-rule-list" id="spRuleList"></div>
+            </div>
+          </details>
+        </div>
+
+        <!-- 9 & 10 猜拳与拍立得 -->
+        <div class="sp-panel" id="spPanel-game" style="display:none;">
+          <div class="sp-sub-label">石头剪刀布 PK（她输了会委屈嘟嘴，赢了会得意笑）</div>
+          <div class="sp-grid sp-grid-3">
+            <button type="button" class="btn btn-ghost cut-sm sp-rps-btn" data-rps="rock">✊ 石头</button>
+            <button type="button" class="btn btn-ghost cut-sm sp-rps-btn" data-rps="scissors">✌️ 剪刀</button>
+            <button type="button" class="btn btn-ghost cut-sm sp-rps-btn" data-rps="paper">✋ 布</button>
+          </div>
+          <div class="sp-rps-board" id="spRpsBoard">先选一个出拳吧，她会认真跟你比！</div>
+          <div class="sp-rps-foot">
+            <span id="spRpsScore">我赢 0 · 她赢 0 · 平局 0</span>
+            <button type="button" class="btn btn-ghost cut-sm sp-mini-btn" id="spRpsCopyBtn">📋 复制战绩炫耀</button>
+          </div>
+
+          <div class="sp-sub-label">专属拍立得合影海报（带上你的昵称和当前好感称号，高清 PNG 导出）</div>
+          <div class="sp-input-row">
+            <input type="text" id="spNickInput" class="sp-input" maxlength="20" value="XRX" placeholder="写上你的昵称，会印在相纸上">
+            <button type="button" class="btn btn-acc cut-sm" id="spPolaroidBtn">📸 生成拍立得海报</button>
+          </div>
+        </div>
+
+        <div class="spirit-btns sp-util-row">
+          <a class="btn btn-ghost cut-sm" href="https://xrx77.github.io/ruikstar/sp_base_full.png?v=2" target="_blank" rel="noopener" style="text-decoration:none;">🔍 打开无损原图</a>
           <button class="btn btn-ghost cut-sm" id="spWallBtn" type="button">🖼️ 存当前帧无损壁纸</button>
           <button class="btn btn-ghost cut-sm" id="spRecBtn" type="button">🎬 录5秒高清视频</button>
         </div>
@@ -2876,14 +3055,22 @@ window.RKSpiritHD = (function(){
     '}'
   ].join('\n');
 
+  // 6 张无损表情纹理：0 睁眼委屈 1 闭眼 2 开心 3 害羞 4 惊讶 5 委屈嘟嘴
+  // 硬切切换，眼睛绝不半透明叠化；眼神位移只作用于虹膜椭圆内部
   const FRAG_SRC = [
     'precision highp float;',
     'varying vec2 vUV;',
-    'uniform sampler2D uBase;',
-    'uniform sampler2D uBlink;',
-    'uniform sampler2D uHappy;',
-    'uniform float uBlinkMix;',
-    'uniform float uHappyMix;',
+    'uniform sampler2D uTex0;',
+    'uniform sampler2D uTex1;',
+    'uniform sampler2D uTex2;',
+    'uniform sampler2D uTex3;',
+    'uniform sampler2D uTex4;',
+    'uniform sampler2D uTex5;',
+    'uniform int uState;',
+    'uniform float uTalkOpen;',
+    'uniform float uLookEnable;',
+    'uniform vec2 uLook;',
+    'uniform int uScene;',
     'uniform float uTime;',
     'uniform float uHeadAngle;',
     'uniform vec2 uCam;',
@@ -2902,26 +3089,52 @@ window.RKSpiritHD = (function(){
     '  vec2 hpos = (q - vec2(0.60*1.789, 0.31)) / vec2(0.34, 0.17);',
     '  float hairW = exp(-dot(hpos,hpos)*1.4);',
     '  p.x += sin(p.y*24.0 + uTime*2.7) * 0.0016 * hairW;',
+    // 虹膜内部瞳孔偏移（权重平台 + 边缘平滑归零，眼白与睫毛不动）
+    '  vec2 LUV = vec2(1081.0/2054.0, 764.0/1148.0);',
+    '  vec2 RUV = vec2(1288.0/2054.0, 769.0/1148.0);',
+    '  float wL = (1.0 - smoothstep(0.68, 1.06, length((p - LUV)/vec2(36.0/2054.0, 37.0/1148.0)))) * uLookEnable;',
+    '  float wR = (1.0 - smoothstep(0.68, 1.06, length((p - RUV)/vec2(36.0/2054.0, 37.0/1148.0)))) * uLookEnable;',
+    '  p -= uLook * max(wL, wR);',
     '  return clamp(p, vec2(0.001), vec2(0.999));',
     '}',
+    'vec3 rawScene(vec2 uv, int st){',
+    '  if (st == 1) return texture2D(uTex1, uv).rgb;',
+    '  if (st == 2) return texture2D(uTex2, uv).rgb;',
+    '  if (st == 3) return texture2D(uTex3, uv).rgb;',
+    '  if (st == 4) return texture2D(uTex4, uv).rgb;',
+    '  if (st == 5) return texture2D(uTex5, uv).rgb;',
+    '  return texture2D(uTex0, uv).rgb;',
+    '}',
     'vec3 sampleScene(vec2 uv){',
-    '  vec3 col = texture2D(uBase, uv).rgb;',
-    '  if (uBlinkMix > 0.001) col = mix(col, texture2D(uBlink, uv).rgb, uBlinkMix);',
-    '  if (uHappyMix > 0.001) col = mix(col, texture2D(uHappy, uv).rgb, uHappyMix);',
-    '  return col;',
+    '  vec3 c = rawScene(uv, uState);',
+    '  if (uTalkOpen > 0.005){',
+    '    vec2 mUV = vec2(1176.0/2054.0, 866.0/1148.0);',
+    '    float mw = (1.0 - smoothstep(0.62, 1.15, length((uv - mUV)/vec2(28.0/2054.0, 20.0/1148.0)))) * uTalkOpen;',
+    '    if (mw > 0.001){',
+    '      vec3 closedM = rawScene(uv, 0);',
+    '      vec3 openM = rawScene(uv, 2);',
+    '      c = mix(c, mix(closedM, openM, clamp(uTalkOpen*1.35, 0.0, 1.0)), mw);',
+    '    }',
+    '  }',
+    '  return c;',
+    '}',
+    'vec3 gradeScene(vec3 c){',
+    '  if (uScene == 1) return clamp(c * vec3(0.56, 0.70, 1.10) + vec3(0.012, 0.022, 0.052), 0.0, 1.0);',
+    '  if (uScene == 2) return clamp(c * vec3(1.07, 0.98, 1.04) + vec3(0.018, 0.0, 0.012), 0.0, 1.0);',
+    '  if (uScene == 3) return clamp(c * vec3(0.94, 1.01, 1.09) + vec3(0.015, 0.024, 0.04), 0.0, 1.0);',
+    '  return c;',
     '}',
     'void main(){',
     '  vec2 baseP = vec2(vUV.x, vUV.y) + uCam;',
     '  vec2 tuv = calcUV(baseP);',
     '  vec2 tx = vec2(1.0/2054.0, 1.0/1148.0);',
-    // 3x3 邻域只在采样点位移时才锐化；未变形处 1:1 直采最清晰
-    '  float moved = length(calcUV(baseP) - baseP);',
+    '  float moved = length(tuv - baseP);',
     '  vec3 c = sampleScene(tuv);',
     '  if (moved > 0.00035){',
     '    vec3 nb = sampleScene(tuv + vec2(tx.x,0.0)) + sampleScene(tuv - vec2(tx.x,0.0)) + sampleScene(tuv + vec2(0.0,tx.y)) + sampleScene(tuv - vec2(0.0,tx.y));',
     '    c = c * 2.05 - nb * 0.2625;',
     '  }',
-    '  gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);',
+    '  gl_FragColor = vec4(gradeScene(clamp(c, 0.0, 1.0)), 1.0);',
     '}'
   ].join('\n');
 
@@ -2930,8 +3143,41 @@ window.RKSpiritHD = (function(){
     if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
     return s;
   }
+  function tone(){ if (window.RKGameTone) window.RKGameTone.apply(null, arguments); }
+  function smoothstep(e0, e1, x){ const u = Math.max(0, Math.min(1, (x-e0)/(e1-e0))); return u*u*(3-2*u); }
+
+  // 与 shader calcUV 完全对应的偏移计算，返回屏幕相对原图像素的位移量 (dx, dy)
+  function headDelta(x, y, t, angle, camX, camY){
+    const px = x/VW, py = y/VH;
+    const qx = px*1.789, qy = py;
+    const dx = (qx - 0.60*1.789)/0.36, dy = (qy - 0.56)/0.42;
+    const d2 = dx*dx + dy*dy;
+    const wHead = Math.exp(-d2*1.65) * (1 - smoothstep(0.77, 0.88, py));
+    const pivx = 0.60, pivy = 0.63;
+    const a = -angle*wHead, ca = Math.cos(a), sa = Math.sin(a);
+    const relx = (px-pivx)*ca - (py-pivy)*sa, rely = (px-pivx)*sa + (py-pivy)*ca;
+    const nx0 = pivx + (px-pivx)*(1-wHead) + relx*wHead;
+    const ny0 = pivy + (py-pivy)*(1-wHead) + rely*wHead;
+    const ny = ny0 + Math.sin(t*1.85)*0.0032*wHead;
+    const hx = (qx - 0.60*1.789)/0.34, hy = (py - 0.31)/0.17;
+    const hairW = Math.exp(-(hx*hx+hy*hy)*1.4);
+    const nx = nx0 + Math.sin(ny*24.0 + t*2.7)*0.0016*hairW;
+    return { dx: (nx - px)*VW - camX*VW, dy: (ny - py)*VH - camY*VH, w: wHead };
+  }
+
+  const EXPR_MAP = { base:0, blink:1, happy:2, shy:3, surprise:4, pout:5 };
+  const EXPR_CN = { base:'乖乖看着你', blink:'眨眼ing', happy:'开心冒星星', shy:'害羞脸红中', surprise:'惊讶呆住', pout:'委屈嘟嘴中' };
+
+  // 4 件配饰在原图坐标系里的固定锚点与绘制尺寸（经精确测量像素对齐）
+  const ACC_SPEC = {
+    halo:     { urlKey:'accHaloUrl',  cx:1205, cy:108,  w:492, anchorX:563.5, anchorY:547, bob:true },
+    hp:       { urlKey:'accHpUrl',    cx:1184.5, cy:790, customHp:true },
+    crown:    { urlKey:'accCrownUrl', cx:1335, cy:342,  w:225, anchorX:552.1, anchorY:741.6, tilt:-0.10 },
+    glasses:  { urlKey:'accGlUrl',    cx:1188.5, cy:766.5, w:405.6, anchorX:549.5, anchorY:246 }
+  };
 
   function initSpiritHD(canvas, overlay, opts){
+    opts = opts || {};
     const gl = canvas.getContext('webgl', { preserveDrawingBuffer: true, premultipliedAlpha: false, antialias: true })
             || canvas.getContext('experimental-webgl', { preserveDrawingBuffer: true });
     canvas.width = VW; canvas.height = VH;
@@ -2950,14 +3196,13 @@ window.RKSpiritHD = (function(){
 
     const buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    // 全屏四边形（两个三角形）
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0,0, 1,0, 0,1, 0,1, 1,0, 1,1]), gl.STATIC_DRAW);
     const aUV = gl.getAttribLocation(prog, 'aUV');
     gl.enableVertexAttribArray(aUV);
     gl.vertexAttribPointer(aUV, 2, gl.FLOAT, false, 0, 0);
 
     const U = {};
-    ['uBase','uBlink','uHappy','uBlinkMix','uHappyMix','uTime','uHeadAngle','uCam'].forEach(function(n){
+    ['uTex0','uTex1','uTex2','uTex3','uTex4','uTex5','uState','uTalkOpen','uLookEnable','uLook','uScene','uTime','uHeadAngle','uCam'].forEach(function(n){
       U[n] = gl.getUniformLocation(prog, n);
     });
 
@@ -2971,59 +3216,195 @@ window.RKSpiritHD = (function(){
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([20,20,26,255]));
       return t;
     }
-    const texBase = makeTex(), texBlink = makeTex(), texHappy = makeTex();
-    const texList = [texBase, texBlink, texHappy];
-    const urls = [opts.baseUrl, opts.blinkUrl, opts.happyUrl];
-    let loadedScene = 0;
-
-    const bflyImg = new Image();
-    bflyImg.crossOrigin = 'anonymous';
-    bflyImg.src = opts.bflyUrl;
-
+    const texList = [0,1,2,3,4,5].map(makeTex);
+    const urls = [opts.baseUrl, opts.blinkUrl, opts.happyUrl, opts.shyUrl, opts.surpriseUrl, opts.poutUrl];
     urls.forEach(function(u, idx){
+      if (!u) return;
       const img = new Image();
       img.crossOrigin = 'anonymous';
       img.onload = function(){
         gl.bindTexture(gl.TEXTURE_2D, texList[idx]);
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-        loadedScene++;
       };
       img.src = u;
     });
 
+    const bflyImg = new Image(); bflyImg.crossOrigin = 'anonymous'; bflyImg.src = opts.bflyUrl || '';
+    const accImgs = {};
+    Object.keys(ACC_SPEC).forEach(function(k){
+      const im = new Image(); im.crossOrigin = 'anonymous';
+      im.src = opts[ACC_SPEC[k].urlKey] || '';
+      accImgs[k] = im;
+    });
+
+    // 状态
     const start = performance.now();
-    let pointerUV = null;
-    let headAngle = 0, targetAngle = 0;
-    let blinkMix = 0, happyMix = 0;
-    let nextBlinkAt = 2.4, blinkT = -1;
-    let happyUntil = -1, doubleBlinkDone = false;
+    let pointerUV = null, lastPointerMove = -99;
+    let headAngle = 0, baseAngle = 0, wiggleAmp = 0, wiggleUntil = 0;
     let camX = 0, camY = 0, targetCamX = 0, targetCamY = 0;
+    let nextBlinkAt = 2.6, blinkUntil = 0;
+    let exprName = 'base', exprUntil = 0;
+    let sceneMode = 0;
+    let talking = false, talkOpen = 0;
+    let lookX = 0, lookY = 0; // UV 偏移
+    const accOn = { hp:false, crown:false, glasses:false, halo:false };
+    try {
+      const savedAcc = JSON.parse(localStorage.getItem('rk_sp_acc') || '{}');
+      Object.keys(accOn).forEach(function(k){ if (savedAcc && typeof savedAcc[k] === 'boolean') accOn[k] = savedAcc[k]; });
+      sceneMode = Math.max(0, Math.min(3, parseInt(localStorage.getItem('rk_sp_scene') || '0', 10) || 0));
+    } catch(e){}
 
-    // 蝴蝶飞行状态（在 2054×1148 逻辑坐标里）
-    let bX = 520, bY = 400, bVX = 0, bVY = 0;
-    let summonUntil = -1;
-    let resonanceT = -1;
+    // 蝴蝶
+    let bX = 520, bY = 400, bVX = 0, bVY = 0, summonUntil = -1;
+    let resonanceT = -1, lastBadgeL = -99, lastBadgeR = -99;
+    const glowLUntil = { v:0 }, glowRUntil = { v:0 };
+
     const particles = [];
+    const floatTexts = [];
+    const snacks = []; // 飞行零食
+    const rings = []; // 冲击光圈
+    let bubble = { text:'', until:0, startAt:0, dur:4 };
+    let ambient = [];
 
-    function spawnParticles(n, burst){
+    function spawnParticles(n, burst, opt){
+      opt = opt || {};
+      const cx = opt.x !== undefined ? opt.x : (burst ? 1230 + (Math.random()-.5)*320 : bX + (Math.random()-.5)*30);
+      const cy = opt.y !== undefined ? opt.y : (burst ? 700 + (Math.random()-.5)*180 : bY + (Math.random()-.5)*30);
       for (let i=0;i<n;i++){
         const a = Math.random()*Math.PI*2, sp = burst ? (90 + Math.random()*380) : (20 + Math.random()*60);
         particles.push({
-          x: burst ? 1230 + (Math.random()-.5)*320 : bX + (Math.random()-.5)*30,
-          y: burst ? 720 + (Math.random()-.5)*180 : bY + (Math.random()-.5)*30,
-          vx: Math.cos(a)*sp, vy: Math.sin(a)*sp - (burst ? 60 : 30),
-          life: burst ? (1.3 + Math.random()*1.1) : (1.2 + Math.random()),
-          max: burst ? 2.0 : 2.2,
-          size: burst ? (5 + Math.random()*9) : (3 + Math.random()*4),
-          kind: burst && i%4===0 ? 'heart' : 'glow',
-          col: i%2 === 0 ? '255,72,100' : '70,195,255'
+          x: cx + (opt.spread ? (Math.random()-.5)*opt.spread : 0), y: cy,
+          vx: Math.cos(a)*sp, vy: Math.sin(a)*sp - (burst ? 60 : 25),
+          life: burst ? (1.2 + Math.random()*1.0) : (1.2 + Math.random()*0.6),
+          max: 2.0,
+          size: burst ? (5 + Math.random()*8) : (3 + Math.random()*4),
+          kind: opt.kind || (burst && i%3===0 ? 'heart' : (i%5===0 ? 'star' : 'glow')),
+          col: opt.col || (i%2 === 0 ? '255,72,100' : '70,195,255')
         });
       }
     }
+    function addText(text, col){
+      if (floatTexts.length >= 3) floatTexts.shift();
+      const slot = floatTexts.length;
+      floatTexts.push({ text:text, col:col || '#ffffff', x: 1705, y: 130 + slot*54, life:2.1, max:2.1 });
+    }
+    function sayBubble(text, durSec){
+      bubble.text = String(text || '').slice(0, 90);
+      bubble.dur = durSec || Math.max(3.2, bubble.text.length * 0.26);
+      bubble.until = performance.now()/1000 + bubble.dur;
+      bubble.startAt = performance.now()/1000;
+    }
+    function setExpr(name, durSec){
+      if (!(name in EXPR_MAP)) name = 'base';
+      exprName = name;
+      exprUntil = name === 'base' ? 0 : (performance.now()/1000 + (durSec || 2.8));
+      if (name !== 'base' && name !== 'blink') blinkUntil = 0;
+    }
+    function sfx(kind){
+      try {
+        if (kind === 'pat'){ tone('sine',523,784,0.28,0.09,0); tone('sine',659,988,0.32,0.08,0.12); }
+        else if (kind === 'shy'){ tone('triangle',880,1174,0.16,0.07,0); tone('triangle',987,1318,0.22,0.06,0.10); }
+        else if (kind === 'pull'){ tone('sine',420,1480,0.32,0.10,0); tone('triangle',1320,1046,0.22,0.07,0.26); }
+        else if (kind === 'badgeL'){ tone('sine',660,990,0.35,0.10,0); tone('sine',990,1320,0.4,0.08,0.08); }
+        else if (kind === 'badgeR'){ tone('triangle',440,660,0.35,0.10,0); tone('sawtooth',660,880,0.3,0.04,0.08); }
+        else if (kind === 'snack'){ tone('sine',784,1046,0.18,0.08,0); tone('sine',1046,1318,0.2,0.08,0.14); }
+        else if (kind === 'cold'){ tone('square',1200,600,0.12,0.04,0); tone('sine',1400,1800,0.25,0.06,0.12); }
+        else if (kind === 'win'){ [523,659,784,1046].forEach((f,i)=>tone('triangle',f,f,0.28,0.09,i*0.09)); }
+        else if (kind === 'lose'){ tone('sawtooth',392,330,0.3,0.05,0); tone('sawtooth',330,247,0.42,0.05,0.22); }
+      } catch(e){}
+    }
 
-    function triggerHappy(durSec){
-      happyUntil = performance.now()/1000 + (durSec || 3.6);
+    function triggerTickleActive(){
+      if (performance.now()/1000 < tickleUntil) return;
+      tickleUntil = performance.now()/1000 + 0.35;
+    }
+    let tickleUntil = 0, lastTickleSound = 0, tickleHold = false;
+
+    // 核心部位互动
+    function doPart(part, fromButton){
+      const nowS = performance.now()/1000;
+      if (part === 'pat'){
+        setExpr('happy', 2.8);
+        spawnParticles(20, true, { x:1220, y:340, spread:260, kind:'heart', col:'255,95,140' });
+        addText('嘿嘿，摸摸头好舒服～', '#ffd6e6', 1220, 285);
+        sfx('pat');
+      } else if (part === 'cheek'){
+        setExpr('shy', 3.2);
+        spawnParticles(14, true, { x:1040, y:850, spread:80, kind:'glow', col:'255,110,150' });
+        spawnParticles(14, true, { x:1350, y:856, spread:80, kind:'glow', col:'255,110,150' });
+        addText('戳我干嘛啦……(脸红)', '#ffc2d4', 1190, 520);
+        sfx('shy');
+      } else if (part === 'ahoge'){
+        setExpr('surprise', 2.6);
+        wiggleAmp = 0.032; wiggleUntil = nowS + 1.25;
+        addText('哇呀！别拉我的呆毛！', '#aee6ff', 1220, 250);
+        sfx('pull');
+      } else if (part === 'badgeL' || part === 'badgeR'){
+        const isL = part === 'badgeL';
+        if (isL){ glowLUntil.v = nowS + 3.2; lastBadgeL = nowS; } else { glowRUntil.v = nowS + 3.2; lastBadgeR = nowS; }
+        const bx = isL ? 986 : 1572, by = isL ? 430 : 478;
+        rings.push({ x:bx, y:by, r:30, maxR:260, life:1.0, max:1.0, col: isL ? '80,200,255' : '255,85,105', head:true });
+        spawnParticles(24, true, { x:bx, y:by, spread:30, kind:'star', col: isL ? '90,200,255' : '255,80,100' });
+        sfx(isL ? 'badgeL' : 'badgeR');
+        if (nowS - (isL ? lastBadgeR : lastBadgeL) < 3.0){
+          // 双徽章在 3 秒内点亮 -> 红蓝共鸣爆发
+          glowLUntil.v = nowS + 4; glowRUntil.v = nowS + 4;
+          resonanceT = 0;
+          setExpr('happy', 4.2);
+          rings.push({ x:1220, y:700, r:80, maxR:900, life:1.4, max:1.4, col:'150,200,255', head:false });
+          spawnParticles(65, true, { x:1220, y:650, spread:420, kind:'star' });
+          addText('红蓝双核 · 共鸣全开！', '#ffe08a', 1220, 260);
+          tone('triangle',523,523,0.35,0.1,0); tone('triangle',659,659,0.35,0.1,0.09); tone('triangle',784,784,0.4,0.1,0.18); tone('sine',1046,1568,0.7,0.1,0.28);
+          if (opts.onDualCore) opts.onDualCore();
+        }
+      } else if (part === 'tickleBurst'){
+        tickleUntil = nowS + 2.2;
+      }
+    }
+
+    // 配饰绘制：先映射锚点像素位移再绕锚点旋转，与 WebGL 头部动作严格同步
+    function drawAccessories(t, angle){
+      // 顺序：光环 -> 耳机 -> 皇冠 -> 眼镜
+      ['halo','hp','crown','glasses'].forEach(function(k){
+        if (!accOn[k]) return;
+        const im = accImgs[k];
+        if (!im.complete || !im.naturalWidth) return;
+        const sp = ACC_SPEC[k];
+        if (sp.customHp){
+          // 三段原图分片绘制：以 1074x1100 为基准按比例换算，任意分辨率像素零拉伸
+          const rx = im.naturalWidth / 1074, ry = im.naturalHeight / 1100;
+          const tL = 0.50, sL = 905, sR = 1464, yCup = 790, cx0 = 1184.5;
+          const bSX = 0.81, bSY = 0.56, bLeft = -312 - 160*bSX;
+          const off0 = headDelta(sp.cx, sp.cy, t, angle, camX, camY);
+          const offA = headDelta(sp.cx + 60, sp.cy, t, angle, camX, camY);
+          const rot0 = Math.atan2(offA.dy - off0.dy, 60 + (offA.dx - off0.dx));
+          const iw0 = 1074, ih0 = 1100;
+          octx.save();
+          octx.translate(sp.cx + off0.dx, sp.cy + off0.dy);
+          octx.rotate(rot0);
+          octx.shadowColor = 'rgba(0,0,0,0.24)'; octx.shadowBlur = 12; octx.shadowOffsetY = 5;
+          const seamY = (515 - 790)*tL;
+          octx.drawImage(im, 0, 0, iw0*rx, 515*ry, bLeft, seamY - 515*bSY, iw0*bSX, 515*bSY);
+          octx.drawImage(im, 0, 515*ry, 520*rx, (ih0-515)*ry, (sL - cx0) - 225*tL, seamY, 520*tL, (ih0-515)*tL);
+          octx.drawImage(im, 575*rx, 515*ry, (iw0-575)*rx, (ih0-515)*ry, (sR - cx0) + (575-852)*tL, seamY, (iw0-575)*tL, (ih0-515)*tL);
+          octx.restore();
+          return;
+        }
+        const bobY = sp.bob ? Math.sin(t*2.1)*7 : 0;
+        const off = headDelta(sp.cx, sp.cy + bobY, t, angle, camX, camY);
+        const off2 = headDelta(sp.cx + 60, sp.cy + bobY, t, angle, camX, camY);
+        const rot = Math.atan2(off2.dy - off.dy, 60 + (off2.dx - off.dx)) + (sp.tilt || 0);
+        const drawW = sp.w, drawH = drawW * (im.naturalHeight / im.naturalWidth);
+        const scale = drawW / im.naturalWidth;
+        const cx = sp.cx + off.dx, cy = sp.cy + bobY + off.dy;
+        octx.save();
+        octx.translate(cx, cy);
+        octx.rotate(rot);
+        octx.shadowColor = 'rgba(0,0,0,0.22)'; octx.shadowBlur = 14; octx.shadowOffsetY = 6;
+        octx.drawImage(im, -sp.anchorX*scale, -sp.anchorY*scale, drawW, drawH);
+        octx.restore();
+      });
     }
 
     function drawButterfly(ctx, x, y, wingF, bank, drawW, alpha, glow){
@@ -3037,188 +3418,441 @@ window.RKSpiritHD = (function(){
         rg.addColorStop(0, 'rgba(255,200,120,.20)'); rg.addColorStop(0.6, 'rgba(150,90,255,.10)'); rg.addColorStop(1, 'rgba(120,80,255,0)');
         ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(x, y, drawW*0.65, 0, Math.PI*2); ctx.fill();
       }
-      ctx.translate(x, y);
-      ctx.rotate(bank);
+      ctx.translate(x, y); ctx.rotate(bank);
       ctx.shadowColor = 'rgba(0,0,0,.28)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 10;
       ctx.scale(wingF, 1);
-      // 左半翅
       ctx.drawImage(bflyImg, 0, 0, hw, ih, -drawW/2, -drawH/2, drawW/2, drawH);
-      // 右半翅
       ctx.drawImage(bflyImg, hw, 0, hw, ih, 0, -drawH/2, drawW/2, drawH);
       ctx.restore();
-      // 修正右半翅绘制（独立不缩放 X 偏移重绘以保证对齐）
-      // 蝶身中心细条不随扇翅横向压缩，避免身体变窄
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.translate(x, y); ctx.rotate(bank);
+      ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.rotate(bank);
       ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
       ctx.drawImage(bflyImg, hw - iw*0.035, 0, iw*0.07, ih, -drawW*0.035, -drawH/2, drawW*0.07, drawH);
       ctx.restore();
     }
 
+    function drawStarShape(ctx, x, y, r, rot){
+      ctx.beginPath();
+      for (let i=0;i<10;i++){
+        const rr = i%2===0 ? r : r*0.44, a = rot + i*Math.PI/5 - Math.PI/2;
+        if (i===0) ctx.moveTo(x+Math.cos(a)*rr, y+Math.sin(a)*rr); else ctx.lineTo(x+Math.cos(a)*rr, y+Math.sin(a)*rr);
+      }
+      ctx.closePath();
+    }
+
+    function drawBubble(ctx, nowSec){
+      if (nowSec >= bubble.until || !bubble.text) return;
+      const remain = bubble.until - nowSec;
+      const alpha = Math.min(1, (nowSec - bubble.startAt)*6, remain*2.2);
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.font = 'bold 33px "PingFang SC","Microsoft YaHei",sans-serif';
+      const maxW = 590;
+      const lines = []; let line = '';
+      for (const ch of bubble.text){
+        if (ctx.measureText(line + ch).width > maxW - 72){ lines.push(line); line = ch; } else line += ch;
+        if (lines.length >= 3) break;
+      }
+      if (line && lines.length < 4) lines.push(line);
+      if (lines.length > 4) lines.length = 4;
+      let wMax = 0; lines.forEach(function(l){ wMax = Math.max(wMax, ctx.measureText(l).width); });
+      const bw = Math.min(maxW, wMax + 74), bh = lines.length*46 + 36;
+      const bx = 88, by = 66;
+      ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
+      ctx.fillStyle = 'rgba(16,20,36,0.86)';
+      const r = 26;
+      ctx.beginPath();
+      ctx.moveTo(bx+r, by); ctx.arcTo(bx+bw, by, bx+bw, by+bh, r); ctx.arcTo(bx+bw, by+bh, bx, by+bh, r);
+      ctx.arcTo(bx, by+bh, bx, by, r); ctx.arcTo(bx, by, bx+bw, by, r); ctx.closePath(); ctx.fill();
+      ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+      const lg = ctx.createLinearGradient(bx, by, bx+bw, by+bh);
+      lg.addColorStop(0, '#ff4d6a'); lg.addColorStop(1, '#38b6ff');
+      ctx.strokeStyle = lg; ctx.lineWidth = 4; ctx.stroke();
+      // 小三角尾巴朝她
+      ctx.fillStyle = 'rgba(16,20,36,0.86)';
+      ctx.beginPath(); ctx.moveTo(bx+bw*0.62, by+bh-2); ctx.lineTo(bx+bw*0.68, by+bh+32); ctx.lineTo(bx+bw*0.75, by+bh-2); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.textBaseline = 'top';
+      lines.forEach(function(l, i){ ctx.fillText(l, bx+36, by+18 + i*46); });
+      ctx.restore();
+    }
+
+    function drawAmbient(t, dt){
+      if (sceneMode === 1){
+        // 星夜：窗外星点闪烁 + 萤火虫光点
+        if (ambient.length < 55){
+          for (let i=ambient.length; i<55; i++) ambient.push({ x:130+Math.random()*1780, y:60+Math.random()*900, r:2+Math.random()*5, ph:Math.random()*6.28, kind:i%6===0?'fly':'star' });
+        }
+        ambient.forEach(function(p){
+          const a = 0.35 + 0.65*Math.abs(Math.sin(t*1.6 + p.ph));
+          if (p.kind === 'star'){
+            octx.save(); octx.globalCompositeOperation = 'lighter';
+            octx.fillStyle = 'rgba(190,220,255,' + (a*0.9) + ')';
+            drawStarShape(octx, p.x, p.y, p.r*1.8, 0); octx.fill(); octx.restore();
+          } else {
+            const fx = p.x + Math.sin(t*0.6+p.ph)*35, fy = p.y + Math.cos(t*0.8+p.ph)*25;
+            octx.save(); octx.globalCompositeOperation = 'lighter';
+            const g = octx.createRadialGradient(fx, fy, 0, fx, fy, 22);
+            g.addColorStop(0, 'rgba(255,220,120,' + (a*0.8) + ')'); g.addColorStop(1, 'rgba(255,220,120,0)');
+            octx.fillStyle = g; octx.beginPath(); octx.arc(fx, fy, 22, 0, Math.PI*2); octx.fill(); octx.restore();
+          }
+        });
+      } else if (sceneMode === 2 || sceneMode === 3){
+        const isSak = sceneMode === 2;
+        if (ambient.length < 46){
+          for (let i=ambient.length; i<46; i++) ambient.push({ x:Math.random()*VW, y:Math.random()*VH, vy:(isSak?60:80)+Math.random()*90, vx:(isSak?30:10)+Math.random()*25, r:isSak?(8+Math.random()*8):(4+Math.random()*6), rot:Math.random()*6.28, ph:Math.random()*6.28 });
+        }
+        ambient.forEach(function(p){
+          p.y += p.vy*dt; p.x += (p.vx + Math.sin(t*1.4+p.ph)*35)*dt; p.rot += dt*1.6;
+          if (p.y > VH+30){ p.y = -30; p.x = Math.random()*VW; }
+          if (p.x > VW+30) p.x = -20;
+          octx.save(); octx.translate(p.x, p.y); octx.rotate(p.rot);
+          if (isSak){
+            octx.fillStyle = 'rgba(255,170,200,0.88)';
+            octx.beginPath(); octx.moveTo(0, -p.r); octx.bezierCurveTo(p.r, -p.r*0.6, p.r*0.9, p.r*0.8, 0, p.r); octx.bezierCurveTo(-p.r*0.9, p.r*0.8, -p.r, -p.r*0.6, 0, -p.r); octx.fill();
+          } else {
+            octx.fillStyle = 'rgba(255,255,255,0.88)';
+            octx.shadowColor = 'rgba(160,210,255,0.7)'; octx.shadowBlur = 8;
+            octx.beginPath(); octx.arc(0, 0, p.r*0.75, 0, Math.PI*2); octx.fill();
+          }
+          octx.restore();
+        });
+      } else {
+        ambient.length = 0;
+      }
+    }
+
+    function drawSnacks(dt){
+      // 零食从右上角飞入嘴部抛物线轨迹
+      const nowSn = performance.now()/1000;
+      for (let i=snacks.length-1; i>=0; i--){
+        const s = snacks[i];
+        s.t = (nowSn - s.startAt) / s.dur;
+        if (s.t >= 1){
+          snacks.splice(i, 1);
+          if (s.kind === 'candy'){ setExpr('happy', 3.4); spawnParticles(26, true, { x:1180, y:860, spread:120, kind:'star', col:'255,210,90' }); addText('星星糖甜甜的～', '#ffe28a', 1200, 600); tone('triangle',880,1320,0.3,0.08,0); }
+          else if (s.kind === 'cake'){ setExpr('shy', 3.6); spawnParticles(22, true, { x:1190, y:860, spread:160, kind:'heart', col:'255,110,160' }); addText('唔…奶油好甜，谢谢投喂…', '#ffc9dc', 1200, 600); sfx('pat'); }
+          else if (s.kind === 'cola'){ setExpr('surprise', 3.2); wiggleAmp = 0.018; wiggleUntil = performance.now()/1000 + 1.3; spawnParticles(28, true, { x:1185, y:855, spread:130, kind:'glow', col:'120,215,255' }); addText('哇！冰可乐好冰好刺激！', '#b5ecff', 1200, 600); sfx('cold'); }
+          continue;
+        }
+        const u = s.t;
+        const x = (1-u)*(1-u)*s.x0 + 2*(1-u)*u*1100 + u*u*1176;
+        const y = (1-u)*(1-u)*s.y0 + 2*(1-u)*u*480 + u*u*866;
+        octx.save();
+        octx.font = Math.round(95 + Math.sin(u*Math.PI)*35) + 'px serif';
+        octx.textAlign = 'center'; octx.textBaseline = 'middle';
+        octx.translate(x, y); octx.rotate(Math.sin(u*10)*0.35);
+        octx.fillText(s.icon, 0, 0);
+        octx.restore();
+      }
+    }
+
     function drawOverlay(t, dt){
       octx.clearRect(0, 0, VW, VH);
-      // 蝴蝶飞行轨迹：默认在窗外左侧翩翩起舞；引蝴蝶时飞到女孩鼻尖斜上方悬停
       const nowSec = performance.now()/1000;
+
+      // 1. 场景飘落粒子
+      drawAmbient(t, dt);
+
+      // 2. 徽章光晕环
+      [['L', glowLUntil.v, 986, 430, '90,200,255'], ['R', glowRUntil.v, 1572, 478, '255,85,105']].forEach(function(b){
+        if (nowSec >= b[1]) return;
+        const off = headDelta(b[2], b[3], t, headAngle, camX, camY);
+        const cx = b[2]+off.dx, cy = b[3]+off.dy;
+        const pulse = 1 + 0.08*Math.sin(t*14);
+        octx.save();
+        octx.strokeStyle = 'rgba(' + b[4] + ',0.92)';
+        octx.lineWidth = 10; octx.shadowColor = 'rgba(' + b[4] + ',1)'; octx.shadowBlur = 28;
+        octx.beginPath(); octx.arc(cx, cy, (b[0]==='L'?70:86)*pulse, 0, Math.PI*2); octx.stroke();
+        octx.restore();
+      });
+
+      // 3. 冲击光圈
+      for (let i=rings.length-1; i>=0; i--){
+        const r = rings[i];
+        r.life -= dt; r.r += (r.maxR - r.r)*Math.min(1, dt*5);
+        if (r.life <= 0){ rings.splice(i,1); continue; }
+        let dx = 0, dy = 0;
+        if (r.head){ const o = headDelta(r.x, r.y, t, headAngle, camX, camY); dx = o.dx; dy = o.dy; }
+        octx.save(); octx.globalCompositeOperation = 'lighter';
+        octx.strokeStyle = 'rgba(' + r.col + ',' + Math.min(1, r.life*1.4) + ')'; octx.lineWidth = 8;
+        octx.beginPath(); octx.arc(r.x+dx, r.y+dy, r.r, 0, Math.PI*2); octx.stroke(); octx.restore();
+      }
+
+      // 4. 蝴蝶（平时在窗外左玻璃翩翩起舞，引蝴蝶时飞到她左颊旁）
       let tx, ty;
       if (nowSec < summonUntil){
-        const u = Math.min(1, (summonUntil - nowSec) / 3.6);
-        tx = 882 + Math.sin(t*2.2)*14;
-        ty = 756 + Math.cos(t*3.0)*12;
-      } else if (pointerUV){
-        tx = Math.max(140, Math.min(1720, pointerUV.x * VW));
-        ty = Math.max(110, Math.min(840, pointerUV.y * VH));
+        tx = 838 + Math.sin(t*2.2)*12; ty = 690 + Math.cos(t*2.8)*12;
       } else {
-        tx = 545 + Math.sin(t*0.55)*225 + Math.sin(t*1.21)*38;
-        ty = 405 + Math.cos(t*0.77)*118 + Math.sin(t*1.55)*22;
+        tx = 540 + Math.sin(t*0.55)*215 + Math.sin(t*1.21)*36;
+        ty = 398 + Math.cos(t*0.77)*112 + Math.sin(t*1.55)*22;
       }
       const ax = (tx - bX)*18.0 - bVX*6.8, ay = (ty - bY)*18.0 - bVY*6.8;
-      bVX += ax*dt; bVY += ay*dt;
-      bX += bVX*dt; bY += bVY*dt;
+      bVX += ax*dt; bVY += ay*dt; bX += bVX*dt; bY += bVY*dt;
       const bank = Math.max(-0.42, Math.min(0.42, bVX*0.0011));
-      // 高速飞时扇翅快、悬停时柔和扇翅
       const speed = Math.min(1, Math.hypot(bVX,bVY)/400);
-      const phase = t * (16 + speed*12);
-      const wingF = 0.54 + 0.46*Math.abs(Math.cos(phase*0.5));
-
+      const wingF = 0.54 + 0.46*Math.abs(Math.cos(t*(8 + speed*6)));
       drawButterfly(octx, bX, bY, wingF, bank, 235, 1, true);
-
-      if (Math.random() < 0.35){
-        particles.push({ x: bX + (Math.random()-.5)*40, y: bY + 20, vx:(Math.random()-.5)*20, vy:20+Math.random()*25, life:1.4, max:1.4, size:2.5+Math.random()*2.5, kind:'glow', col: Math.random()<0.5 ? '255,215,130' : '255,120,150' });
+      if (Math.random() < 0.3){
+        particles.push({ x:bX+(Math.random()-.5)*40, y:bY+20, vx:(Math.random()-.5)*20, vy:20+Math.random()*25, life:1.3, max:1.3, size:2.5+Math.random()*2.5, kind:'glow', col:'255,215,130' });
       }
 
-      // 红蓝微光粒子（柔和光尘， additive 发光）
+      // 5. 配饰叠在蝴蝶上层（在女孩身上）
+      drawAccessories(t, headAngle);
+
+      // 6. 互动粒子
       octx.save();
-      octx.globalCompositeOperation = 'lighter';
       for (let i=particles.length-1;i>=0;i--){
         const p = particles[i];
         p.x += p.vx*dt; p.y += p.vy*dt; p.vy -= 4*dt; p.life -= dt;
         if (p.life <= 0){ particles.splice(i,1); continue; }
         const a = Math.min(1, p.life / (p.max*0.6));
         if (p.kind === 'heart'){
-          octx.save();
-          octx.globalAlpha = a*0.95;
-          octx.globalCompositeOperation = 'source-over';
-          const r = p.size*1.8;
-          octx.translate(p.x, p.y); octx.scale(r/20, r/20);
-          octx.fillStyle = p.col === '255,72,100' ? '#ff4f70' : '#45c4ff';
-          octx.beginPath(); octx.moveTo(0,6);
-          octx.bezierCurveTo(-22,-10,-10,-24,0,-12); octx.bezierCurveTo(10,-24,22,-10,0,6);
-          octx.fill(); octx.restore();
+          octx.save(); octx.globalAlpha = a*0.95;
+          octx.translate(p.x, p.y); const r = p.size*1.8; octx.scale(r/20, r/20);
+          octx.fillStyle = (p.col === '120,215,255' || p.col.indexOf('70,') === 0) ? '#45c4ff' : (p.col === '255,95,140' || p.col === '255,110,160' ? '#ff5f85' : '#ff4f70');
+          octx.beginPath(); octx.moveTo(0,6); octx.bezierCurveTo(-22,-10,-10,-24,0,-12); octx.bezierCurveTo(10,-24,22,-10,0,6); octx.fill(); octx.restore();
+        } else if (p.kind === 'star'){
+          octx.save(); octx.globalCompositeOperation = 'lighter';
+          octx.fillStyle = 'rgba(' + p.col + ',' + a + ')'; octx.shadowColor = 'rgba(' + p.col + ',.8)'; octx.shadowBlur = 12;
+          drawStarShape(octx, p.x, p.y, p.size*2.2, p.life*2); octx.fill(); octx.restore();
         } else {
+          octx.save(); octx.globalCompositeOperation = 'lighter';
           const r = p.size*3.2;
           const g = octx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
-          g.addColorStop(0, 'rgba(' + p.col + ',' + (a*0.9) + ')');
-          g.addColorStop(0.35, 'rgba(' + p.col + ',' + (a*0.35) + ')');
-          g.addColorStop(1, 'rgba(' + p.col + ',0)');
-          octx.fillStyle = g; octx.beginPath(); octx.arc(p.x, p.y, r, 0, Math.PI*2); octx.fill();
+          g.addColorStop(0, 'rgba(' + p.col + ',' + (a*0.9) + ')'); g.addColorStop(0.35, 'rgba(' + p.col + ',' + (a*0.35) + ')'); g.addColorStop(1, 'rgba(' + p.col + ',0)');
+          octx.fillStyle = g; octx.beginPath(); octx.arc(p.x, p.y, r, 0, Math.PI*2); octx.fill(); octx.restore();
         }
       }
       octx.restore();
+
+      // 7. 飘字与气泡与零食
+      for (let i=floatTexts.length-1; i>=0; i--){
+        const f = floatTexts[i]; f.life -= dt; f.y -= dt*52;
+        if (f.life <= 0){ floatTexts.splice(i,1); continue; }
+        octx.save();
+        octx.globalAlpha = Math.min(1, f.life*1.6);
+        octx.font = 'bold 32px "PingFang SC","Microsoft YaHei",sans-serif';
+        octx.textAlign = 'center';
+        octx.lineWidth = 8; octx.strokeStyle = 'rgba(15,18,32,0.85)'; octx.strokeText(f.text, f.x, f.y);
+        octx.fillStyle = f.col; octx.fillText(f.text, f.x, f.y);
+        octx.restore();
+      }
+      drawSnacks(dt);
+      drawBubble(octx, nowSec);
+
+      // 挠痒痒持续反应
+      if (nowSec < tickleUntil){
+        setExpr('happy', 0.6);
+        if (nowSec - lastTickleSound > 0.26){
+          lastTickleSound = nowSec;
+          tone('sine', 900 + Math.random()*500, 1200 + Math.random()*400, 0.11, 0.05, 0);
+          spawnParticles(4, true, { x:1230, y:520, spread:320, kind:'heart', col:'255,90,130' });
+          if (Math.random() < 0.35) addText(['哈哈哈～','别挠啦！','痒痒痒～'][Math.floor(Math.random()*3)], '#ffd0e0', 1220, 300);
+        }
+      }
     }
 
-    let lastT = performance.now();
     function renderGL(t){
       gl.viewport(0, 0, VW, VH);
       gl.useProgram(prog);
-      const units = [0, 1, 2];
-      units.forEach(function(u){
-        gl.activeTexture(gl.TEXTURE0 + u);
-        gl.bindTexture(gl.TEXTURE_2D, texList[u]);
-      });
-      gl.uniform1i(U.uBase, 0); gl.uniform1i(U.uBlink, 1); gl.uniform1i(U.uHappy, 2);
-      gl.uniform1f(U.uBlinkMix, blinkMix > 0.5 ? 1.0 : 0.0);
-      gl.uniform1f(U.uHappyMix, happyMix > 0.5 ? 1.0 : 0.0);
+      for (let u=0; u<6; u++){ gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, texList[u]); }
+      gl.uniform1i(U.uTex0, 0); gl.uniform1i(U.uTex1, 1); gl.uniform1i(U.uTex2, 2);
+      gl.uniform1i(U.uTex3, 3); gl.uniform1i(U.uTex4, 4); gl.uniform1i(U.uTex5, 5);
+      const nowSec = performance.now()/1000;
+      let st = (tickleHold && downPos) || nowSec < tickleUntil ? 2 : (EXPR_MAP[exprName] !== undefined ? EXPR_MAP[exprName] : 0);
+      if (st === 0 && nowSec < blinkUntil) st = 1;
+      gl.uniform1i(U.uState, st);
+      gl.uniform1f(U.uTalkOpen, talkOpen);
+      gl.uniform1f(U.uLookEnable, (st === 0 || st === 4 || st === 5) ? 1.0 : 0.0);
+      gl.uniform2f(U.uLook, lookX, lookY);
+      gl.uniform1i(U.uScene, sceneMode);
       gl.uniform1f(U.uTime, t);
       gl.uniform1f(U.uHeadAngle, headAngle);
       gl.uniform2f(U.uCam, camX, camY);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
 
+    let lastT = performance.now();
     function frame(now){
       requestAnimationFrame(frame);
       const r = canvas.getBoundingClientRect();
       if (r.bottom < 0 || r.top > window.innerHeight || document.hidden){ lastT = now; return; }
       const dt = Math.min(0.05, (now - lastT)/1000 || 0.016); lastT = now;
-      const t = (now - start)/1000, nowSec = now/1000;
-
-      // 蝴蝶目标影响脑袋朝向：蝴蝶在左时头轻轻左倾追随（角度幅度克制，避免穿帮）
-      let desiredAngle = Math.sin(t*0.7)*0.012;
-      if (pointerUV){
-        desiredAngle = Math.max(-0.048, Math.min(0.048, (pointerUV.x - 0.60) * 0.11));
-      } else if (nowSec < summonUntil){
-        desiredAngle = -0.038 + Math.sin(t*1.4)*0.01;
-      } else {
-        desiredAngle = -0.016 + Math.sin(t*0.6)*0.018;
+      const t = (performance.now() - start)/1000, nowSec = performance.now()/1000;
+      if (downPos && !tickleSession && !tickleMoved && (performance.now() - downTime) >= 1050){
+        tickleSession = true; tickleHold = true; tickleUntil = nowSec + 1.2;
+        addText('呀！好痒哈哈哈～');
+        if (opts.onTickle) opts.onTickle(true);
       }
-      headAngle += (desiredAngle - headAngle)*Math.min(1, dt*3);
+      if (tickleHold && downPos) tickleUntil = nowSec + 1.2;
+
+      // 头部朝向 + 抖动
+      let desiredAngle = Math.sin(t*0.7)*0.012;
+      if (pointerUV && (t - lastPointerMove) < 3){
+        desiredAngle = Math.max(-0.045, Math.min(0.045, (pointerUV.x - 0.59) * 0.10));
+      } else {
+        desiredAngle = -0.012 + Math.sin(t*0.6)*0.018;
+      }
+      baseAngle += (desiredAngle - baseAngle)*Math.min(1, dt*3);
+      if (nowSec > wiggleUntil) wiggleAmp = Math.max(0, wiggleAmp - dt*0.05);
+      if (nowSec < tickleUntil) wiggleAmp = 0.022;
+      headAngle = baseAngle + wiggleAmp * Math.sin(t*42);
 
       camX += (targetCamX - camX)*Math.min(1, dt*3);
       camY += (targetCamY - camY)*Math.min(1, dt*3);
 
-      // 自然眨眼
-      if (blinkT < 0 && t > nextBlinkAt && nowSec > happyUntil){
-        blinkT = 0;
-        nextBlinkAt = t + 2.8 + Math.random()*2.8;
+      // 眼神盯人：鼠标在附近盯鼠标；不在就盯蝴蝶
+      const gx = (pointerUV && (t - lastPointerMove) < 2.5) ? (pointerUV.x*VW) : bX;
+      const gy = (pointerUV && (t - lastPointerMove) < 2.5) ? (pointerUV.y*VH) : bY;
+      let dx = (gx - 1184)/360, dy = (gy - 766)/300;
+      const mag = Math.hypot(dx, dy);
+      if (mag > 1){ dx /= mag; dy /= mag; }
+      const targetLX = dx * 11.5 / VW, targetLY = dy * 9.5 / VH;
+      lookX += (targetLX - lookX)*Math.min(1, dt*9);
+      lookY += (targetLY - lookY)*Math.min(1, dt*9);
+
+      // 说话嘴型
+      const tTalk = talking ? (0.28 + 0.72*Math.abs(Math.sin(t*13.5))*(0.65 + 0.35*Math.sin(t*7.3))) : 0;
+      talkOpen += (tTalk - talkOpen)*Math.min(1, dt*22);
+
+      // 自然眨眼（仅在无表情保持且未说话时）
+      if (nowSec > exprUntil && nowSec > tickleUntil && blinkUntil < nowSec && t > nextBlinkAt){
+        blinkUntil = nowSec + 0.115;
+        nextBlinkAt = t + 2.6 + Math.random()*2.6;
       }
-      if (blinkT >= 0){
-        blinkT += dt;
-        const D = 0.22;
-        blinkMix = blinkT < D/2 ? (blinkT/(D/2)) : Math.max(0, 1 - (blinkT - D/2)/(D/2));
-        if (blinkT >= D){ blinkT = -1; blinkMix = 0; }
-      }
-      const isHappy = nowSec < happyUntil;
-      happyMix = isHappy ? Math.min(1, happyMix + dt*25) : Math.max(0, happyMix - dt*25);
-      if (isHappy && blinkMix > 0.05) blinkMix = 0;
 
       renderGL(t);
       drawOverlay(t, dt);
     }
     requestAnimationFrame(frame);
 
-    function toUV(e){
+    // 指针交互：眼神、部位点击、长按挠痒痒
+    function toLogical(e){
       const r = canvas.getBoundingClientRect();
-      return { x: (e.clientX - r.left)/r.width, y: (e.clientY - r.top)/r.height };
+      return { x: (e.clientX - r.left)/r.width*VW, y: (e.clientY - r.top)/r.height*VH };
     }
+    function dist(x1,y1,x2,y2){ return Math.hypot(x1-x2, y1-y2); }
+
+    function hitTest(x, y){
+      // 呆毛环热区
+      if (x >= 1080 && x <= 1285 && y >= 205 && y <= 305) return 'ahoge';
+      if (dist(x, y, 986, 430) < 74) return 'badgeL';
+      if (dist(x, y, 1572, 478) < 88) return 'badgeR';
+      if (dist(x, y, 1042, 852) < 82 || dist(x, y, 1348, 858) < 82) return 'cheek';
+      if (dist(x, y, 1184, 845) < 68) return 'cheek';
+      // 头顶与刘海摸头区（在眼睛上方）
+      const dx = (x - 1220)/295, dy = (y - 470)/175;
+      if (dx*dx + dy*dy <= 1.0 && y < 655) return 'pat';
+      return null;
+    }
+
+    let downPos = null, downTime = 0, tickleSession = false, tickleMoved = false;
+    function clearLong(){ tickleMoved = true; }
+
+    canvas.style.cursor = 'pointer';
+    canvas.style.touchAction = 'pan-y';
     canvas.addEventListener('pointermove', function(e){
-      const p = toUV(e);
-      pointerUV = p;
-      targetCamX = (0.5 - p.x)*0.012; targetCamY = (0.5 - p.y)*0.008;
+      const p = toLogical(e); pointerUV = { x: p.x/VW, y: p.y/VH }; lastPointerMove = (performance.now() - start)/1000;
+      targetCamX = (0.5 - p.x/VW)*0.008; targetCamY = (0.5 - p.y/VH)*0.006;
+      if (downPos && Math.hypot(p.x-downPos.x, p.y-downPos.y) > 38){ clearLong(); if (tickleSession){ tickleSession = false; tickleHold = false; tickleUntil = 0; if (opts.onTickle) opts.onTickle(false); } }
     });
-    canvas.addEventListener('pointerleave', function(){ pointerUV = null; targetCamX = 0; targetCamY = 0; });
-    canvas.addEventListener('pointerdown', function(){
-      api.resonate();
+    canvas.addEventListener('pointerleave', function(){
+      pointerUV = null; targetCamX = 0; targetCamY = 0;
+      clearLong();
+      if (tickleSession){ tickleSession = false; tickleHold = false; tickleUntil = 0; if (opts.onTickle) opts.onTickle(false); }
+      downPos = null;
+    });
+    canvas.addEventListener('pointerdown', function(e){
+      downPos = toLogical(e); downTime = performance.now(); tickleSession = false; tickleHold = false; tickleMoved = false;
+    });
+    window.addEventListener('pointerup', function(e){
+      clearLong();
+      if (tickleSession){
+        tickleSession = false; tickleHold = false; tickleUntil = 0;
+        addText('呼…不闹啦，累死我了～');
+        if (opts.onTickle) opts.onTickle(false);
+      } else if (downPos){
+        const r = canvas.getBoundingClientRect();
+        if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom){
+          const p = toLogical(e);
+          if (dist(p.x, p.y, downPos.x, downPos.y) < 38){
+            const part = hitTest(p.x, p.y);
+            if (part){ doPart(part); if (opts.onPart) opts.onPart(part); }
+            else { api.resonate(); if (opts.onPart) opts.onPart('resonate'); }
+          }
+        }
+      }
+      downPos = null;
     });
 
     function drawComposite(dstW, dstH){
       const c = document.createElement('canvas');
       c.width = dstW; c.height = dstH;
       const ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
       renderGL((performance.now() - start)/1000);
       ctx.drawImage(canvas, 0, 0, dstW, dstH);
       ctx.drawImage(overlay, 0, 0, dstW, dstH);
       return c;
     }
 
+    function roundRect(ctx, x, y, w, h, r){
+      ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+    }
+
     const api = {
       isHD: true,
       summon: function(){
         summonUntil = performance.now()/1000 + 4.2;
-        triggerHappy(4.2);
+        setExpr('happy', 4.0);
         spawnParticles(14, false);
+        addText('蝴蝶飞过来啦～', '#ffe28a', 860, 610);
+        tone('sine', 1174, 1568, 0.25, 0.07, 0); tone('sine', 1318, 1760, 0.3, 0.06, 0.14);
       },
       resonate: function(){
-        triggerHappy(3.8);
+        setExpr('happy', 3.8);
         spawnParticles(42, true);
-        try {
-          const fn = window.RKGameTone;
-          if (fn){
-            fn('triangle',523.25,523.25,0.35,0.10,0);
-            fn('triangle',659.25,659.25,0.35,0.10,0.09);
-            fn('triangle',783.99,783.99,0.4,0.10,0.18);
-            fn('triangle',1046.5,1046.5,0.55,0.10,0.28);
-          }
-        } catch(e){}
+        api.sfxChords = true;
+        tone('triangle',523.25,523.25,0.35,0.10,0);
+        tone('triangle',659.25,659.25,0.35,0.10,0.09);
+        tone('triangle',783.99,783.99,0.4,0.10,0.18);
+        tone('triangle',1046.5,1046.5,0.55,0.10,0.28);
+      },
+      touchPart: function(name){
+        if (name === 'tickle'){ doPart('tickleBurst'); return; }
+        doPart(name);
+      },
+      feed: function(kind){
+        const icon = kind === 'candy' ? '🍬' : (kind === 'cake' ? '🍰' : '🥤');
+        snacks.push({ kind: kind, icon: icon, t:0, startAt: performance.now()/1000, dur:0.72, x0:1760, y0:210 });
+        tone('sine', 980, 1320, 0.16, 0.06, 0);
+        setExpr('surprise', 0.7);
+        return 0.78; // 反应触发延迟秒数
+      },
+      setAccessory: function(key, on){
+        if (key in accOn){
+          accOn[key] = !!on;
+          try { localStorage.setItem('rk_sp_acc', JSON.stringify(accOn)); } catch(e){}
+          if (on) spawnParticles(14, true, { x:1230, y:420, spread:300, kind:'star', col:'255,225,120' });
+        }
+        return accOn[key];
+      },
+      getAccessories: function(){ return Object.assign({}, accOn); },
+      setScene: function(idx){
+        sceneMode = Math.max(0, Math.min(3, idx|0)); ambient.length = 0;
+        try { localStorage.setItem('rk_sp_scene', String(sceneMode)); } catch(e){}
+        const names = ['回到暖暖阳光窗台啦～','哇，月亮出来了，好漂亮～','樱花飘落，好浪漫……','下雪啦！外面白茫茫一片～'];
+        addText(names[sceneMode], '#ffffff', 1220, 285);
+        setExpr(sceneMode === 0 ? 'happy' : 'base', 2.4);
+      },
+      getScene: function(){ return sceneMode; },
+      setTalking: function(on){ talking = !!on; if (!on) talkOpen = 0; },
+      sayBubble: sayBubble,
+      setExpr: setExpr,
+      getExprCN: function(){
+        const nowSec = performance.now()/1000;
+        if ((tickleHold && downPos) || nowSec < tickleUntil) return '被挠痒痒大笑中';
+        if (nowSec > exprUntil) return EXPR_CN.base;
+        return EXPR_CN[exprName] || EXPR_CN.base;
       },
       snapshot: function(){
         const c = drawComposite(VW, VH);
@@ -3226,6 +3860,81 @@ window.RKSpiritHD = (function(){
         a.download = '瑞克星_双核星灵_超清原画.png';
         a.href = c.toDataURL('image/png');
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      },
+      polaroid: function(nick, titleText, affNum, extraBadgeText){
+        drawComposite(1640, 917); // 预热当前帧渲染到主画布
+        const comp = drawComposite(1640, 917);
+        const W = 1960, H = 1560;
+        const c = document.createElement('canvas'); c.width = W; c.height = H;
+        const ctx = c.getContext('2d');
+        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+        // 外层深色镭射背景
+        const bg = ctx.createLinearGradient(0,0,W,H);
+        bg.addColorStop(0, '#0c1020'); bg.addColorStop(0.5, '#151426'); bg.addColorStop(1, '#0b1826');
+        ctx.fillStyle = bg; ctx.fillRect(0,0,W,H);
+        const g1 = ctx.createRadialGradient(120,120,10,120,120,900);
+        g1.addColorStop(0,'rgba(255,60,90,0.32)'); g1.addColorStop(1,'rgba(255,60,90,0)');
+        ctx.fillStyle = g1; ctx.fillRect(0,0,W,H);
+        const g2 = ctx.createRadialGradient(W-100,H-60,10,W-100,H-60,1000);
+        g2.addColorStop(0,'rgba(50,170,255,0.32)'); g2.addColorStop(1,'rgba(50,170,255,0)');
+        ctx.fillStyle = g2; ctx.fillRect(0,0,W,H);
+        // 斜向红蓝速度线装饰
+        ctx.save(); ctx.globalAlpha = 0.18;
+        for (let i=-6;i<24;i++){
+          ctx.strokeStyle = i%2 ? '#ff4d6a' : '#38b6ff'; ctx.lineWidth = i%3===0 ? 8 : 2;
+          ctx.beginPath(); ctx.moveTo(i*120, 0); ctx.lineTo(i*120 - 600, H); ctx.stroke();
+        }
+        ctx.restore();
+        // 拍立得白色相纸（轻微倾斜）
+        ctx.save();
+        ctx.translate(W/2, H/2); ctx.rotate(-0.022); ctx.translate(-W/2, -H/2);
+        ctx.shadowColor = 'rgba(0,0,0,0.65)'; ctx.shadowBlur = 60; ctx.shadowOffsetY = 28;
+        ctx.fillStyle = '#fbfaf6';
+        roundRect(ctx, 110, 96, W-220, H-190, 22); ctx.fill();
+        ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+        // 内框细红蓝线
+        ctx.strokeStyle = '#e5e0d8'; ctx.lineWidth = 2;
+        roundRect(ctx, 136, 122, W-272, H-242, 14); ctx.stroke();
+        // 照片
+        ctx.drawImage(comp, 160, 146, W-320, 917);
+        ctx.strokeStyle = 'rgba(0,0,0,0.06)'; ctx.lineWidth = 3; ctx.strokeRect(160,146,W-320,917);
+        // 底部签名区（奶白纸上墨水字）
+        ctx.fillStyle = '#181d2c';
+        ctx.font = '900 56px "PingFang SC","Microsoft YaHei",sans-serif';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText('双核星灵 · 契约纪念', 190, 1186);
+        ctx.font = '600 32px "PingFang SC","Microsoft YaHei",sans-serif';
+        ctx.fillStyle = '#545b70';
+        ctx.fillText('羁绊等级：' + titleText + '  ｜  好感度 ' + affNum + (extraBadgeText ? ('  ｜  ' + extraBadgeText) : ''), 190, 1246);
+        // 昵称渐变字
+        const ng = ctx.createLinearGradient(190,0,780,0); ng.addColorStop(0,'#e82848'); ng.addColorStop(1,'#1677e8');
+        ctx.font = '900 44px "PingFang SC","Microsoft YaHei",sans-serif';
+        ctx.fillStyle = ng;
+        ctx.fillText('@' + nick, 190, 1326);
+        // 右侧日期与徽章
+        const d = new Date();
+        const ds = d.getFullYear() + '.' + String(d.getMonth()+1).padStart(2,'0') + '.' + String(d.getDate()).padStart(2,'0');
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#333a4d'; ctx.font = '700 38px Consolas,Menlo,monospace'; ctx.fillText(ds, W-310, 1240);
+        ctx.font = '500 25px "PingFang SC","Microsoft YaHei",sans-serif'; ctx.fillStyle = '#8a90a0';
+        ctx.fillText('ruikstar · GitHub Pages 专属定制', W-310, 1290);
+        // 两个红蓝小 R 圆章
+        [['#e82848', W-248], ['#1677e8', W-170]].forEach(function(item, i){
+          const cx = item[1], cy = 1225, r = 27;
+          ctx.fillStyle = item[0]; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.font = '900 32px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('R', cx, cy+2);
+        });
+        ctx.restore();
+        return c;
+      },
+      downloadPolaroid: function(nick, titleText, affNum, extraBadgeText){
+        const c = api.polaroid(nick, titleText, affNum, extraBadgeText);
+        const url = c.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.download = '瑞克星_双核星灵_拍立得_' + nick.replace(/[\\/:*?"<>|\s]+/g,'_') + '.png';
+        a.href = url;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        return url.length;
       },
       record: function(cb){
         if (!canvas.captureStream || typeof MediaRecorder === 'undefined') return false;
@@ -3249,9 +3958,7 @@ window.RKSpiritHD = (function(){
             setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 2000);
             if (cb) cb();
           };
-          api.summon();
-          api.resonate();
-          rec.start();
+          api.summon(); api.resonate(); rec.start();
           let recording = true;
           const t0 = performance.now();
           function drawRec(){
@@ -3276,54 +3983,510 @@ window.RKSpiritHD = (function(){
     return api;
   }
 
-  // 若极老设备不支持 WebGL，退回 2D 绘制原画（依然是超清原画，不画简笔画）
   function initFallback(canvas, overlay, opts){
     const ctx = canvas.getContext('2d');
     overlay.style.display = 'none';
     canvas.width = VW; canvas.height = VH;
     const img = new Image(); img.src = opts.baseUrl;
-    const happy = new Image(); happy.src = opts.happyUrl;
-    let happyUntil = 0;
     (function loop(){
       requestAnimationFrame(loop);
-      if (img.complete && img.naturalWidth){
-        ctx.clearRect(0,0,VW,VH);
-        ctx.drawImage(img, 0, 0, VW, VH);
-        if (performance.now() < happyUntil && happy.complete) ctx.drawImage(happy, 0, 0, VW, VH);
-      }
+      if (img.complete && img.naturalWidth){ ctx.clearRect(0,0,VW,VH); ctx.drawImage(img, 0, 0, VW, VH); }
     })();
     return {
       isHD: false,
-      summon: function(){ happyUntil = performance.now() + 3500; },
-      resonate: function(){ happyUntil = performance.now() + 3500; },
+      summon: function(){}, resonate: function(){}, touchPart: function(){}, feed: function(){ return 0.8; },
+      setAccessory: function(){ return false; }, getAccessories: function(){ return {}; }, setScene: function(){}, getScene: function(){ return 0; },
+      setTalking: function(){}, sayBubble: function(){}, setExpr: function(){}, getExprCN: function(){ return '星灵'; },
       snapshot: function(){ const a=document.createElement('a'); a.download='瑞克星_双核星灵_超清原画.png'; a.href=canvas.toDataURL('image/png'); a.click(); },
-      record: function(){ return false; }
+      downloadPolaroid: function(){}, record: function(){ return false; }
     };
   }
 
   return { init: initSpiritHD };
 })();
 
+</script>
+<script>
 (function(){
+  'use strict';
   var c = document.getElementById('spiritCanvas'), fx = document.getElementById('spiritOverlay');
   if (!c || !fx || !window.RKSpiritHD) return;
-  var sp = RKSpiritHD.init(c, fx, {
-    baseUrl: 'https://xrx77.github.io/ruikstar/sp_base.webp?v=2',
-    blinkUrl: 'https://xrx77.github.io/ruikstar/sp_blink.webp?v=2',
-    happyUrl: 'https://xrx77.github.io/ruikstar/sp_happy.webp?v=2',
-    bflyUrl: 'https://xrx77.github.io/ruikstar/spirit_bfly.webp'
+  var BASE = 'https://xrx77.github.io/ruikstar/';
+
+  function $(id){ return document.getElementById(id); }
+  function lsGetJSON(k, def){ try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v === null ? def : v; } catch(e){ return def; } }
+  function lsSet(k, v){ try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch(e){} }
+  function tip(m){
+    var t = $('toast');
+    if (t){ t.textContent = m; t.classList.add('show'); clearTimeout(tip._t); tip._t = setTimeout(function(){ t.classList.remove('show'); }, 2800); }
+  }
+  function soundOn(){
+    var b = $('soundToggleBtn');
+    return b ? b.textContent.indexOf('声音关') < 0 : true;
+  }
+  function copyTxt(text, okMsg){
+    function done(){ tip(okMsg || '已复制到剪贴板'); }
+    if (navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(done).catch(function(){ fallbackCopy(text, done); });
+    } else fallbackCopy(text, done);
+  }
+  function fallbackCopy(text, done){
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta); done();
+    } catch(e){ tip('复制失败，请手动长按复制'); }
+  }
+  function b64EncodeUnicode(str){
+    return btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function b64DecodeUnicode(b64url){
+    var b = b64url.replace(/-/g, '+').replace(/_/g, '/');
+    while (b.length % 4) b += '=';
+    return decodeURIComponent(escape(atob(b)));
+  }
+
+  var LEVELS = [
+    { min: 0,   name: '初识星灵' },
+    { min: 30,  name: '熟悉伙伴' },
+    { min: 80,  name: '默契搭档' },
+    { min: 180, name: '红蓝羁绊' },
+    { min: 350, name: '灵魂契约' },
+    { min: 600, name: '永恒星核' }
+  ];
+  function levelIdx(aff){
+    var idx = 0;
+    for (var i=0; i<LEVELS.length; i++) if (aff >= LEVELS[i].min) idx = i;
+    return idx;
+  }
+
+  var aff = Math.max(0, parseInt(localStorage.getItem('rk_sp_aff') || '0', 10) || 0);
+  var actTotal = Math.max(0, parseInt(localStorage.getItem('rk_sp_act_total') || '0', 10) || 0);
+  var patTotal = Math.max(0, parseInt(localStorage.getItem('rk_sp_pat_total') || '0', 10) || 0);
+  var gainCD = {};
+
+  function updateHUD(){
+    var li = levelIdx(aff), cur = LEVELS[li], nxt = LEVELS[li+1];
+    var lvNum = li + 1;
+    $('spLevelTitle').textContent = 'Lv.' + lvNum + ' ' + cur.name;
+    $('spAffNow').textContent = String(aff);
+    if (nxt){
+      var pct = Math.min(100, Math.round((aff - cur.min) / (nxt.min - cur.min) * 100));
+      $('spAffFill').style.width = pct + '%';
+      $('spAffNext').textContent = '再涨 ' + (nxt.min - aff) + ' 好感升「' + nxt.name + '」';
+    } else {
+      $('spAffFill').style.width = '100%';
+      $('spAffNext').textContent = '已满级 · 永恒相伴';
+    }
+    $('spTotalPat').textContent = '互动 ' + actTotal + ' 次 · 摸头 ' + patTotal + ' 次';
+  }
+
+  function addAff(pts, key, cdSec){
+    actTotal++; lsSet('rk_sp_act_total', actTotal);
+    if (key === 'pat'){ patTotal++; lsSet('rk_sp_pat_total', patTotal); }
+    var now = Date.now() / 1000;
+    if (key && gainCD[key] && (now - gainCD[key]) < (cdSec || 4)){
+      updateHUD();
+      return false;
+    }
+    if (key) gainCD[key] = now;
+    var before = levelIdx(aff);
+    aff += pts;
+    var after = levelIdx(aff);
+    lsSet('rk_sp_aff', aff);
+    updateHUD();
+    if (after > before){
+      setTimeout(function(){
+        sp.resonate();
+        var cur = LEVELS[after];
+        sp.sayBubble('哇！我们的羁绊升级成「' + cur.name + '」啦！', 5);
+        tip('🎉 好感度升级！解锁称号「Lv.' + (after+1) + ' ' + cur.name + '」');
+      }, 650);
+    }
+    return true;
+  }
+
+  var PART_GAIN = { pat:[5,4], cheek:[4,4], ahoge:[3,4], badgeL:[3,4], badgeR:[3,4], resonate:[2,5] };
+  function wrapActionResult(part){
+    if (PART_GAIN[part]) addAff(PART_GAIN[part][0], part, PART_GAIN[part][1]);
+  }
+
+  var sp = window.RKSpiritHD.init(c, fx, {
+    baseUrl: BASE + 'sp_base.webp?v=2',
+    blinkUrl: BASE + 'sp_blink.webp?v=2',
+    happyUrl: BASE + 'sp_happy.webp?v=2',
+    shyUrl: BASE + 'sp_shy.webp',
+    surpriseUrl: BASE + 'sp_surprise.webp',
+    poutUrl: BASE + 'sp_pout.webp',
+    bflyUrl: BASE + 'spirit_bfly.webp',
+    accHpUrl: BASE + 'acc_hp.webp?v=3',
+    accCrownUrl: BASE + 'acc_crown.webp',
+    accGlUrl: BASE + 'acc_glasses.webp',
+    accHaloUrl: BASE + 'acc_halo.webp',
+    onPart: function(part){ wrapActionResult(part); },
+    onTickle: function(on){ if (on){ addAff(4, 'tickle', 5); } },
+    onDualCore: function(){ addAff(15, 'dualcore', 12); tip('🔥 红蓝双徽章同时点亮，共鸣爆发！'); }
   });
   window.__spHD = sp;
-  function tip(m){
-    var t = document.getElementById('toast');
-    if (t){ t.textContent = m; t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 2600); }
+
+  var origTouch = sp.touchPart.bind(sp);
+
+  // 所有快捷部位按钮（也供点击画布部位走同一个入口）
+  function runPart(name){
+    if (name === 'tickle'){
+      sp.touchPart('tickle');
+      addAff(4, 'tickle', 5);
+      return;
+    }
+    origTouch(name);
+    wrapActionResult(name);
   }
-  document.getElementById('spSummonBtn').addEventListener('click', function(){ sp.summon(); tip('🦋 蝴蝶飞来鼻尖啦——快看她笑起来的样子！'); });
-  document.getElementById('spResonateBtn').addEventListener('click', function(){ sp.resonate(); });
-  document.getElementById('spWallBtn').addEventListener('click', function(){
+  window.__spRunPart = runPart;
+
+  updateHUD();
+  setInterval(function(){
+    var mt = $('spMoodTag');
+    if (mt) mt.textContent = sp.getExprCN();
+  }, 450);
+
+  // 标签页切换
+  var tabBtns = Array.prototype.slice.call(document.querySelectorAll('[data-sptab]'));
+  function switchTab(k){
+    tabBtns.forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-sptab') === k); });
+    ['touch','dress','talk','game'].forEach(function(t){
+      var p = $('spPanel-' + t);
+      if (p) p.style.display = (t === k) ? '' : 'none';
+    });
+  }
+  tabBtns.forEach(function(b){
+    b.addEventListener('click', function(){ switchTab(b.getAttribute('data-sptab')); });
+  });
+
+  // 1. 亲密互动按钮
+  document.querySelectorAll('[data-sp-part]').forEach(function(b){
+    b.addEventListener('click', function(){ runPart(b.getAttribute('data-sp-part')); });
+  });
+  $('spSummonBtn').addEventListener('click', function(){ sp.summon(); tip('🦋 蝴蝶飞到她身边啦，快看她笑！'); addAff(2, 'summon', 6); });
+  $('spResonateBtn').addEventListener('click', function(){ sp.resonate(); addAff(2, 'resonate', 5); });
+
+  // 4. 投喂零食
+  var FEED_META = { candy:{ aff:4, cd:5, label:'星星糖' }, cake:{ aff:8, cd:6, label:'草莓蛋糕' }, cola:{ aff:6, cd:5, label:'冰可乐' } };
+  document.querySelectorAll('[data-feed]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var k = b.getAttribute('data-feed'), meta = FEED_META[k];
+      if (!meta) return;
+      var delay = sp.feed(k);
+      tip('投喂了' + meta.label + '～看她反应！');
+      setTimeout(function(){ addAff(meta.aff, 'feed_' + k, meta.cd); }, (delay || 0.78)*1000);
+    });
+  });
+
+  // 5. 配饰换装（记忆状态）
+  function syncAccUI(){
+    var st = sp.getAccessories();
+    document.querySelectorAll('[data-acc]').forEach(function(b){
+      b.classList.toggle('on', !!st[b.getAttribute('data-acc')]);
+    });
+  }
+  document.querySelectorAll('[data-acc]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var k = b.getAttribute('data-acc');
+      var nowOn = sp.setAccessory(k, !sp.getAccessories()[k]);
+      syncAccUI();
+      if (window.RKGameTone) window.RKGameTone('sine', 880, 1174, 0.15, 0.06, 0);
+      tip(nowOn ? '配饰已戴上（会自动记住）' : '配饰已摘下');
+    });
+  });
+  syncAccUI();
+  $('spAccClearBtn').addEventListener('click', function(){
+    ['hp','crown','glasses','halo'].forEach(function(k){ sp.setAccessory(k, false); });
+    syncAccUI(); tip('已卸下全部配饰');
+  });
+
+  // 6. 场景氛围切换
+  function syncSceneUI(){
+    var s = sp.getScene();
+    document.querySelectorAll('[data-scene]').forEach(function(b){
+      b.classList.toggle('on', parseInt(b.getAttribute('data-scene'), 10) === s);
+    });
+  }
+  document.querySelectorAll('[data-scene]').forEach(function(b){
+    b.addEventListener('click', function(){
+      sp.setScene(parseInt(b.getAttribute('data-scene'), 10));
+      syncSceneUI();
+    });
+  });
+  syncSceneUI();
+
+  // 7 & 8. TTS 语音 + 聊天 + 自定义词库
+  var synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
+  var voicesCache = [];
+  function refreshVoices(){ if (synth) voicesCache = synth.getVoices() || []; }
+  if (synth){
+    refreshVoices();
+    if (typeof synth.addEventListener === 'function') synth.addEventListener('voiceschanged', refreshVoices);
+  }
+  var ttsSafetyTimer = null, speakToken = 0;
+  function stopSpeaking(){
+    speakToken++;
+    if (synth){ try { synth.cancel(); } catch(e){} }
+    if (ttsSafetyTimer){ clearTimeout(ttsSafetyTimer); ttsSafetyTimer = null; }
+    sp.setTalking(false);
+  }
+  function speakNow(text, showToastOnMute){
+    sp.sayBubble(text, Math.max(4, String(text).length * 0.32));
+    if (!soundOn()){
+      if (showToastOnMute !== false) tip('右上角「声音」关着呢，已用字幕气泡显示（打开声音就有语音）');
+      return;
+    }
+    if (!synth || typeof SpeechSynthesisUtterance === 'undefined'){
+      tip('当前浏览器不支持语音合成，已用字幕气泡显示～');
+      return;
+    }
+    try {
+      synth.cancel();
+      var myToken = ++speakToken;
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'zh-CN'; u.pitch = 1.32; u.rate = 1.05;
+      if (!voicesCache.length) refreshVoices();
+      for (var i=0;i<voicesCache.length;i++){
+        if (/zh[-_]/i.test(voicesCache[i].lang) || /Chinese|Mandarin|中文|普通话/i.test(voicesCache[i].name)){
+          u.voice = voicesCache[i]; break;
+        }
+      }
+      u.onstart = function(){ sp.setTalking(true); };
+      u.onend = function(){ if (myToken !== speakToken) return; sp.setTalking(false); if (ttsSafetyTimer){ clearTimeout(ttsSafetyTimer); ttsSafetyTimer = null; } };
+      u.onerror = function(){ sp.setTalking(false); };
+      ttsSafetyTimer = setTimeout(function(){ sp.setTalking(false); }, Math.min(18000, Math.max(4500, text.length * 420)));
+      synth.speak(u);
+      // 部分浏览器 onstart 不触发，150ms 后也开启嘴型， utterance 结束后由 onend 关
+      setTimeout(function(){ if (myToken === speakToken) sp.setTalking(true); }, 150);
+    } catch(e){
+      sp.setTalking(false);
+      tip('语音播放失败，已用字幕气泡显示～');
+    }
+  }
+
+  var BUILTIN_RULES = [
+    { kw:'你好,您好,hi,hello,在吗,在不在', reply:'你好呀！我是瑞克星的双核星灵，快摸摸我的头吧～', expr:'happy', speak:true },
+    { kw:'名字,你是谁,叫什么', reply:'我叫星灵，由红色和蓝色的瑞克星徽章一起守护！', expr:'base', speak:true },
+    { kw:'喜欢你,爱你,可爱,漂亮,美', reply:'诶……？突然夸我，我会害羞的啦……', expr:'shy', speak:true },
+    { kw:'笨蛋,傻瓜,丑,讨厌,笨', reply:'呜……你才笨蛋！我要委屈给你看！', expr:'pout', speak:true },
+    { kw:'哈哈,笑死,好玩,逗你', reply:'嘿嘿，你开心我就开心！', expr:'happy', speak:true },
+    { kw:'晚安,睡觉,拜拜,再见', reply:'晚安好梦～明天记得再来窗台找我玩哦。', expr:'shy', speak:true },
+    { kw:'蝴蝶,飞', reply:'我最喜欢那只蝴蝶啦，叫我用引蝴蝶按钮把它叫过来吧！', expr:'surprise', speak:true },
+    { kw:'瑞克星,星灵', reply:'瑞克星红蓝双核，一击共鸣！这就是我的力量来源～', expr:'happy', speak:true }
+  ];
+  var FALLBACKS = [
+    { t:'嗯嗯，我在认真听你说「{q}」呢！', e:'happy' },
+    { t:'这句话好有意思～再跟我多聊一点吧！', e:'base' },
+    { t:'（歪头看着你）嘿嘿，听懂了又没完全听懂……', e:'shy' },
+    { t:'你也可以点下方「整蛊词库设置」，给我设定专属暗号哦！', e:'surprise' }
+  ];
+  var customRules = lsGetJSON('rk_sp_rules_v1', []);
+  if (!Array.isArray(customRules)) customRules = [];
+
+  function cleanRule(r){
+    return {
+      kw: String(r.kw || '').slice(0, 50),
+      reply: String(r.reply || '').slice(0, 90),
+      expr: (['happy','shy','surprise','pout','base'].indexOf(r.expr) >= 0 ? r.expr : 'happy'),
+      speak: r.speak !== false
+    };
+  }
+  customRules = customRules.map(cleanRule).filter(function(r){ return r.kw && r.reply; });
+
+  function renderRuleList(){
+    var box = $('spRuleList');
+    var total = customRules.length + BUILTIN_RULES.length;
+    $('spDictCount').textContent = '自定义 ' + customRules.length + ' 条 + 内置 ' + BUILTIN_RULES.length + ' 条 = 共 ' + total + ' 条规则';
+    if (!customRules.length){
+      box.innerHTML = '<div class="sp-rule-empty">还没有自定义规则～添加一条后，别人也能通过专属链接体验你的整蛊设定！</div>';
+      return;
+    }
+    var exprNames = { happy:'开心', shy:'害羞', surprise:'惊讶', pout:'委屈', base:'默认' };
+    var html = '';
+    customRules.forEach(function(r, i){
+      html += '<div class="sp-rule-item"><div class="sp-rule-txt"><b>触发词：</b>' + escapeHtml(r.kw) + '<br><b>回复：</b>' + escapeHtml(r.reply) + '</div><span class="sp-rule-tag">' + exprNames[r.expr] + (r.speak ? '·念' : '') + '</span><button type="button" class="sp-rule-del" data-delrule="' + i + '">✕</button></div>';
+    });
+    box.innerHTML = html;
+  }
+  function escapeHtml(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  $('spRuleList').addEventListener('click', function(e){
+    var btn = e.target.closest('[data-delrule]');
+    if (!btn) return;
+    var idx = parseInt(btn.getAttribute('data-delrule'), 10);
+    customRules.splice(idx, 1);
+    lsSet('rk_sp_rules_v1', customRules);
+    renderRuleList(); tip('已删除这条规则');
+  });
+
+  $('spRuleAddBtn').addEventListener('click', function(){
+    var kw = $('spRuleKw').value.trim(), reply = $('spRuleReply').value.trim();
+    if (!kw || !reply){ tip('触发词和回复文案都要填哦'); return; }
+    customRules.unshift(cleanRule({ kw:kw, reply:reply, expr:$('spRuleExpr').value, speak:$('spRuleSpeak').checked }));
+    lsSet('rk_sp_rules_v1', customRules);
+    $('spRuleKw').value = ''; $('spRuleReply').value = '';
+    renderRuleList();
+    tip('已添加整蛊规则！在上方输入框输入触发词试试');
+  });
+
+  $('spShareDictBtn').addEventListener('click', function(){
+    if (!customRules.length){ tip('先添加至少 1 条自定义规则再分享链接吧！'); return; }
+    var url = BASE + '#rkdict=' + b64EncodeUnicode(JSON.stringify(customRules));
+    copyTxt(url, '专属整蛊链接已复制！发给别人，对方打开就能触发你的词库');
+  });
+  $('spResetDictBtn').addEventListener('click', function(){
+    customRules = []; lsSet('rk_sp_rules_v1', customRules);
+    renderRuleList(); tip('已清空自定义规则（内置 8 条软萌回复保留）');
+  });
+
+  // 从分享链接加载词库
+  (function(){
+    try {
+      var h = location.hash || '';
+      if (h.indexOf('#rkdict=') !== 0) return;
+      var arr = JSON.parse(b64DecodeUnicode(h.slice(8)));
+      if (!Array.isArray(arr)) return;
+      customRules = arr.slice(0, 50).map(cleanRule).filter(function(r){ return r.kw && r.reply; });
+      lsSet('rk_sp_rules_v1', customRules);
+      if (window.history && history.replaceState) history.replaceState(null, '', location.pathname + location.search);
+      switchTab('talk');
+      renderRuleList();
+      setTimeout(function(){
+        tip('🎁 已载入朋友分享的整蛊词库（' + customRules.length + ' 条）！在下方输入框试试触发词');
+        sp.sayBubble('有人给我藏了秘密暗号……快输入触发词考考我！', 6);
+      }, 600);
+    } catch(e){}
+  })();
+
+  function chatMatch(qRaw){
+    var q = qRaw.toLowerCase();
+    var all = customRules.concat(BUILTIN_RULES);
+    for (var i=0;i<all.length;i++){
+      var r = all[i];
+      var toks = r.kw.split(/[,，\s|]+/).filter(Boolean);
+      for (var j=0;j<toks.length;j++){
+        if (toks[j] && q.indexOf(toks[j].toLowerCase()) >= 0) return r;
+      }
+    }
+    var fb = FALLBACKS[Math.floor(Math.random()*FALLBACKS.length)];
+    return { kw:'', reply: fb.t.replace('{q}', qRaw.length > 12 ? qRaw.slice(0,12)+'…' : qRaw), expr: fb.e, speak:true };
+  }
+
+  var speakAutoEl = $('spTTSAuto');
+  function sendChat(){
+    var inp = $('spChatInput');
+    var val = inp.value.trim();
+    if (!val){ tip('先输入一句话再发送吧～'); return; }
+    var r = chatMatch(val);
+    inp.value = '';
+    sp.setExpr(r.expr, 3.8);
+    sp.sayBubble(r.reply, Math.max(3.8, r.reply.length*0.32));
+    if (r.speak && (!speakAutoEl || speakAutoEl.checked)) speakNow(r.reply, false);
+    else if (window.RKGameTone) window.RKGameTone('sine', 880, 1174, 0.14, 0.05, 0);
+    addAff(2, 'chat', 8);
+  }
+  $('spChatSendBtn').addEventListener('click', sendChat);
+  $('spChatInput').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); sendChat(); } });
+  $('spChatTTSBtn').addEventListener('click', function(){
+    var t = $('spChatInput').value.trim();
+    if (!t){ tip('在输入框写好文字后点「直接念出来」，她会开口念原文～'); return; }
+    speakNow(t, true);
+  });
+  renderRuleList();
+
+  // 9. 石头剪刀布 PK
+  var RPS_NAME = { rock:'✊ 石头', paper:'✋ 布', scissors:'✌️ 剪刀' };
+  var RPS_ICON = { rock:'✊', paper:'✋', scissors:'✌️' };
+  var rpsStat = lsGetJSON('rk_sp_rps_v1', { w:0, l:0, d:0, streak:0, best:0 });
+  rpsStat = Object.assign({ w:0, l:0, d:0, streak:0, best:0 }, rpsStat || {});
+  function renderRps(){
+    $('spRpsScore').textContent = '我赢 ' + rpsStat.w + ' · 她赢 ' + rpsStat.l + ' · 平局 ' + rpsStat.d + ' · 当前连胜 ' + rpsStat.streak + '（最高 ' + rpsStat.best + '）';
+  }
+  renderRps();
+  var rpsBusy = false, rpsLastResult = '';
+  document.querySelectorAll('[data-rps]').forEach(function(b){
+    b.addEventListener('click', function(){
+      if (rpsBusy) return;
+      rpsBusy = true;
+      var my = b.getAttribute('data-rps');
+      var keys = ['rock','paper','scissors'], tick = 0;
+      var board = $('spRpsBoard');
+      var iv = setInterval(function(){
+        var k = keys[tick % 3];
+        board.textContent = '你：' + RPS_ICON[my] + '   VS   她：' + RPS_ICON[k] + '（思考中…）';
+        tick++;
+      }, 85);
+      setTimeout(function(){
+        clearInterval(iv);
+        var her = keys[Math.floor(Math.random()*3)];
+        var res;
+        if (my === her) res = 'draw';
+        else if ((my === 'rock' && her === 'scissors') || (my === 'scissors' && her === 'paper') || (my === 'paper' && her === 'rock')) res = 'win';
+        else res = 'lose';
+        var msg = '';
+        if (res === 'win'){
+          rpsStat.w++; rpsStat.streak++; rpsStat.best = Math.max(rpsStat.best, rpsStat.streak);
+          sp.setExpr('pout', 4.2);
+          msg = ['呜……输了！这局不算，再来！','可恶，居然赢了我！哼～','我、我只是让你一次而已！'][Math.floor(Math.random()*3)];
+          sp.sayBubble(msg, 4.2);
+          if (window.RKGameTone){ window.RKGameTone('sawtooth', 392, 330, 0.3, 0.05, 0); window.RKGameTone('sawtooth', 330, 247, 0.4, 0.05, 0.2); }
+          board.textContent = '你：' + RPS_ICON[my] + ' VS 她：' + RPS_ICON[her] + ' —— 你赢啦！';
+          rpsLastResult = '我出了' + RPS_NAME[my] + '，星灵出了' + RPS_NAME[her] + '，我赢了她（她委屈嘟嘴了）';
+          addAff(6, 'rpswin', 8);
+        } else if (res === 'lose'){
+          rpsStat.l++; rpsStat.streak = 0;
+          sp.setExpr('happy', 3.4);
+          msg = ['嘿嘿！本星灵赢啦，服不服气？','赢了你咯～快夸我厉害！'][Math.floor(Math.random()*2)];
+          sp.sayBubble(msg, 3.8);
+          sp.resonate();
+          board.textContent = '你：' + RPS_ICON[my] + ' VS 她：' + RPS_ICON[her] + ' —— 她赢啦！';
+          rpsLastResult = '我出了' + RPS_NAME[my] + '，星灵出了' + RPS_NAME[her] + '，她赢了我（她开心得意）';
+        } else {
+          rpsStat.d++;
+          sp.setExpr('shy', 3.0);
+          msg = '平局耶！我们想到一块儿去了～';
+          sp.sayBubble(msg, 3.2);
+          board.textContent = '你：' + RPS_ICON[my] + ' VS 她：' + RPS_ICON[her] + ' —— 平局！';
+          rpsLastResult = '我和星灵都出了' + RPS_NAME[my] + '，打成平局（好默契）';
+        }
+        rpsStat._last = msg;
+        lsSet('rk_sp_rps_v1', rpsStat);
+        renderRps();
+        rpsBusy = false;
+      }, 560);
+    });
+  });
+  $('spRpsCopyBtn').addEventListener('click', function(){
+    var txt = '【瑞克星 · 双核星灵石头剪刀布战绩】\n' + $('spRpsScore').textContent + '\n' + (rpsLastResult || '') + '\n快来挑战她：' + BASE;
+    copyTxt(txt, '猜拳战绩已复制，快去炫耀/下战书吧！');
+  });
+
+  // 10. 拍立得合影海报
+  var nickInp = $('spNickInput');
+  var savedNick = localStorage.getItem('rk_sp_nick');
+  if (savedNick) nickInp.value = savedNick;
+  $('spPolaroidBtn').addEventListener('click', function(){
+    var nick = (nickInp.value || 'XRX').trim().slice(0, 20) || 'XRX';
+    lsSet('rk_sp_nick', nick);
+    try {
+      var li = levelIdx(aff), titleText = 'Lv.' + (li+1) + ' ' + LEVELS[li].name;
+      var badgeTxt = (sp.getScene() === 1 ? '星夜模式' : (sp.getScene() === 2 ? '樱花季' : (sp.getScene() === 3 ? '初雪日' : '暖阳窗台')));
+      var len = sp.downloadPolaroid(nick, titleText, aff, badgeTxt);
+      tip('📸 高清拍立得海报已生成并下载（PNG 原图）！');
+      sp.setExpr('happy', 3.2);
+    } catch(e){ tip('生成海报失败，请重试'); }
+  });
+
+  // 底部通用工具按钮
+  $('spWallBtn').addEventListener('click', function(){
     try { sp.snapshot(); tip('🖼️ 2054×1148 无损高清壁纸 PNG 已开始下载'); } catch(e){ tip('当前浏览器不支持导出图片'); }
   });
-  var recBtn = document.getElementById('spRecBtn'), recBusy = false;
+  var recBtn = $('spRecBtn'), recBusy = false;
   recBtn.addEventListener('click', function(){
     if (recBusy) return;
     var ok = sp.record(function(v){
@@ -3332,6 +4495,7 @@ window.RKSpiritHD = (function(){
     });
     if (!ok) tip('当前浏览器不支持录制视频，可用「存当前帧无损壁纸」');
   });
+  window.addEventListener('pagehide', function(){ stopSpeaking(); });
 })();
 
 </script>
