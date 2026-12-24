@@ -287,13 +287,13 @@
   .toast.show{transform:translateX(-50%) translateY(0);}
 
   /* 双游戏卡 */
-  .duo-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+  .duo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;}
   .game-card{background:linear-gradient(155deg,var(--panel2),var(--panel));border:1px solid var(--line);padding:22px;display:flex;flex-direction:column;gap:12px;}
   .game-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
   .game-head h3{font-size:19px;font-weight:800;letter-spacing:1px;}
   .game-best{font-size:12px;color:var(--acc);border:1px solid var(--line);padding:4px 10px;}
   .game-sub{font-size:12.5px;color:var(--muted);line-height:1.6;}
-  .game-stage{position:relative;width:100%;height:440px;border:1px solid var(--line);background:#05060a;overflow:hidden;}
+  .game-stage{position:relative;width:100%;height:420px;border:1px solid var(--line);background:#05060a;overflow:hidden;}
   body.overdrive .game-stage{background:#040b14;}
   .game-stage canvas{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;}
   .game-overlay{
@@ -332,6 +332,11 @@
     .duo-grid{grid-template-columns:1fr;}
     .game-stage{height:410px;}
   }
+
+  @media (min-width:901px) and (max-width:1280px){ .duo-grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
+  .spirit-wrap{max-width:980px;margin:0 auto;border:1px solid var(--line);background:#07080c;position:relative;overflow:hidden;}
+  .spirit-canvas{width:100%;height:auto;aspect-ratio:960/560;display:block;cursor:pointer;touch-action:pan-y;}
+  .spirit-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;}
 </style>
 </head>
 <body>
@@ -468,6 +473,27 @@
         </div>
         <button class="mode-btn cut-sm mono" id="overdriveBtn" type="button">⚡ 核形态切换</button>
         <div class="mode-hint">彩蛋：连续点击上方 Logo 5 次，触发星核超载</div>
+      </div>
+    </section>
+
+    <!-- 双核星灵互动动画 -->
+    <section class="wrap block" id="spiritSec">
+      <div class="game-card cut">
+        <div class="game-head">
+          <h3>🦋 双核星灵 · 窗台小剧场</h3>
+          <span class="game-best mono">LIVE // 赤核 × 冰核</span>
+        </div>
+        <p class="game-sub">你的红色与蓝色瑞克星 Logo 化成的小星灵——左冰蓝徽章、右赤红徽章，异色双瞳会追着窗外的蝴蝶转。<b>移动鼠标（或手指滑动）可以引蝴蝶</b>，点她一下触发「红蓝共鸣」！支持切换昼夜、保存高清壁纸、录制 5 秒动态视频发给别人。</p>
+        <div class="spirit-wrap">
+          <canvas id="spiritCanvas" class="spirit-canvas" width="960" height="560"></canvas>
+        </div>
+        <div class="spirit-btns">
+          <button class="btn btn-ghost cut-sm" id="spSummonBtn" type="button">🦋 引蝴蝶到鼻尖</button>
+          <button class="btn btn-acc cut-sm" id="spResonateBtn" type="button">💖 红蓝共鸣</button>
+          <button class="btn btn-ghost cut-sm" id="spNightBtn" type="button">🌙 切换昼 / 夜</button>
+          <button class="btn btn-ghost cut-sm" id="spWallBtn" type="button">🖼️ 保存高清壁纸</button>
+          <button class="btn btn-ghost cut-sm" id="spRecBtn" type="button">🎬 录5秒视频</button>
+        </div>
       </div>
     </section>
 
@@ -650,6 +676,108 @@
                 <button class="btn btn-acc cut-sm" id="musicRetryBtn" type="button">🎯 再来一局</button>
                 <button class="btn btn-ghost cut-sm" id="musicShareBtn" type="button">📋 复制战绩炫耀</button>
                 <button class="btn btn-ghost cut-sm" id="musicMenuBtn" type="button">自由弹琴</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 星核弹球 -->
+        <div class="game-card cut">
+          <div class="game-head">
+            <h3>🧱 星核弹球</h3>
+            <span class="game-best mono" id="brkBestLabel">最高 0</span>
+          </div>
+          <p class="game-sub">拖动挡板反弹能量弹球，击碎红蓝双层矩阵砖块。接住「宽」字道具扩容挡板，一层比一层刺激！</p>
+          <div class="game-stage" id="brkStage">
+            <canvas id="brkCanvas"></canvas>
+            <div class="game-overlay" id="brkOverlay">
+              <div class="ov-tag mono">CORE BREAKER</div>
+              <div class="ov-title" id="brkOverlayTitle">星核弹球</div>
+              <div class="ov-desc" id="brkOvDesc">手指（或鼠标）在画面上左右移动挡板，点击画面发射弹球。<br>电脑也可用方向键移动、空格发射。</div>
+              <div class="ov-score" id="brkFinalScore" style="display:none;">0</div>
+              <div class="ov-rank" id="brkRankText" style="display:none;"></div>
+              <div class="ov-btns">
+                <button class="btn btn-acc cut-sm" id="brkStartBtn" type="button">🧱 开始弹射</button>
+                <button class="btn btn-ghost cut-sm" id="brkShareBtn" type="button">📋 复制战绩</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 双子接星 -->
+        <div class="game-card cut">
+          <div class="game-head">
+            <h3>🌠 双子接星</h3>
+            <span class="game-best mono" id="catBestLabel">最高 0</span>
+          </div>
+          <p class="game-sub">60 秒限时挑战：移动红蓝收集碟接住蓝 R / 红 R 星晶和金星星加分，躲开黑色陨石炸弹！攒满能量开启「红蓝共鸣」磁吸翻倍。</p>
+          <div class="game-stage" id="catStage">
+            <canvas id="catCanvas"></canvas>
+            <div class="stage-hud" id="catHud" style="display:none;">
+              <span class="hud-pill mono" id="catScoreText">得分 0</span>
+              <button class="hud-btn cut-sm" id="catBurstBtn" type="button">⚡ 红蓝共鸣</button>
+            </div>
+            <div class="game-overlay" id="catOverlay">
+              <div class="ov-tag mono">DUAL CATCH</div>
+              <div class="ov-title">双子接星</div>
+              <div class="ov-desc">按住画面左右滑动控制收集碟（键盘 ← → 也可以）。<br>接蓝 R / 红 R 星晶和 ⭐ 金星攒能量，躲开旋转陨石！<br>能量满 100% 点右上角按钮或按空格触发磁吸爆发。</div>
+              <div class="ov-score" id="catFinalScore" style="display:none;">0</div>
+              <div class="ov-rank" id="catRankText"></div>
+              <div class="ov-btns">
+                <button class="btn btn-acc cut-sm" id="catStartBtn" type="button">🌠 开始挑战</button>
+                <button class="btn btn-ghost cut-sm" id="catShareBtn" type="button">📋 复制战绩</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 星核 2048 -->
+        <div class="game-card cut">
+          <div class="game-head">
+            <h3>🔢 星核 2048</h3>
+            <span class="game-best mono" id="g2048BestLabel">最高 0</span>
+          </div>
+          <p class="game-sub">经典数字合成终极进化版：滑动方块合成更大能量块，集齐 2048 召唤红蓝渐变的终极星核！支持悔一步。</p>
+          <div class="music-bar">
+            <button class="btn btn-acc cut-sm btn-xs" id="g2048NewBtn" type="button">🔄 新开局</button>
+            <button class="btn btn-ghost cut-sm btn-xs" id="g2048UndoBtn" type="button">↩️ 悔一步</button>
+          </div>
+          <div class="game-stage" id="g2048Stage">
+            <canvas id="g2048Canvas"></canvas>
+            <div class="stage-hud"><span class="hud-pill mono" id="g2048ScoreNow">得分 0</span></div>
+            <div class="game-overlay" id="g2048Overlay">
+              <div class="ov-tag mono">STAR 2048</div>
+              <div class="ov-title" id="g2048OverlayTitle">星核 2048</div>
+              <div class="ov-desc" id="g2048OvDesc">手指在棋盘上向上、下、左、右滑动（或电脑方向键 / WASD），<br>相同数字碰撞就会合成升级。</div>
+              <div class="ov-score" id="g2048FinalScore" style="display:none;">0</div>
+              <div class="ov-rank" style="display:none;"></div>
+              <div class="ov-btns">
+                <button class="btn btn-acc cut-sm" id="g2048StartBtn" type="button">🔢 开始合成</button>
+                <button class="btn btn-ghost cut-sm" id="g2048ContBtn" type="button" style="display:none;">✨ 继续挑战</button>
+                <button class="btn btn-ghost cut-sm" id="g2048ShareBtn" type="button">📋 复制战绩</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 记忆星牌 -->
+        <div class="game-card cut">
+          <div class="game-head">
+            <h3>🃏 记忆星牌</h3>
+            <span class="game-best mono" id="memBestLabel">最佳 -- 步</span>
+          </div>
+          <p class="game-sub">考验眼力与记忆力！翻出蓝 R、红 R、彩蝶、宝石等成对星纹，用最少的步数配对所有 8 组卡片。</p>
+          <div class="game-stage" id="memStage">
+            <canvas id="memCanvas"></canvas>
+            <div class="game-overlay hide" id="memOverlay">
+              <div class="ov-tag mono">MEMORY CLEAR</div>
+              <div class="ov-title">全部配对成功！</div>
+              <div class="ov-score" id="memFinalScore">0 步</div>
+              <div class="ov-rank" id="memRankText"></div>
+              <div class="ov-desc" id="memOvDesc"></div>
+              <div class="ov-btns">
+                <button class="btn btn-acc cut-sm" id="memStartBtn" type="button">🃏 再玩一局</button>
+                <button class="btn btn-ghost cut-sm" id="memShareBtn" type="button">📋 复制战绩</button>
               </div>
             </div>
           </div>
@@ -1896,7 +2024,1533 @@
     }
   });
   window.addEventListener('keyup', function(e){ sKeys[e.key] = false; });
+  // =====================================================================
+  // 追加 4 款互动小游戏：星核弹球 / 双子接星 / 星核2048 / 记忆星牌
+  // =====================================================================
+  window.RKGameTone = gameTone;
+  (function(){
+    const gRedImg = new Image(); gRedImg.crossOrigin = 'anonymous'; gRedImg.src = URL_RED;
+    const gBlueImg = new Image(); gBlueImg.crossOrigin = 'anonymous'; gBlueImg.src = 'blue_logo.jpg';
+
+    function setupCanvas(canvas, stage){
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = stage.clientWidth || 360, h = stage.clientHeight || 420;
+      canvas.width = Math.max(1, Math.round(w*dpr)); canvas.height = Math.max(1, Math.round(h*dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+    function rrect(ctx, x, y, w, h, r){
+      r = Math.min(r, w/2, h/2);
+      ctx.beginPath();
+      ctx.moveTo(x+r, y); ctx.arcTo(x+w, y, x+w, y+h, r); ctx.arcTo(x+w, y+h, x, y+h, r);
+      ctx.arcTo(x, y+h, x, y, r); ctx.arcTo(x, y, x+w, y, r); ctx.closePath();
+    }
+    function drawLogoBadge(ctx, img, x, y, r, color){
+      ctx.save();
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); ctx.closePath();
+      ctx.fillStyle = '#ffffff'; ctx.shadowColor = color; ctx.shadowBlur = 12; ctx.fill();
+      ctx.shadowBlur = 0; ctx.save(); ctx.clip();
+      if (img && img.complete && img.naturalWidth){
+        ctx.drawImage(img, x - r*0.96, y - r*0.96, r*1.92, r*1.92);
+      } else {
+        ctx.fillStyle = color; ctx.font = '900 ' + Math.round(r) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('R', x, y+1);
+      }
+      ctx.restore();
+      ctx.strokeStyle = color; ctx.lineWidth = 2.4; ctx.stroke();
+      ctx.restore();
+    }
+    function drawStarShape(ctx, x, y, r, color){
+      ctx.save(); ctx.beginPath();
+      for (let i=0;i<10;i++){
+        const a = -Math.PI/2 + i*Math.PI/5, rr = i%2 ? r*0.44 : r;
+        const px = x + Math.cos(a)*rr, py = y + Math.sin(a)*rr;
+        if (i===0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath(); ctx.shadowColor = color; ctx.shadowBlur = 14; ctx.fillStyle = color; ctx.fill();
+      ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.restore();
+    }
+    function drawHeartShape(ctx, x, y, r, color){
+      ctx.save(); ctx.translate(x, y); ctx.scale(r/20, r/20);
+      ctx.beginPath(); ctx.moveTo(0, 6);
+      ctx.bezierCurveTo(-22,-10, -10,-24, 0,-12);
+      ctx.bezierCurveTo(10,-24, 22,-10, 0,6);
+      ctx.fillStyle = color; ctx.shadowColor = color; ctx.shadowBlur = 12; ctx.fill(); ctx.restore();
+    }
+    function stagePoint(e, canvas){
+      const r = canvas.getBoundingClientRect();
+      return { x: (e.clientX - r.left), y: (e.clientY - r.top), lx: (e.clientX - r.left)/r.width, ly: (e.clientY - r.top)/r.height };
+    }
+    function inView(el){
+      const r = el.getBoundingClientRect();
+      return r.bottom > 0 && r.top < (window.innerHeight || 800);
+    }
+
+    // ===================== 3. 星核弹球（打砖块） =====================
+    const brkStage = $('brkStage'), brkCanvas = $('brkCanvas');
+    let bCtx, bW = 360, bH = 420;
+    let bRun = false, bScore = 0, bLives = 3, bLevel = 1, bBest = lsGet('rk_brk_best'), bCombo = 0;
+    let bPaddle = { x: 130, w: 92 }, bBall = { x: 130, y: 340, vx: 0, vy: 0, stuck: true };
+    let bBricks = [], bDrops = [], bWideT = 0, bKeys = {}, bShake = 0, bLastT = 0, bPLeft = false, bPRight = false;
+    $('brkBestLabel').textContent = '最高 ' + bBest;
+
+    function bMeasure(){ const s = setupCanvas(brkCanvas, brkStage); bCtx = s.ctx; bW = s.w; bH = s.h; if (bPaddle.x > bW - bPaddle.w/2) bPaddle.x = bW - bPaddle.w/2; bDraw(); }
+    function bBuildBricks(){
+      bBricks = [];
+      const cols = bW < 330 ? 6 : 7, rows = 5 + Math.min(2, bLevel-1);
+      const pad = 16, gap = 6, bw = (bW - pad*2 - gap*(cols-1))/cols, bh = 23, top = 54;
+      for (let r=0;r<rows;r++){
+        for (let c=0;c<cols;c++){
+          if (bLevel >= 2 && (r+c) % 7 === 0 && bLevel % 2 === 0) continue;
+          const tough = (r === 0 && bLevel >= 2) || ((r*cols+c) % 13 === 5 && bLevel >= 3);
+          bBricks.push({
+            x: pad + c*(bw+gap), y: top + r*(bh+5), w: bw, h: bh,
+            hp: tough ? 2 : 1, maxHp: tough ? 2 : 1,
+            col: c%2===0 ? '56,182,255' : '255,59,82', logo: (r+c)%5===0
+          });
+        }
+      }
+    }
+    function bResetBall(){
+      bPaddle.w = bWideT > 0 ? 128 : 92;
+      bBall.stuck = true; bBall.x = bPaddle.x; bBall.y = bH - 52; bBall.vx = 0; bBall.vy = 0;
+      bCombo = 0;
+    }
+    function bStart(){
+      bScore = 0; bLives = 3; bLevel = 1; bWideT = 0; bDrops = [];
+      bPaddle.x = bW/2; bPaddle.w = 92;
+      bBuildBricks(); bResetBall();
+      bRun = true; bLastT = performance.now();
+      $('brkOverlay').classList.add('hide');
+      $('brkFinalScore').style.display = 'none'; $('brkRankText').style.display = 'none';
+      activeGame = 'brk';
+      bDraw();
+    }
+    function bLaunch(){
+      if (!bRun) return;
+      if (bBall.stuck){
+        bBall.stuck = false;
+        const a = (Math.random() - 0.5) * 0.9;
+        const sp = 365 + (bLevel-1)*24;
+        bBall.vx = Math.sin(a)*sp; bBall.vy = -Math.cos(a)*sp;
+        gameTone('triangle', 440, 880, 0.12, 0.12);
+      }
+    }
+    function bEnd(winAll){
+      bRun = false;
+      if (bScore > bBest){ bBest = bScore; lsSet('rk_brk_best', bBest); $('brkBestLabel').textContent = '最高 ' + bBest; }
+      $('brkFinalScore').textContent = bScore;
+      $('brkOvDesc').innerHTML = winAll ? '你击穿了所有星核装甲层，太强了！' : '弹球掉落耗尽能量舱——再来一局冲击更高层数！';
+      $('brkRankText').textContent = bScore >= 1200 ? '🏆 称号：星核炮王' : bScore >= 500 ? '🔥 称号：破壁高手' : '✨ 称号：弹射新秀';
+      $('brkOverlayTitle').textContent = '战斗结束';
+      $('brkFinalScore').style.display = ''; $('brkRankText').style.display = '';
+      $('brkRetryBtn').textContent = '🔁 再来一局';
+      $('brkOverlay').classList.remove('hide');
+      gameTone('sawtooth', 330, 110, 0.45, 0.12);
+    }
+    function bStep(dt){
+      if (bKeys.ArrowLeft || bKeys.a || bPLeft) bPaddle.x -= 430*dt;
+      if (bKeys.ArrowRight || bKeys.d || bPRight) bPaddle.x += 430*dt;
+      bPaddle.w = bWideT > 0 ? 128 : 92;
+      bPaddle.x = Math.max(bPaddle.w/2 + 6, Math.min(bW - bPaddle.w/2 - 6, bPaddle.x));
+      if (bWideT > 0) bWideT -= dt;
+
+      if (bBall.stuck){ bBall.x = bPaddle.x; bBall.y = bH - 48; }
+      else {
+        bBall.x += bBall.vx*dt; bBall.y += bBall.vy*dt;
+        if (bBall.x < bBall.r() + 4){ bBall.x = bBall.r()+4; bBall.vx = Math.abs(bBall.vx); gameTone('sine', 520, 520, 0.05, 0.07); }
+        if (bBall.x > bW - bBall.r() - 4){ bBall.x = bW - bBall.r()-4; bBall.vx = -Math.abs(bBall.vx); gameTone('sine', 520, 520, 0.05, 0.07); }
+        if (bBall.y < 40){ bBall.y = 40; bBall.vy = Math.abs(bBall.vy); gameTone('sine', 560, 560, 0.05, 0.07); }
+        // 挡板碰撞
+        const pw = bPaddle.w, py = bH - 40;
+        if (bBall.vy > 0 && bBall.y + 6 >= py - 4 && bBall.y - 6 <= py + 10 && Math.abs(bBall.x - bPaddle.x) <= pw/2 + 6){
+          const rel = Math.max(-1, Math.min(1, (bBall.x - bPaddle.x)/(pw/2)));
+          const sp = Math.min(560, Math.hypot(bBall.vx, bBall.vy)*1.02 + 6);
+          bBall.vx = Math.sin(rel*1.05)*sp; bBall.vy = -Math.cos(rel*1.05)*sp;
+          bBall.y = py - 8;
+          gameTone('triangle', 600, 760, 0.07, 0.1);
+        }
+        // 砖块碰撞
+        for (let i=0;i<bBricks.length;i++){
+          const br = bBricks[i];
+          if (br.hp <= 0) continue;
+          if (bBall.x + 6 > br.x && bBall.x - 6 < br.x+br.w && bBall.y + 6 > br.y && bBall.y - 6 < br.y+br.h){
+            const ox = Math.min(bBall.x+6 - br.x, br.x+br.w - (bBall.x-6));
+            const oy = Math.min(bBall.y+6 - br.y, br.y+br.h - (bBall.y-6));
+            if (ox < oy) bBall.vx *= -1; else bBall.vy *= -1;
+            br.hp--;
+            if (br.hp <= 0){
+              bCombo++;
+              bScore += (20 + Math.min(40, bCombo*2));
+              if (Math.random() < 0.11) bDrops.push({ x:br.x+br.w/2, y:br.y+br.h/2, vy:130 });
+              gameTone('square', 660 + bCombo*18, 880 + bCombo*20, 0.08, 0.06);
+            } else {
+              bScore += 10; bShake = 3;
+              gameTone('triangle', 420, 320, 0.08, 0.08);
+            }
+            break;
+          }
+        }
+        bBricks = bBricks.filter(function(x){ return x.hp > 0; });
+        if (bBricks.length === 0){
+          bLevel++;
+          bScore += 120;
+          showToast('🧱 第 ' + bLevel + ' 层装甲矩阵开启！');
+          bBuildBricks(); bResetBall();
+        }
+        if (bBall.y > bH + 16){
+          bLives--; bShake = 9;
+          gameTone('sawtooth', 260, 90, 0.3, 0.12);
+          if (bLives <= 0){ bEnd(false); return; }
+          bResetBall();
+        }
+      }
+      // 掉落道具
+      for (let i=0;i<bDrops.length;i++){
+        const d = bDrops[i]; d.y += d.vy*dt;
+        if (Math.abs(d.x - bPaddle.x) < bPaddle.w/2 + 12 && Math.abs(d.y - (bH-38)) < 16){
+          d.got = true; bWideT = 11; bScore += 30;
+          showToast('↔️ 挡板扩容 11 秒！');
+          gameTone('sine', 520, 1040, 0.18, 0.1);
+        }
+      }
+      bDrops = bDrops.filter(function(d){ return !d.got && d.y < bH + 20; });
+      if (bShake > 0) bShake *= 0.88;
+    }
+    function bDraw(){
+      if (!bCtx) return;
+      const ctx = bCtx;
+      ctx.save();
+      ctx.clearRect(0,0,bW,bH);
+      if (bShake > 0.3) ctx.translate((Math.random()-.5)*bShake, (Math.random()-.5)*bShake);
+      const bg = ctx.createLinearGradient(0,0,0,bH);
+      bg.addColorStop(0, '#0a1020'); bg.addColorStop(1, '#12080d');
+      ctx.fillStyle = bg; ctx.fillRect(0,0,bW,bH);
+      // 顶部状态线
+      ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.font = '600 12px monospace';
+      ctx.textAlign = 'left'; ctx.fillText('LV.' + bLevel, 12, 22);
+      ctx.fillStyle = 'rgba(56,182,255,.9)'; ctx.fillText('❤ ' + bLives, 66, 22);
+      ctx.textAlign = 'right'; ctx.fillStyle = isBlue ? '#56c8ff' : '#ff5468';
+      ctx.fillText('SCORE ' + bScore, bW - 12, 22);
+      ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.beginPath(); ctx.moveTo(0, 34); ctx.lineTo(bW, 34); ctx.stroke();
+
+      for (const br of bBricks){
+        const a = br.hp === 1 && br.maxHp === 2 ? 0.55 : 0.95;
+        ctx.fillStyle = 'rgba(' + br.col + ',' + (a*0.32) + ')';
+        rrect(ctx, br.x, br.y, br.w, br.h, 5); ctx.fill();
+        ctx.strokeStyle = 'rgba(' + br.col + ',' + a + ')'; ctx.lineWidth = 1.4; ctx.stroke();
+        if (br.maxHp === 2 && br.hp === 2){
+          ctx.fillStyle = 'rgba(' + br.col + ',.35)'; rrect(ctx, br.x+3, br.y+3, br.w-6, br.h-6, 3); ctx.fill();
+        }
+        if (br.logo){
+          ctx.fillStyle = 'rgba(' + br.col + ',.9)'; ctx.font = '900 13px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('★', br.x + br.w/2, br.y + br.h/2 + 1);
+        }
+      }
+      for (const d of bDrops){
+        ctx.fillStyle = 'rgba(90,230,255,.2)'; rrect(ctx, d.x-16, d.y-9, 32, 18, 9); ctx.fill();
+        ctx.strokeStyle = '#5ae6ff'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = '#dffaff'; ctx.font = '900 11px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText('宽', d.x, d.y+0.5);
+      }
+      // 挡板
+      const px = bPaddle.x - bPaddle.w/2, py = bH - 40;
+      const pg = ctx.createLinearGradient(px, 0, px+bPaddle.w, 0);
+      pg.addColorStop(0, '#38b6ff'); pg.addColorStop(0.5, '#ffffff'); pg.addColorStop(1, '#ff3b52');
+      ctx.shadowColor = isBlue ? '#38b6ff' : '#ff3b52'; ctx.shadowBlur = 16;
+      ctx.fillStyle = pg; rrect(ctx, px, py, bPaddle.w, 10, 5); ctx.fill();
+      ctx.shadowBlur = 0;
+      drawLogoBadge(ctx, bPaddle.x % 2 > 1 ? gBlueImg : gRedImg, bPaddle.x, py+5, 11, isBlue ? '#38b6ff' : '#ff3b52');
+      // 弹球
+      ctx.shadowColor = '#ffdf8a'; ctx.shadowBlur = 14;
+      const ballG = ctx.createRadialGradient(bBall.x-2, bBall.y-2, 1, bBall.x, bBall.y, 7);
+      ballG.addColorStop(0, '#ffffff'); ballG.addColorStop(1, '#ff9a3c');
+      ctx.fillStyle = ballG; ctx.beginPath(); ctx.arc(bBall.x, bBall.y, 6.2, 0, Math.PI*2); ctx.fill();
+      ctx.shadowBlur = 0;
+      if (bBall.stuck && bRun){
+        ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('点击画面或按空格发射弹球', bW/2, bH - 86);
+      }
+      ctx.restore();
+    }
+    bBall.r = function(){ return 6.2; };
+    function bLoop(now){
+      requestAnimationFrame(bLoop);
+      if (!bRun || document.hidden || !inView(brkStage)) { bLastT = now; return; }
+      const dt = Math.min(0.033, (now - bLastT)/1000 || 0.016); bLastT = now;
+      bStep(dt); bDraw();
+    }
+    brkCanvas.addEventListener('pointerdown', function(e){
+      e.preventDefault(); bPLeft = false; bPRight = false;
+      bPaddle.x = stagePoint(e, brkCanvas).x;
+      bLaunch(); activeGame = 'brk';
+    });
+    brkCanvas.addEventListener('pointermove', function(e){
+      if (e.buttons || e.pointerType === 'touch') bPaddle.x = stagePoint(e, brkCanvas).x;
+    });
+    $('brkStartBtn').addEventListener('click', bStart);
+    $('brkShareBtn').addEventListener('click', function(){
+      copyText('我在【瑞克星 · 星核弹球】打到了第 ' + bLevel + ' 层，拿下 ' + bScore + ' 分！手速来比 👉 https://xrx77.github.io/ruikstar/', '✔ 弹球战绩已复制');
+    });
+    window.addEventListener('resize', function(){ bMeasure(); });
+    window.addEventListener('keydown', function(e){
+      if (activeGame !== 'brk') return;
+      if (e.key.indexOf('Arrow') === 0 || e.key === ' ') e.preventDefault();
+      bKeys[e.key] = true;
+      if (e.key === ' ' && !e.repeat) bLaunch();
+    });
+    window.addEventListener('keyup', function(e){ bKeys[e.key] = false; });
+    bMeasure();
+    requestAnimationFrame(bLoop);
+
+    // ===================== 4. 双子接星 =====================
+    const catStage = $('catStage'), catCanvas = $('catCanvas');
+    let cCtx, cW = 360, cH = 420;
+    let cRun = false, cScore = 0, cLives = 3, cTime = 60, cCombo = 0, cBest = lsGet('rk_cat_best');
+    let cX = 180, cTargetX = 180, cItems = [], cParts = [], cSpawn = 0, cBurst = 0, cEnergy = 0, cFlash = 0, cLastT = 0;
+    let cKeyL = false, cKeyR = false;
+    $('catBestLabel').textContent = '最高 ' + cBest;
+
+    function cMeasure(){ const s = setupCanvas(catCanvas, catStage); cCtx = s.ctx; cW = s.w; cH = s.h; cDraw(); }
+    function cStart(){
+      cScore = 0; cLives = 3; cTime = 60; cCombo = 0; cItems = []; cParts = []; cSpawn = 0; cBurst = 0; cEnergy = 0; cFlash = 0;
+      cKeyL = false; cKeyR = false; cX = cW/2; cTargetX = cW/2; cRun = true; cLastT = performance.now();
+      $('catOverlay').classList.add('hide');
+      $('catHud').style.display = 'flex';
+      activeGame = 'cat';
+      cSyncHud(); cDraw();
+    }
+    function cSyncHud(){
+      $('catScoreText').textContent = '⏱ ' + Math.ceil(cTime) + 's · 得分 ' + cScore;
+      $('catBurstBtn').textContent = cBurst > 0 ? '🔥 共鸣中 ' + Math.ceil(cBurst) + 's' : (cEnergy >= 100 ? '⚡ 红蓝共鸣！(空格)' : '⚡ 能量 ' + Math.floor(cEnergy) + '%');
+    }
+    function triggerCatBurst(){
+      if (!cRun || cBurst > 0 || cEnergy < 100) return;
+      cEnergy = 0; cBurst = 8;
+      showToast('🔥 红蓝共鸣开启！8 秒磁吸狂收 · 得分翻倍');
+      [523.25,659.25,783.99,1046.5].forEach(function(f, i){ gameTone('triangle', f, f*1.05, 0.25, 0.11, i*0.06); });
+      cSyncHud();
+    }
+    function cEnd(){
+      cRun = false; cKeyL = false; cKeyR = false; $('catHud').style.display = 'none';
+      if (cScore > cBest){ cBest = cScore; lsSet('rk_cat_best', cBest); $('catBestLabel').textContent = '最高 ' + cBest; }
+      $('catFinalScore').textContent = cScore; $('catFinalScore').style.display = '';
+      $('catRankText').textContent = cScore >= 1800 ? '🏆 称号：双子收藏家之神' : cScore >= 900 ? '🔥 称号：星核猎手' : '✨ 称号：拾星学徒';
+      $('catOverlay').classList.remove('hide');
+      gameTone('triangle', 784, 523, 0.5, 0.12);
+    }
+    function cSpawnOne(){
+      const r = Math.random();
+      const type = r < 0.31 ? 'r' : r < 0.62 ? 'b' : r < 0.72 ? 'gold' : 'bomb';
+      const x = 26 + Math.random()*(cW - 52);
+      const sp = 150 + (60 - cTime)*2.4 + Math.random()*70;
+      cItems.push({ x, y: -20, vx: 0, vy: sp, type, rot: Math.random()*6.28, dead: false });
+    }
+    function cBurstHit(it){
+      it.dead = true;
+      for (let i=0;i<8;i++){
+        const a = Math.random()*6.28, sp = 40+Math.random()*120;
+        cParts.push({ x:it.x, y:it.y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, life:0.45, col: it.type==='b' ? '56,182,255' : '255,75,95' });
+      }
+    }
+    function cStep(dt){
+      cTime -= dt;
+      if (cTime <= 0){ cTime = 0; cEnd(); return; }
+      if (cBurst > 0) cBurst -= dt;
+      if (cFlash > 0) cFlash -= dt;
+      if (cKeyL) cTargetX -= 420*dt;
+      if (cKeyR) cTargetX += 420*dt;
+      cTargetX = Math.max(28, Math.min(cW-28, cTargetX));
+      cX += (cTargetX - cX)*Math.min(1, dt*14);
+
+      cSpawn -= dt;
+      if (cSpawn <= 0){ cSpawnOne(); cSpawn = Math.max(0.26, 0.58 - (60-cTime)*0.0045); }
+
+      const cy = cH - 44;
+      for (const it of cItems){
+        if (it.dead) continue;
+        if (cBurst > 0 && it.type !== 'bomb'){
+          const dx = cX - it.x, dy = cy - it.y, d = Math.hypot(dx, dy) || 1;
+          if (d < 260){ it.vx += (dx/d)*1300*dt; it.vy += (dy/d)*1300*dt; }
+        }
+        it.x += it.vx*dt; it.y += it.vy*dt; it.rot += dt*2.2;
+        const dx = it.x - cX, dy = it.y - cy;
+        if (Math.hypot(dx, dy) < 36){
+          cBurstHit(it);
+          const mult = (cBurst > 0 ? 2 : 1) * (cCombo >= 10 ? 2 : 1);
+          if (it.type === 'bomb'){
+            if (cBurst > 0){ cScore += 25; gameTone('square', 880, 1320, 0.1, 0.07); }
+            else {
+              cLives--; cCombo = 0; cFlash = 0.45;
+              gameTone('sawtooth', 200, 65, 0.32, 0.15);
+              if (cLives <= 0){ cEnd(); return; }
+            }
+          } else {
+            cCombo++;
+            const base = it.type === 'gold' ? 60 : 15;
+            cScore += base * mult;
+            cEnergy = Math.min(100, cEnergy + (it.type === 'gold' ? 18 : 7));
+            gameTone(it.type === 'r' ? 'triangle' : 'sine', it.type === 'r' ? 660 : 784, it.type === 'r' ? 880 : 1046, 0.11, 0.08);
+          }
+          cSyncHud();
+        } else if (it.y > cH + 26){
+          it.dead = true;
+          if (it.type !== 'bomb') cCombo = 0;
+        }
+      }
+      cItems = cItems.filter(function(i){ return !i.dead; });
+      for (const p of cParts){ p.x += p.vx*dt; p.y += p.vy*dt; p.life -= dt; }
+      cParts = cParts.filter(function(p){ return p.life > 0; });
+    }
+    function cDraw(){
+      if (!cCtx) return;
+      const ctx = cCtx;
+      ctx.clearRect(0,0,cW,cH);
+      const bg = ctx.createLinearGradient(0,0,0,cH);
+      if (cBurst > 0){ bg.addColorStop(0,'#221031'); bg.addColorStop(1,'#0c1626'); }
+      else { bg.addColorStop(0,'#090d18'); bg.addColorStop(1,'#120a10'); }
+      ctx.fillStyle = bg; ctx.fillRect(0,0,cW,cH);
+      // 背景斜向星轨
+      ctx.strokeStyle = cBurst > 0 ? 'rgba(255,120,200,.12)' : 'rgba(120,170,255,.06)';
+      ctx.lineWidth = 1.5;
+      for (let i=0;i<8;i++){
+        const yy = ((performance.now()*0.04 + i*70) % (cH+80)) - 40;
+        ctx.beginPath(); ctx.moveTo(i*cW/7 - 40, yy-30); ctx.lineTo(i*cW/7 + 40, yy+30); ctx.stroke();
+      }
+      for (const it of cItems){
+        if (it.type === 'r') drawLogoBadge(ctx, gRedImg, it.x, it.y, 16, '#ff3b52');
+        else if (it.type === 'b') drawLogoBadge(ctx, gBlueImg, it.x, it.y, 16, '#38b6ff');
+        else if (it.type === 'gold'){
+          ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(Math.sin(it.rot)*0.35);
+          drawStarShape(ctx, 0, 0, 16, '#ffd24a'); ctx.restore();
+        } else {
+          ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(it.rot*0.4);
+          ctx.fillStyle = '#2a2d38'; ctx.strokeStyle = '#8d6b7a'; ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let k=0;k<16;k++){
+            const a = k*Math.PI/8, rr = k%2 ? 12 : 19;
+            if (k===0) ctx.moveTo(Math.cos(a)*rr, Math.sin(a)*rr); else ctx.lineTo(Math.cos(a)*rr, Math.sin(a)*rr);
+          }
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ff4a4a'; ctx.beginPath(); ctx.arc(0,0,4,0,Math.PI*2); ctx.fill();
+          ctx.restore();
+        }
+      }
+      for (const p of cParts){
+        ctx.fillStyle = 'rgba(' + p.col + ',' + (p.life/0.45) + ')';
+        ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI*2); ctx.fill();
+      }
+      // 双子收集碟
+      const cy = cH - 44;
+      ctx.save(); ctx.translate(cX, cy);
+      if (cBurst > 0){
+        ctx.strokeStyle = 'rgba(255,100,190,.5)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, 46 + Math.sin(performance.now()*0.02)*8, 0, Math.PI*2); ctx.stroke();
+      }
+      const cg = ctx.createLinearGradient(-38, 0, 38, 0);
+      cg.addColorStop(0, '#38b6ff'); cg.addColorStop(0.5, '#ffffff'); cg.addColorStop(1, '#ff3b52');
+      ctx.shadowColor = cBurst > 0 ? '#ff7ad9' : (isBlue ? '#38b6ff' : '#ff3b52'); ctx.shadowBlur = 18;
+      ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(0, 0, 32, Math.PI, 0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#0d1018'; ctx.beginPath(); ctx.arc(0, 0, 23, Math.PI, 0); ctx.closePath(); ctx.fill();
+      ctx.shadowBlur = 0;
+      drawLogoBadge(ctx, gBlueImg, -12, -9, 8.5, '#38b6ff');
+      drawLogoBadge(ctx, gRedImg, 12, -9, 8.5, '#ff3b52');
+      ctx.fillStyle = '#ffffff'; ctx.font = '700 11px monospace'; ctx.textAlign = 'center';
+      ctx.fillText('❤'.repeat(Math.max(0,cLives)) + '  连击 ' + cCombo, 0, 22);
+      ctx.restore();
+      if (cFlash > 0){ ctx.fillStyle = 'rgba(255,40,60,' + (cFlash*0.45) + ')'; ctx.fillRect(0,0,cW,cH); }
+    }
+    function cLoop(now){
+      requestAnimationFrame(cLoop);
+      if (!cRun || document.hidden || !inView(catStage)) { cLastT = now; return; }
+      const dt = Math.min(0.035, (now - cLastT)/1000 || 0.016); cLastT = now;
+      cStep(dt); cDraw();
+      if (Math.floor(now/200) !== Math.floor((now - dt*1000)/200)) cSyncHud();
+    }
+    catCanvas.addEventListener('pointerdown', function(e){ e.preventDefault(); cTargetX = stagePoint(e, catCanvas).x; activeGame = 'cat'; });
+    catCanvas.addEventListener('pointermove', function(e){ if (e.buttons || e.pointerType === 'touch') cTargetX = stagePoint(e, catCanvas).x; });
+    $('catStartBtn').addEventListener('click', cStart);
+    $('catBurstBtn').addEventListener('click', function(e){ e.stopPropagation(); triggerCatBurst(); activeGame = 'cat'; });
+    $('catShareBtn').addEventListener('click', function(){
+      copyText('我在【瑞克星 · 双子接星】60 秒限时挑战拿下 ' + cScore + ' 分！不服来战 👉 https://xrx77.github.io/ruikstar/', '✔ 接星战绩已复制');
+    });
+    window.addEventListener('resize', cMeasure);
+    window.addEventListener('keydown', function(e){
+      if (activeGame !== 'cat' || !cRun) return;
+      if (e.key.indexOf('Arrow') === 0 || e.key === ' ') e.preventDefault();
+      if (e.key === 'ArrowLeft' || e.key === 'a') cKeyL = true;
+      if (e.key === 'ArrowRight' || e.key === 'd') cKeyR = true;
+      if (e.key === ' ' && !e.repeat) triggerCatBurst();
+    });
+    window.addEventListener('keyup', function(e){
+      if (e.key === 'ArrowLeft' || e.key === 'a') cKeyL = false;
+      if (e.key === 'ArrowRight' || e.key === 'd') cKeyR = false;
+    });
+    cMeasure();
+    requestAnimationFrame(cLoop);
+
+    // ===================== 5. 星核 2048 =====================
+    const gStage = $('g2048Stage'), gCanvas = $('g2048Canvas');
+    let gCtx, gW = 360, gH = 420;
+    let gBoard = [], gScore = 0, gBest = lsGet('rk2048_best'), gPrev = null, gPrevScore = 0, gRun = false, gWonKeep = false;
+    let gMergeCells = [], gLastMoveT = 0, gSwipe = null;
+    $('g2048BestLabel').textContent = '最高 ' + gBest;
+
+    function gMeasure(){ const s = setupCanvas(gCanvas, gStage); gCtx = s.ctx; gW = s.w; gH = s.h; gDraw(); }
+    function gSpawn(){
+      const empty = [];
+      for (let r=0;r<4;r++) for (let c=0;c<4;c++) if (!gBoard[r][c]) empty.push([r,c]);
+      if (empty.length){
+        const pick = empty[Math.floor(Math.random()*empty.length)];
+        gBoard[pick[0]][pick[1]] = Math.random() < 0.9 ? 2 : 4;
+      }
+    }
+    function gInit(){
+      gBoard = [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+      gScore = 0; gPrev = null; gWonKeep = false; gMergeCells = []; $('g2048FinalScore').style.display = 'none';
+      gSpawn(); gSpawn(); gRun = true;
+      $('g2048Overlay').classList.add('hide');
+      $('g2048ScoreNow').textContent = '得分 ' + gScore;
+      activeGame = 'g2048';
+      gDraw();
+    }
+    function gCanMove(){
+      for (let r=0;r<4;r++) for (let c=0;c<4;c++){
+        if (!gBoard[r][c]) return true;
+        if (c<3 && gBoard[r][c] === gBoard[r][c+1]) return true;
+        if (r<3 && gBoard[r][c] === gBoard[r+1][c]) return true;
+      }
+      return false;
+    }
+    function gMove(dir){
+      if (!gRun) return;
+      const before = JSON.stringify(gBoard), beforeScore = gScore;
+      const merged = [];
+      for (let i=0;i<4;i++){
+        let line = [];
+        for (let k=0;k<4;k++){
+          const r = dir==='up' ? k : dir==='down' ? 3-k : i;
+          const c = dir==='left' ? k : dir==='right' ? 3-k : i;
+          if (gBoard[r][c]) line.push({ v:gBoard[r][c], r, c });
+        }
+        const out = [];
+        for (let k=0;k<line.length;k++){
+          if (k+1 < line.length && line[k].v === line[k+1].v){
+            const nv = line[k].v * 2;
+            out.push(nv); gScore += nv;
+            merged.push(line[k].r*4 + line[k].c);
+            if (nv === 2048 && !gWonKeep){
+              gWonKeep = true;
+              setTimeout(function(){
+                if (gRun){
+                  gRun = false;
+                  $('g2048OverlayTitle').textContent = '🎉 达成 2048！';
+                  $('g2048OvDesc').innerHTML = '你把赤核与冰核合成了终极星核！<br>可以继续冲击 4096，或开新局。';
+                  $('g2048FinalScore').textContent = gScore; $('g2048FinalScore').style.display = '';
+                  $('g2048ContBtn').style.display = '';
+                  $('g2048Overlay').classList.remove('hide');
+                  [523,659,784,1046].forEach(function(f, idx){ gameTone('triangle', f, f, 0.3, 0.1, idx*0.09); });
+                }
+              }, 180);
+            }
+            k++;
+          } else out.push(line[k].v);
+        }
+        while (out.length < 4) out.push(0);
+        for (let k=0;k<4;k++){
+          const r = dir==='up' ? k : dir==='down' ? 3-k : i;
+          const c = dir==='left' ? k : dir==='right' ? 3-k : i;
+          gBoard[r][c] = out[k];
+        }
+      }
+      if (JSON.stringify(gBoard) !== before){
+        gPrev = JSON.parse(before); gPrevScore = beforeScore;
+        gSpawn(); gMergeCells = merged; gLastMoveT = performance.now();
+        gameTone('sine', 360 + Math.min(600, gScore*0.2), 480 + Math.min(600, gScore*0.2), 0.06, 0.05);
+        $('g2048ScoreNow').textContent = '得分 ' + gScore;
+        if (gScore > gBest){ gBest = gScore; lsSet('rk2048_best', gBest); $('g2048BestLabel').textContent = '最高 ' + gBest; }
+        gDraw();
+        setTimeout(function(){
+          if (gRun && !gCanMove()){
+            gRun = false;
+            $('g2048OverlayTitle').textContent = '棋盘已满';
+            $('g2048OvDesc').innerHTML = '没有可继续合成的格子啦——再来一局刷新纪录吧！';
+            $('g2048FinalScore').textContent = gScore; $('g2048FinalScore').style.display = '';
+            $('g2048ContBtn').style.display = 'none';
+            $('g2048Overlay').classList.remove('hide');
+          }
+        }, 120);
+      }
+    }
+    function gColor(v){
+      const map = {
+        0:'rgba(255,255,255,.045)', 2:'#1d2739', 4:'#2a3752', 8:'#165a8a', 16:'#1c85c9',
+        32:'#5c3fa8', 64:'#9c357f', 128:'#d63a5a', 256:'#e8513a', 512:'#e87b24', 1024:'#d99b14', 2048:'#ff2a3a'
+      };
+      return map[v] || '#8a2be2';
+    }
+    function gDraw(){
+      if (!gCtx) return;
+      const ctx = gCtx;
+      ctx.clearRect(0,0,gW,gH);
+      ctx.fillStyle = '#070a12'; ctx.fillRect(0,0,gW,gH);
+      const pad = 12, gap = 9, top = 50;
+      const size = Math.min((gW - pad*2 - gap*3)/4, (gH - top - pad - gap*3)/4);
+      const totalW = size*4 + gap*3, ox = (gW - totalW)/2, oy = top;
+      const pop = Math.min(1, (performance.now() - gLastMoveT)/140);
+      for (let r=0;r<4;r++){
+        for (let c=0;c<4;c++){
+          const x = ox + c*(size+gap), y = oy + r*(size+gap), v = gBoard[r][c];
+          ctx.fillStyle = 'rgba(255,255,255,.04)'; rrect(ctx, x, y, size, size, 9); ctx.fill();
+          if (!v) continue;
+          ctx.save();
+          if (gMergeCells.indexOf(r*4+c) !== -1 && pop < 1){
+            const s = 0.92 + 0.1*Math.sin(pop*Math.PI);
+            ctx.translate(x+size/2, y+size/2); ctx.scale(s,s); ctx.translate(-(x+size/2), -(y+size/2));
+          }
+          if (v === 2048){
+            const grd = ctx.createLinearGradient(x,y,x+size,y+size);
+            grd.addColorStop(0, '#38b6ff'); grd.addColorStop(1, '#ff2a3a');
+            ctx.fillStyle = grd;
+          } else ctx.fillStyle = gColor(v);
+          if (v >= 128){ ctx.shadowColor = gColor(v); ctx.shadowBlur = 12; }
+          rrect(ctx, x, y, size, size, 9); ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = v <= 4 ? '#dce8ff' : '#ffffff';
+          const digits = String(v).length;
+          ctx.font = '900 ' + Math.round(size*(digits<=2?0.42:digits===3?0.34:0.27)) + 'px sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(String(v), x+size/2, y+size/2 + 1);
+          ctx.restore();
+        }
+      }
+      ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText('触屏滑动 · 电脑方向键 / WASD', gW/2, oy + size*4 + gap*3 + 22);
+    }
+    gCanvas.addEventListener('pointerdown', function(e){ e.preventDefault(); const p = stagePoint(e, gCanvas); gSwipe = { x:p.x, y:p.y }; activeGame = 'g2048'; });
+    gCanvas.addEventListener('pointermove', function(e){
+      if (!gSwipe) return;
+      const p = stagePoint(e, gCanvas), dx = p.x - gSwipe.x, dy = p.y - gSwipe.y;
+      if (Math.hypot(dx, dy) >= 28){
+        if (Math.abs(dx) > Math.abs(dy)) gMove(dx > 0 ? 'right' : 'left');
+        else gMove(dy > 0 ? 'down' : 'up');
+        gSwipe = { x:p.x, y:p.y };
+      }
+    });
+    window.addEventListener('pointerup', function(){ gSwipe = null; });
+    $('g2048NewBtn').addEventListener('click', gInit);
+    $('g2048StartBtn').addEventListener('click', gInit);
+    $('g2048ContBtn').addEventListener('click', function(){ gRun = true; $('g2048Overlay').classList.add('hide'); activeGame = 'g2048'; });
+    $('g2048UndoBtn').addEventListener('click', function(){
+      if (!gPrev || !gRun) return;
+      gBoard = JSON.parse(JSON.stringify(gPrev)); gScore = gPrevScore; gPrev = null;
+      $('g2048ScoreNow').textContent = '得分 ' + gScore;
+      showToast('↩️ 已悔一步');
+      gDraw(); activeGame = 'g2048';
+    });
+    $('g2048ShareBtn').addEventListener('click', function(){
+      copyText('我在【瑞克星 · 星核 2048】拿下 ' + gScore + ' 分！来挑战我 👉 https://xrx77.github.io/ruikstar/', '✔ 2048 战绩已复制');
+    });
+    window.addEventListener('resize', gMeasure);
+    window.addEventListener('keydown', function(e){
+      if (activeGame !== 'g2048' || !gRun) return;
+      const map = { ArrowUp:'up', w:'up', W:'up', ArrowDown:'down', s:'down', S:'down', ArrowLeft:'left', a:'left', A:'left', ArrowRight:'right', d:'right', D:'right' };
+      if (map[e.key]){ e.preventDefault(); gMove(map[e.key]); }
+    });
+    gBoard = [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]; gSpawn(); gSpawn();
+    gMeasure();
+
+    // ===================== 6. 记忆星牌 =====================
+    const mStage = $('memStage'), mCanvas = $('memCanvas');
+    let mCtx, mW = 360, mH = 420;
+    let mCards = [], mOpen = [], mLock = false, mMoves = 0, mMatched = 0, mSec = 0, mTimer = null, mRun = false;
+    let mBestMoves = lsGet('rk_mem_best_moves'), mParticles = [], mLastT = 0, mNeedDraw = false;
+    $('memBestLabel').textContent = mBestMoves > 0 ? ('最少 ' + mBestMoves + ' 步') : '最佳 -- 步';
+
+    function mDrawIcon(ctx, sym, cx, cy, r){
+      if (sym === 0){ drawLogoBadge(ctx, gBlueImg, cx, cy, r, '#38b6ff'); return; }
+      if (sym === 1){ drawLogoBadge(ctx, gRedImg, cx, cy, r, '#ff3b52'); return; }
+      if (sym === 2){ drawStarShape(ctx, cx, cy, r*1.05, '#ffd24a'); return; }
+      if (sym === 3){
+        ctx.save(); ctx.translate(cx, cy);
+        for (let s=-1;s<=1;s+=2){
+          ctx.save(); ctx.scale(s,1);
+          ctx.fillStyle = '#ffa62b'; ctx.strokeStyle = '#4a2b66'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(0,-2); ctx.bezierCurveTo(r*0.4,-r*1.1, r*1.1,-r*0.9, r*0.95,-r*0.2); ctx.bezierCurveTo(r*0.7,r*0.2, r*0.2,r*0.1, 0,2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ffcf40';
+          ctx.beginPath(); ctx.moveTo(0,2); ctx.bezierCurveTo(r*0.7,r*0.15, r*0.75,r*0.85, r*0.3,r*0.85); ctx.bezierCurveTo(r*0.05,r*0.75, 0,r*0.3, 0,2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#9b59ff'; ctx.beginPath(); ctx.arc(r*0.7, -r*0.55, r*0.13, 0, Math.PI*2); ctx.fill();
+          ctx.restore();
+        }
+        ctx.fillStyle = '#2d2238'; rrect(ctx, -2.5, -r*0.65, 5, r*1.3, 2.5); ctx.fill();
+        ctx.restore(); return;
+      }
+      if (sym === 4){
+        ctx.save(); ctx.translate(cx, cy);
+        ctx.shadowColor = '#4df0ff'; ctx.shadowBlur = 12;
+        ctx.fillStyle = '#4df0ff';
+        ctx.beginPath(); ctx.moveTo(r*0.2,-r*1.05); ctx.lineTo(-r*0.7,r*0.12); ctx.lineTo(-r*0.05,r*0.12); ctx.lineTo(-r*0.25,r*1.05); ctx.lineTo(r*0.7,-r*0.12); ctx.lineTo(r*0.05,-r*0.12); ctx.closePath(); ctx.fill();
+        ctx.restore(); return;
+      }
+      if (sym === 5){
+        ctx.save(); ctx.translate(cx, cy);
+        ctx.shadowColor = '#6ad8ff'; ctx.shadowBlur = 10;
+        const gg = ctx.createLinearGradient(-r,-r,r,r); gg.addColorStop(0,'#c9f7ff'); gg.addColorStop(1,'#2a9be8');
+        ctx.fillStyle = gg;
+        ctx.beginPath(); ctx.moveTo(0,-r*0.95); ctx.lineTo(r*0.85,-r*0.15); ctx.lineTo(0,r*0.95); ctx.lineTo(-r*0.85,-r*0.15); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-r*0.85,-r*0.15); ctx.lineTo(r*0.85,-r*0.15); ctx.stroke();
+        ctx.restore(); return;
+      }
+      if (sym === 6){ drawHeartShape(ctx, cx, cy+r*0.12, r*1.05, '#ff4d8d'); return; }
+      // sym 7 小火箭
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.PI/4);
+      ctx.fillStyle = '#eef4ff';
+      ctx.beginPath(); ctx.moveTo(0,-r*1.0); ctx.quadraticCurveTo(r*0.55,-r*0.3, r*0.38,r*0.45); ctx.lineTo(-r*0.38,r*0.45); ctx.quadraticCurveTo(-r*0.55,-r*0.3, 0,-r*1.0); ctx.fill();
+      ctx.fillStyle = '#ff3b52'; ctx.fillRect(-r*0.32,-r*0.1,r*0.64,r*0.18);
+      ctx.fillStyle = '#38b6ff'; ctx.beginPath(); ctx.arc(0,-r*0.35,r*0.18,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#ff9a2b'; ctx.beginPath(); ctx.moveTo(-r*0.22,r*0.48); ctx.lineTo(r*0.22,r*0.48); ctx.lineTo(0,r*1.05); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    function mRect(i){
+      const cols = 4, pad = 14, gap = 10, top = 48;
+      const cw = (mW - pad*2 - gap*3)/cols;
+      const ch = Math.min(cw*1.12, (mH - top - pad - gap*3)/4);
+      const r = Math.floor(i/4), c = i%4;
+      const totalH = ch*4 + gap*3;
+      const oy = top + Math.max(0, (mH - top - pad - totalH)/2);
+      return { x: pad + c*(cw+gap), y: oy + r*(ch+gap), w: cw, h: ch };
+    }
+    function mMeasure(){ const s = setupCanvas(mCanvas, mStage); mCtx = s.ctx; mW = s.w; mH = s.h; mDraw(); }
+    function mInit(){
+      const deck = [];
+      for (let s=0;s<8;s++){ deck.push(s); deck.push(s); }
+      for (let i=deck.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); const t=deck[i]; deck[i]=deck[j]; deck[j]=t; }
+      mCards = deck.map(function(s){ return { sym:s, open:false, done:false, flip:0 }; });
+      mOpen = []; mLock = false; mMoves = 0; mMatched = 0; mSec = 0; mParticles = []; mRun = false;
+      if (mTimer){ clearInterval(mTimer); mTimer = null; }
+      $('memOverlay').classList.add('hide');
+      activeGame = 'mem';
+      mDraw();
+    }
+    function mStartTimer(){
+      if (mTimer) clearInterval(mTimer);
+      mRun = true;
+      mTimer = setInterval(function(){
+        if (!mRun || document.hidden) return;
+        mSec++; mDraw();
+      }, 1000);
+    }
+    function mFlip(i){
+      if (mLock) return;
+      const card = mCards[i];
+      if (!card || card.open || card.done) return;
+      if (!mTimer) mStartTimer();
+      card.open = true; mOpen.push(i);
+      gameTone('sine', card.open && mOpen.length === 1 ? 520 : 680, 780, 0.09, 0.08);
+      if (mOpen.length === 2){
+        mMoves++; mLock = true;
+        const a = mOpen[0], b = mOpen[1];
+        if (mCards[a].sym === mCards[b].sym){
+          setTimeout(function(){
+            mCards[a].done = true; mCards[b].done = true; mEnsureAnim();
+            mMatched += 2; mOpen = []; mLock = false;
+            gameTone('triangle', 660, 990, 0.18, 0.1);
+            for (let k=0;k<16;k++){
+              const ra = mRect(a), rb = mRect(b);
+              const sx = (ra.x+rb.x)/2 + mW*0, sy = (ra.y+rb.y)/2;
+              const xx = k%2 ? ra.x+ra.w/2 : rb.x+rb.w/2, yy = k%2 ? ra.y+ra.h/2 : rb.y+rb.h/2;
+              const ang = Math.random()*6.28, sp = 40+Math.random()*100;
+              mParticles.push({ x:xx, y:yy, vx:Math.cos(ang)*sp, vy:Math.sin(ang)*sp, life:0.6 });
+            }
+            if (mMatched === 16) mWin();
+          }, 260);
+        } else {
+          setTimeout(function(){
+            mCards[a].open = false; mCards[b].open = false; mEnsureAnim();
+            mOpen = []; mLock = false;
+            gameTone('sine', 360, 240, 0.12, 0.06);
+          }, 680);
+        }
+      }
+      mEnsureAnim();
+    }
+    function mWin(){
+      mRun = false; clearInterval(mTimer); mTimer = null;
+      const isBest = (mBestMoves === 0 || mMoves < mBestMoves);
+      if (isBest){ mBestMoves = mMoves; lsSet('rk_mem_best_moves', mMoves); $('memBestLabel').textContent = '最少 ' + mBestMoves + ' 步'; }
+      $('memFinalScore').textContent = mMoves + ' 步';
+      $('memOvDesc').textContent = '用时 ' + mSec + ' 秒 · 8 对双子星纹全部点亮' + (isBest ? '（新纪录！）' : '');
+      $('memRankText').textContent = mMoves <= 18 ? '🧠 称号：超忆星核脑' : mMoves <= 28 ? '🔥 称号：极速记忆者' : '✨ 称号：双子探索员';
+      $('memOverlay').classList.remove('hide');
+      [523,659,784,1046].forEach(function(f, idx){ gameTone('triangle', f, f, 0.25, 0.1, idx*0.08); });
+    }
+    function mDraw(){
+      if (!mCtx || mCards.length < 16) return;
+      const ctx = mCtx;
+      ctx.clearRect(0,0,mW,mH);
+      ctx.fillStyle = '#070a12'; ctx.fillRect(0,0,mW,mH);
+      ctx.fillStyle = 'rgba(255,255,255,.78)'; ctx.font = '600 12px monospace'; ctx.textAlign = 'left';
+      ctx.fillText('步数 ' + mMoves + '  ·  配对 ' + (mMatched/2) + '/8  ·  ⏱ ' + mSec + 's', 14, 26);
+      for (let i=0;i<16;i++){
+        const card = mCards[i], rc = mRect(i);
+        const sx = Math.max(0.06, Math.abs(Math.cos(card.flip*Math.PI)));
+        ctx.save();
+        ctx.translate(rc.x + rc.w/2, rc.y + rc.h/2); ctx.scale(sx, 1); ctx.translate(-rc.w/2, -rc.h/2);
+        if (card.flip > 0.5){
+          ctx.fillStyle = card.done ? 'rgba(30,90,110,.42)' : 'rgba(255,255,255,.96)';
+          rrect(ctx, 0, 0, rc.w, rc.h, 10); ctx.fill();
+          if (card.done){ ctx.strokeStyle = 'rgba(90,235,255,.85)'; ctx.lineWidth = 2; ctx.stroke(); }
+          mDrawIcon(ctx, card.sym, rc.w/2, rc.h/2, Math.min(rc.w, rc.h)*0.31);
+        } else {
+          const bg = ctx.createLinearGradient(0,0,rc.w,rc.h);
+          bg.addColorStop(0, 'rgba(56,182,255,.22)'); bg.addColorStop(1, 'rgba(255,59,82,.24)');
+          ctx.fillStyle = bg; rrect(ctx, 0, 0, rc.w, rc.h, 10); ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,.2)'; ctx.lineWidth = 1.3; ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 2;
+          ctx.beginPath();
+          const cx = rc.w/2, cy = rc.h/2;
+          ctx.moveTo(cx, cy-rc.h*0.2); ctx.lineTo(cx+rc.w*0.18, cy); ctx.lineTo(cx, cy+rc.h*0.2); ctx.lineTo(cx-rc.w*0.18, cy); ctx.closePath(); ctx.stroke();
+        }
+        ctx.restore();
+      }
+      for (const p of mParticles){
+        ctx.fillStyle = 'rgba(120,230,255,' + Math.max(0, p.life/0.6) + ')';
+        ctx.beginPath(); ctx.arc(p.x, p.y, 2.6, 0, Math.PI*2); ctx.fill();
+      }
+    }
+    function mEnsureAnim(){
+      if (mNeedDraw) return;
+      mNeedDraw = true; mLastT = performance.now();
+      requestAnimationFrame(mTick);
+    }
+    function mTick(now){
+      const dt = Math.min(0.05, (now - mLastT)/1000); mLastT = now;
+      let busy = false;
+      for (const c of mCards){
+        const target = (c.open || c.done) ? 1 : 0;
+        if (Math.abs(c.flip - target) > 0.01){ c.flip += (target - c.flip)*Math.min(1, dt*18); busy = true; }
+        else c.flip = target;
+      }
+      for (const p of mParticles){ p.x += p.vx*dt; p.y += p.vy*dt; p.life -= dt; }
+      mParticles = mParticles.filter(function(p){ return p.life > 0; });
+      if (mParticles.length) busy = true;
+      mDraw();
+      if (busy && !document.hidden) requestAnimationFrame(mTick);
+      else mNeedDraw = false;
+    }
+    mCanvas.addEventListener('pointerdown', function(e){
+      e.preventDefault(); activeGame = 'mem';
+      const p = stagePoint(e, mCanvas);
+      for (let i=0;i<16;i++){
+        const r = mRect(i);
+        if (p.x >= r.x && p.x <= r.x+r.w && p.y >= r.y && p.y <= r.y+r.h){ mFlip(i); break; }
+      }
+    });
+    $('memStartBtn').addEventListener('click', mInit);
+    $('memShareBtn').addEventListener('click', function(){
+      copyText('我在【瑞克星 · 记忆星牌】用 ' + mMoves + ' 步、' + mSec + ' 秒配对了全部 8 对红蓝星纹！来比比脑子 👉 https://xrx77.github.io/ruikstar/', '✔ 记忆战绩已复制');
+    });
+    window.addEventListener('resize', mMeasure);
+    mMeasure();
+    mInit();
+  })();
+
 })();
+</script>
+<script>
+window.RKSpirit = (function(){
+  function initSpirit(canvas, opts){
+    opts = opts || {};
+    const ctx = canvas.getContext('2d');
+    const W = 960, H = 560;
+    const SILL_Y = 466;
+    const RED_URL = opts.redUrl || 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SBO2bAAYPowB1lxfijGcqUxlnGa';
+    const BLUE_URL = opts.blueUrl || 'https://xrx77.github.io/ruikstar/blue_logo.jpg';
+    const redImg = new Image(), blueImg = new Image();
+    redImg.crossOrigin = 'anonymous'; blueImg.crossOrigin = 'anonymous';
+    redImg.src = RED_URL; blueImg.src = BLUE_URL;
+
+    let night = false, happyUntil = 0, summonUntil = 0, startTs = performance.now();
+    let bx = 290, by = 210, bvx = 0, bvy = 0;
+    let pointer = null, lookX = 0, lookY = 0;
+    const trail = [], sparks = [], hearts = [];
+
+    function nowSec(){ return (performance.now() - startTs) / 1000; }
+    function isHappy(t){ return performance.now() < happyUntil; }
+    function lerp(a,b,k){ return a + (b-a)*k; }
+    function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+
+    // 颜色随蓝核模式自动适配辅助色
+    function accBlue(){ return !!document.body.classList.contains('overdrive'); }
+
+    // 圆角/圆形徽标绘制
+    function drawMedallion(x, y, r, img, isRed, t, glowBoost){
+      ctx.save();
+      ctx.translate(x, y);
+      const col = isRed ? '255,42,58' : '43,184,255';
+      const halo = ctx.createRadialGradient(0,0,r*0.7,0,0,r*1.9);
+      halo.addColorStop(0, 'rgba(' + col + ',' + (0.35 + (glowBoost||0)) + ')');
+      halo.addColorStop(1, 'rgba(' + col + ',0)');
+      ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(0,0,r*1.9,0,Math.PI*2); ctx.fill();
+
+      // 旋转外光环
+      ctx.save(); ctx.rotate(t * (isRed ? 0.9 : -0.9));
+      ctx.strokeStyle = 'rgba(' + col + ',.85)'; ctx.lineWidth = 2.5;
+      ctx.setLineDash([10, 8]); ctx.beginPath(); ctx.arc(0,0,r+7,0,Math.PI*2); ctx.stroke();
+      ctx.restore();
+
+      ctx.shadowColor = 'rgba(' + col + ',.6)'; ctx.shadowBlur = 16;
+      ctx.fillStyle = '#f8f8fb'; ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = isRed ? '#ff6b78' : '#5cc8ff'; ctx.lineWidth = 3; ctx.stroke();
+
+      ctx.save();
+      ctx.beginPath(); ctx.arc(0,0,r-3,0,Math.PI*2); ctx.clip();
+      if (img.complete && img.naturalWidth > 0){
+        // 蓝/红 Logo 原图略留白，居中放大裁掉方角边缘
+        ctx.drawImage(img, -r*1.03, -r*1.03, r*2.06, r*2.06);
+      }
+      ctx.restore();
+      ctx.restore();
+    }
+
+    // 蝴蝶结飘带
+    function drawBowRibbons(x, y, isRed, t, dir){
+      ctx.save(); ctx.translate(x, y);
+      const col = isRed ? '#ff3b52' : '#38b6ff', dark = isRed ? '#c9142a' : '#1673c9';
+      // 两条飘带
+      for (let s = -1; s <= 1; s += 2){
+        ctx.beginPath();
+        const sway = Math.sin(t*2.4 + s)*7;
+        ctx.moveTo(0, 8);
+        ctx.bezierCurveTo(dir*18*s, 45, dir*(26 + sway), 95, dir*(40 + sway), 142 + s*8);
+        ctx.lineTo(dir*(22 + sway), 150 + s*8);
+        ctx.bezierCurveTo(dir*(16 + sway), 98, dir*8*s, 52, -4, 12);
+        ctx.closePath();
+        const g = ctx.createLinearGradient(0, 0, dir*40, 150);
+        g.addColorStop(0, col); g.addColorStop(1, isRed ? 'rgba(255,59,82,.25)' : 'rgba(56,182,255,.25)');
+        ctx.fillStyle = g; ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawWingShards(mx, my, side, t, happy){
+      // 左蓝右红几何能量翼（呼应两个 R 图标的锐利几何线条）
+      const isRed = side > 0;
+      const col = isRed ? '255,42,58' : '43,184,255';
+      const cx = mx + side*128, cy = my + 52;
+      const spread = (happy ? 0.22 : 0) + Math.sin(t*1.8)*0.03;
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(side, 1); ctx.rotate(-spread);
+      const shards = [
+        [0,0, 125,-88, 72,18],
+        [-4,18, 112,-22, 78,44],
+        [-8,36, 86,42, 60,62]
+      ];
+      for (let i = 0; i < shards.length; i++){
+        const s = shards[i];
+        ctx.save(); ctx.rotate(Math.sin(t*2 + i*0.8)*0.03);
+        const g = ctx.createLinearGradient(0,0,s[2],s[3]);
+        g.addColorStop(0, 'rgba(' + col + ',.5)');
+        g.addColorStop(1, 'rgba(' + col + ',.06)');
+        ctx.fillStyle = g;
+        ctx.strokeStyle = 'rgba(' + col + ',.65)'; ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(s[0], s[1]); ctx.lineTo(s[2], s[3]); ctx.lineTo(s[4], s[5]); ctx.lineTo(s[0]+14, s[1]+10);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function drawBackground(t){
+      // 室内暖光虚化背景 / 夜晚星空
+      const bg = ctx.createLinearGradient(0, 30, 0, SILL_Y);
+      if (!night){
+        bg.addColorStop(0, '#7f7876'); bg.addColorStop(0.45, '#a99d94'); bg.addColorStop(1, '#6d655e');
+      } else {
+        bg.addColorStop(0, '#0b1530'); bg.addColorStop(0.5, '#1b2d58'); bg.addColorStop(1, '#111c3a');
+      }
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+      if (!night){
+        // 左侧白窗框透光区（参考图左侧白色竖框）
+        ctx.fillStyle = '#eae6e1'; ctx.fillRect(62, 46, 82, SILL_Y - 46);
+        ctx.fillStyle = '#cfc9c3'; ctx.fillRect(134, 46, 10, SILL_Y - 46);
+        // 远处模糊家居轮廓
+        ctx.fillStyle = 'rgba(90,76,66,.32)';
+        ctx.fillRect(560, 160, 300, 14);
+        ctx.fillStyle = 'rgba(110,92,78,.28)';
+        ctx.fillRect(610, 174, 230, 120);
+        ctx.fillStyle = 'rgba(70,88,62,.3)';
+        ctx.beginPath(); ctx.ellipse(280, 340, 58, 95, -0.25, 0, Math.PI*2); ctx.fill();
+        // 暖光斑 bokeh（径向渐变天然柔化）
+        const lights = [[220,210,80,'255,226,170'],[370,170,52,'255,190,120'],[810,120,95,'255,235,190'],[450,300,70,'200,220,255'],[880,280,65,'255,180,140']];
+        for (let i=0;i<lights.length;i++){
+          const L = lights[i], fx = L[0] + Math.sin(t*0.4+i)*10, fy = L[1] + Math.cos(t*0.3+i)*8;
+          const rg = ctx.createRadialGradient(fx,fy,0,fx,fy,L[2]);
+          rg.addColorStop(0, 'rgba(' + L[3] + ',.26)'); rg.addColorStop(1, 'rgba(' + L[3] + ',0)');
+          ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(fx,fy,L[2],0,Math.PI*2); ctx.fill();
+        }
+        // 斜射阳光束
+        const sun = ctx.createLinearGradient(150, 40, 520, SILL_Y);
+        sun.addColorStop(0, 'rgba(255,246,220,.24)'); sun.addColorStop(1, 'rgba(255,246,220,0)');
+        ctx.fillStyle = sun;
+        ctx.beginPath(); ctx.moveTo(145, 45); ctx.lineTo(310, 45); ctx.lineTo(600, SILL_Y); ctx.lineTo(350, SILL_Y); ctx.closePath(); ctx.fill();
+      } else {
+        // 月亮与星星
+        ctx.save();
+        ctx.shadowColor = 'rgba(190,220,255,.9)'; ctx.shadowBlur = 40;
+        ctx.fillStyle = '#f4f8ff'; ctx.beginPath(); ctx.arc(220, 130, 34, 0, Math.PI*2); ctx.fill();
+        ctx.restore();
+        ctx.fillStyle = '#1b2d58'; ctx.beginPath(); ctx.arc(236, 118, 28, 0, Math.PI*2); ctx.fill();
+        for (let i = 0; i < 45; i++){
+          const sx = 170 + ((i*173) % 690), sy = 65 + ((i*97) % 290);
+          const a = 0.3 + 0.6*Math.abs(Math.sin(t*1.5 + i));
+          ctx.fillStyle = 'rgba(220,235,255,' + a + ')';
+          ctx.beginPath(); ctx.arc(sx, sy, (i%3===0)?2:1.2, 0, Math.PI*2); ctx.fill();
+        }
+        // 远处城市灯光光斑
+        for (let i = 0; i < 12; i++){
+          const lx = 180 + i*58, ly = 395 - (i%4)*14;
+          const rg = ctx.createRadialGradient(lx,ly,0,lx,ly,28);
+          const c = i%3===0 ? '255,120,160' : (i%3===1 ? '255,205,110' : '70,180,255');
+          rg.addColorStop(0, 'rgba(' + c + ',.45)'); rg.addColorStop(1, 'rgba(' + c + ',0)');
+          ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(lx,ly,28,0,Math.PI*2); ctx.fill();
+        }
+      }
+    }
+
+    function drawHairBack(mx, my, t){
+      ctx.save();
+      const hg = ctx.createLinearGradient(mx-150, my-140, mx+150, SILL_Y);
+      hg.addColorStop(0, '#f6f0e8'); hg.addColorStop(0.6, '#e8dcd1'); hg.addColorStop(1, '#d4c3b6');
+      ctx.fillStyle = hg;
+      ctx.beginPath();
+      ctx.moveTo(mx, my-132);
+      ctx.bezierCurveTo(mx+135, my-132, mx+166, my-40, mx+158, my+90);
+      ctx.bezierCurveTo(mx+154, my+160, mx+138, SILL_Y-6, mx+108, SILL_Y);
+      ctx.lineTo(mx-108, SILL_Y);
+      ctx.bezierCurveTo(mx-138, SILL_Y-6, mx-154, my+160, mx-158, my+90);
+      ctx.bezierCurveTo(mx-166, my-40, mx-135, my-132, mx, my-132);
+      ctx.closePath(); ctx.fill();
+      // 两侧垂落发丝束与红蓝环境反光
+      for (let s = -1; s <= 1; s += 2){
+        const sway = Math.sin(t*1.9 + s)*5;
+        ctx.beginPath();
+        ctx.moveTo(mx + s*118, my-45);
+        ctx.bezierCurveTo(mx + s*(152 + sway), my+35, mx + s*(146 - sway), my+110, mx + s*(132 + sway), SILL_Y-2);
+        ctx.quadraticCurveTo(mx + s*118, SILL_Y-8, mx + s*106, SILL_Y-2);
+        ctx.bezierCurveTo(mx + s*122, my+100, mx + s*116, my+20, mx + s*100, my-30);
+        ctx.closePath();
+        ctx.fillStyle = s < 0 ? '#efe7de' : '#f5ebe4';
+        ctx.fill();
+        ctx.strokeStyle = s < 0 ? 'rgba(56,182,255,.45)' : 'rgba(255,59,82,.45)';
+        ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(mx + s*128, my-18);
+        ctx.bezierCurveTo(mx + s*150, my+50, mx + s*144, my+120, mx + s*131 + sway*0.6, SILL_Y-8);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawFace(mx, my, t, happy, bxCur, byCur){
+      ctx.save();
+      const tilt = clamp((bxCur - mx)/1100, -0.075, 0.075) + Math.sin(t*1.2)*0.016;
+      ctx.translate(mx, my + 135); ctx.rotate(tilt); ctx.translate(-mx, -(my + 135));
+
+      // 小身体与小衣服（白蓝制服领 + 红蓝双子领结）
+      ctx.fillStyle = '#e9eef7';
+      ctx.beginPath();
+      ctx.moveTo(mx-92, my+98); ctx.quadraticCurveTo(mx, my+82, mx+92, my+98);
+      ctx.lineTo(mx+112, SILL_Y+6); ctx.lineTo(mx-112, SILL_Y+6); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#cfe0f4';
+      ctx.beginPath(); ctx.moveTo(mx-86, my+98); ctx.lineTo(mx-24, my+120); ctx.lineTo(mx-62, my+146); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(mx+86, my+98); ctx.lineTo(mx+24, my+120); ctx.lineTo(mx+62, my+146); ctx.closePath(); ctx.fill();
+      // 红蓝小领结
+      ctx.fillStyle = '#38b6ff';
+      ctx.beginPath(); ctx.moveTo(mx, my+126); ctx.lineTo(mx-20, my+116); ctx.lineTo(mx-20, my+136); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ff3b52';
+      ctx.beginPath(); ctx.moveTo(mx, my+126); ctx.lineTo(mx+20, my+116); ctx.lineTo(mx+20, my+136); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(mx, my+126, 4.5, 0, Math.PI*2); ctx.fill();
+
+      // 脸部轮廓（宽圆脸颊小下巴）
+      const skin = ctx.createLinearGradient(0, my-100, 0, my+118);
+      skin.addColorStop(0, '#fff8f3'); skin.addColorStop(0.7, '#ffefe7'); skin.addColorStop(1, '#ffe2d6');
+      ctx.fillStyle = skin;
+      ctx.beginPath();
+      ctx.moveTo(mx, my-118);
+      ctx.bezierCurveTo(mx+112, my-118, mx+140, my-30, mx+134, my+32);
+      ctx.bezierCurveTo(mx+130, my+86, mx+74, my+114, mx, my+116);
+      ctx.bezierCurveTo(mx-74, my+114, mx-130, my+86, mx-134, my+32);
+      ctx.bezierCurveTo(mx-140, my-30, mx-112, my-118, mx, my-118);
+      ctx.closePath(); ctx.fill();
+
+      // 腮红
+      for (let s = -1; s <= 1; s += 2){
+        const bx0 = mx + s*84, by0 = my + 54;
+        const rg = ctx.createRadialGradient(bx0, by0, 2, bx0, by0, happy ? 34 : 28);
+        rg.addColorStop(0, happy ? 'rgba(255,105,140,.62)' : 'rgba(255,128,152,.45)');
+        rg.addColorStop(1, 'rgba(255,128,152,0)');
+        ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(bx0, by0, 36, 0, Math.PI*2); ctx.fill();
+      }
+
+      const wantLX = clamp((bxCur - (mx-56))/160, -1, 1)*8.5;
+      const wantLY = clamp((byCur - (my+16))/160, -1, 1)*6.5;
+      lookX = lerp(lookX, wantLX, 0.14); lookY = lerp(lookY, wantLY, 0.14);
+      const phase = (t % 4.1);
+      const blinkAmt = (phase > 3.92 && phase < 4.08) ? Math.sin((phase-3.92)/0.16*Math.PI) : 0;
+
+      for (let s = -1; s <= 1; s += 2){
+        const ex = mx + s*56, ey = my + 16;
+        const isLeftEye = s < 0;
+        ctx.save(); ctx.translate(ex, ey);
+
+        if (blinkAmt > 0.82 || (happy && Math.sin(t*1.5) > -0.7)){
+          ctx.strokeStyle = '#43262e'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.arc(0, 6, 24, Math.PI*1.12, Math.PI*1.88); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(s*20, -12); ctx.lineTo(s*28, -18); ctx.stroke();
+        } else {
+          ctx.save(); ctx.scale(1, 1 - blinkAmt*0.88);
+          // 眼形裁剪（杏仁圆眼）
+          ctx.beginPath();
+          ctx.moveTo(-28, -2); ctx.bezierCurveTo(-26,-28, 26,-28, 28,-2);
+          ctx.bezierCurveTo(26,28, -26,28, -28,-2); ctx.closePath();
+          ctx.fillStyle = '#ffffff'; ctx.fill();
+          ctx.save(); ctx.clip();
+          const ix = lookX, iy = lookY + 2;
+          const ig = ctx.createRadialGradient(ix, iy+12, 2, ix, iy, 30);
+          if (isLeftEye){
+            ig.addColorStop(0, '#b9f6ff'); ig.addColorStop(0.38, '#38b8ff'); ig.addColorStop(0.78, '#1464c8'); ig.addColorStop(1, '#0b2d66');
+          } else {
+            ig.addColorStop(0, '#ffd7dc'); ig.addColorStop(0.38, '#ff4668'); ig.addColorStop(0.78, '#c2163b'); ig.addColorStop(1, '#5e0a1f');
+          }
+          ctx.fillStyle = ig; ctx.beginPath(); ctx.arc(ix, iy, 25.5, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = 'rgba(25,16,32,.84)';
+          ctx.beginPath(); ctx.ellipse(ix, iy-1, 9.2, 11.5, 0, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(ix - 10, iy - 12, 8.6, 0, Math.PI*2); ctx.fill();
+          ctx.beginPath(); ctx.arc(ix + 10, iy + 12, 4.2, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = isLeftEye ? 'rgba(185,246,255,.92)' : 'rgba(255,215,220,.92)';
+          ctx.beginPath(); ctx.arc(ix - 5, iy + 15, 2.6, 0, Math.PI*2); ctx.fill();
+          // 顶部虹膜柔和阴影
+          const tg = ctx.createLinearGradient(0,-30,0,4);
+          tg.addColorStop(0,'rgba(30,15,35,.38)'); tg.addColorStop(1,'rgba(30,15,35,0)');
+          ctx.fillStyle = tg; ctx.fillRect(-30,-32,60,34);
+          ctx.restore();
+          ctx.restore();
+
+          // 贴合眼型的上睫毛
+          ctx.strokeStyle = '#3a2027'; ctx.lineWidth = 5.5; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(-27, 2); ctx.bezierCurveTo(-27,-30, 27,-30, 28, 2); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(s*23, -20); ctx.quadraticCurveTo(s*33, -26, s*35, -17); ctx.stroke();
+          // 下眼线细描
+          ctx.strokeStyle = 'rgba(150,90,100,.55)'; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(-24, 16); ctx.quadraticCurveTo(0, 32, 25, 14); ctx.stroke();
+        }
+
+        // 眼角泪珠
+        if (s === 1){
+          const cyc = (t % 6.5);
+          const ty = 30 + (cyc > 4.8 ? (cyc-4.8)*13 : 0);
+          ctx.save(); ctx.translate(21, ty);
+          ctx.fillStyle = 'rgba(175,230,255,.82)';
+          ctx.beginPath(); ctx.moveTo(0,-7); ctx.quadraticCurveTo(7,4,0,7); ctx.quadraticCurveTo(-7,4,0,-7); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(-1.5, 1, 1.8, 0, Math.PI*2); ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      ctx.fillStyle = 'rgba(238,148,138,.42)'; ctx.beginPath(); ctx.arc(mx, my+44, 2.4, 0, Math.PI*2); ctx.fill();
+
+      // 嘴巴
+      ctx.strokeStyle = '#a05260'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+      if (happy){
+        ctx.fillStyle = '#d85570';
+        ctx.beginPath(); ctx.moveTo(mx-10, my+55); ctx.quadraticCurveTo(mx, my+74, mx+10, my+55); ctx.closePath(); ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(mx-8, my+56); ctx.quadraticCurveTo(mx-4, my+52.5, mx, my+56.5); ctx.quadraticCurveTo(mx+4, my+52.5, mx+8, my+56);
+        ctx.stroke();
+      }
+
+      // 二次元尖发束刘海
+      const hairG = ctx.createLinearGradient(0, my-136, 0, my-18);
+      hairG.addColorStop(0, '#fbf6f0'); hairG.addColorStop(0.55, '#f1e7dc'); hairG.addColorStop(1, '#dfd0c3');
+      ctx.fillStyle = hairG;
+      ctx.beginPath();
+      ctx.moveTo(mx-135, my+10);
+      ctx.bezierCurveTo(mx-152, my-78, mx-106, my-138, mx, my-138);
+      ctx.bezierCurveTo(mx+106, my-138, mx+152, my-78, mx+135, my+10);
+      // 两侧鬓发尖 + 中间刘海尖束
+      ctx.lineTo(mx+116, my-8); ctx.lineTo(mx+108, my-32);
+      ctx.lineTo(mx+92, my-18); ctx.lineTo(mx+80, my-42);
+      ctx.lineTo(mx+62, my-24); ctx.lineTo(mx+44, my-48);
+      ctx.lineTo(mx+28, my-22); ctx.lineTo(mx+10, my-50);
+      ctx.lineTo(mx-6, my-22); ctx.lineTo(mx-24, my-48);
+      ctx.lineTo(mx-40, my-20); ctx.lineTo(mx-60, my-42);
+      ctx.lineTo(mx-78, my-18); ctx.lineTo(mx-96, my-34);
+      ctx.lineTo(mx-112, my-6); ctx.lineTo(mx-122, my+6);
+      ctx.closePath(); ctx.fill();
+
+      // 发丝暗部线条
+      ctx.strokeStyle = 'rgba(180,158,142,.38)'; ctx.lineWidth = 1.8; ctx.lineCap='round';
+      for (const sx of [-66, -30, 6, 42, 78]){
+        ctx.beginPath(); ctx.moveTo(mx+sx*0.7, my-98); ctx.quadraticCurveTo(mx+sx*0.9, my-68, mx+sx, my-30); ctx.stroke();
+      }
+      // 高光弧
+      ctx.strokeStyle = 'rgba(255,255,255,.78)'; ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.arc(mx, my-62, 82, Math.PI*1.24, Math.PI*1.76); ctx.stroke();
+
+      // 呆毛
+      const sway = Math.sin(t*3)*8;
+      const ag = ctx.createLinearGradient(mx-10, my-186, mx+30, my-135);
+      ag.addColorStop(0, '#38b6ff'); ag.addColorStop(1, '#ff3b52');
+      ctx.strokeStyle = '#efe5da'; ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(mx-4, my-132);
+      ctx.bezierCurveTo(mx-24, my-184, mx+36 + sway, my-192, mx+32 + sway, my-152);
+      ctx.stroke();
+      ctx.strokeStyle = ag; ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(mx+16, my-174);
+      ctx.bezierCurveTo(mx+36 + sway, my-192, mx+32 + sway, my-168, mx+32 + sway, my-152);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawHands(mx, t, happy){
+      const tap = happy ? Math.abs(Math.sin(t*7))*5 : Math.max(0, Math.sin(t*2.2))*1.5;
+      for (let s = -1; s <= 1; s += 2){
+        ctx.save(); ctx.translate(mx + s*74, SILL_Y + 5 - tap);
+        ctx.shadowColor = 'rgba(0,0,0,.22)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 3;
+        ctx.fillStyle = '#fff0e8';
+        ctx.beginPath();
+        ctx.moveTo(-25, 20); ctx.lineTo(25, 20); ctx.lineTo(23, 2);
+        for (let f = 0; f < 4; f++){
+          const fx = 16 - f*11;
+          ctx.arc(fx, 1, 6.4, 0, Math.PI, false);
+        }
+        ctx.lineTo(-23, 20); ctx.closePath(); ctx.fill();
+        ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+        ctx.strokeStyle = 'rgba(205,145,132,.6)'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.strokeStyle = 'rgba(215,155,140,.5)';
+        for (let f = 0; f < 3; f++){
+          const fx = 10 - f*11;
+          ctx.beginPath(); ctx.moveTo(fx, 8); ctx.lineTo(fx, 15); ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+
+    function drawButterfly(t){
+      const flap = 0.18 + 0.82*Math.abs(Math.sin(t*13.5));
+      const bank = Math.atan2(bvy, bvx)*0.18;
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.rotate(clamp(bvx*0.0025, -0.35, 0.35) + 0.12 + bank*0.3);
+      // 柔光
+      const gl = ctx.createRadialGradient(0,0,5,0,0,72);
+      gl.addColorStop(0, 'rgba(255,200,90,.32)'); gl.addColorStop(1, 'rgba(255,200,90,0)');
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(0,0,72,0,Math.PI*2); ctx.fill();
+
+      for (let side = -1; side <= 1; side += 2){
+        ctx.save(); ctx.scale(side*flap, 1);
+        // 后翅（橙黄→紫边）
+        ctx.beginPath();
+        ctx.moveTo(0, 6); ctx.bezierCurveTo(26, 6, 42, 30, 30, 44); ctx.bezierCurveTo(18, 54, 2, 36, -2, 12); ctx.closePath();
+        ctx.fillStyle = '#f59b23'; ctx.fill();
+        ctx.strokeStyle = '#2c1d33'; ctx.lineWidth = 4; ctx.stroke();
+
+        // 前翅（大翅，橙黄核心+紫黑边缘）
+        ctx.beginPath();
+        ctx.moveTo(2, 4); ctx.bezierCurveTo(10, -34, 42, -68, 62, -62);
+        ctx.bezierCurveTo(74, -58, 62, -22, 40, 2); ctx.quadraticCurveTo(18, 14, 2, 4); ctx.closePath();
+        ctx.save(); ctx.clip();
+        const wg = ctx.createRadialGradient(14, -8, 4, 30, -24, 58);
+        wg.addColorStop(0, '#ffe866'); wg.addColorStop(0.45, '#ff9f2e'); wg.addColorStop(0.78, '#e84f7a'); wg.addColorStop(1, '#6c2f8f');
+        ctx.fillStyle = wg; ctx.fillRect(-10, -80, 95, 110);
+        // 黑色翅脉
+        ctx.strokeStyle = 'rgba(40,20,40,.8)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(4, 4); ctx.lineTo(52, -56); ctx.moveTo(4, 4); ctx.lineTo(60, -28); ctx.moveTo(4, 4); ctx.lineTo(34, -44); ctx.stroke();
+        // 蓝色和白色缘斑（参考图蝴蝶特征）
+        const dots = [[56,-58,4.5,'#6ee7ff'],[63,-46,3.8,'#ffffff'],[58,-32,3.4,'#7dd8ff'],[50,-18,3,'#ffffff'],[40,4,3.2,'#6ee7ff']];
+        for (const d of dots){
+          ctx.fillStyle = d[3]; ctx.beginPath(); ctx.arc(d[0], d[1], d[2], 0, Math.PI*2); ctx.fill();
+        }
+        ctx.restore();
+        ctx.strokeStyle = '#26182e'; ctx.lineWidth = 3.5; ctx.stroke();
+        ctx.restore();
+      }
+
+      // 身体与触角
+      ctx.strokeStyle = '#2b1d2d'; ctx.lineWidth = 2; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(-2,-12); ctx.quadraticCurveTo(-10,-28,-16,-28); ctx.moveTo(2,-12); ctx.quadraticCurveTo(10,-28,16,-28); ctx.stroke();
+      ctx.fillStyle = '#2b1d2d'; ctx.beginPath(); ctx.ellipse(0, 4, 4.2, 17, 0, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0,-13,5,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawWindowFrame(t){
+      // 玻璃斜反光条
+      ctx.save();
+      ctx.fillStyle = 'rgba(255,255,255,' + (night ? '.035' : '.06') + ')';
+      ctx.beginPath(); ctx.moveTo(260, 45); ctx.lineTo(340, 45); ctx.lineTo(210, SILL_Y); ctx.lineTo(130, SILL_Y); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(375, 45); ctx.lineTo(395, 45); ctx.lineTo(265, SILL_Y); ctx.lineTo(245, SILL_Y); ctx.closePath(); ctx.fill();
+
+      // 外层深灰金属窗框
+      ctx.lineWidth = 28; ctx.strokeStyle = '#2f323b';
+      ctx.strokeRect(28, 28, W-56, SILL_Y - 28 + 4);
+      ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(255,255,255,.22)';
+      ctx.strokeRect(42, 42, W-84, SILL_Y - 42 - 12);
+      // 顶部横梁
+      ctx.fillStyle = '#2b2e36'; ctx.fillRect(28, 22, W-56, 26);
+      ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(36, 25, W-72, 3);
+
+      // 窗台（白色高光台面）
+      const sg = ctx.createLinearGradient(0, SILL_Y, 0, SILL_Y+38);
+      sg.addColorStop(0, '#f5f2ee'); sg.addColorStop(0.25, '#e5e0da'); sg.addColorStop(1, '#bdb6af');
+      ctx.fillStyle = sg; ctx.fillRect(14, SILL_Y, W-28, 36);
+      ctx.fillStyle = '#2b2e36'; ctx.fillRect(28, SILL_Y-8, W-56, 10);
+      ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.fillRect(14, SILL_Y+36, W-28, 12);
+      ctx.restore();
+    }
+
+    function spawnResonance(){
+      happyUntil = performance.now() + 3800;
+      const mx = 605, my = 296;
+      for (let i=0;i<70;i++){
+        const a = Math.random()*Math.PI*2, sp = 90+Math.random()*260, isR = i%2===0;
+        sparks.push({ x:mx + Math.cos(a)*80, y:my + Math.sin(a)*80, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp - 40, life:1.2, max:1.2, col:isR ? '255,60,80' : '56,190,255' });
+      }
+      for (let i=0;i<9;i++){
+        hearts.push({ x:mx + (Math.random()-0.5)*160, y:my + 20, vy:-45-Math.random()*40, life:2.2+Math.random(), s:8+Math.random()*7, c:i%2?'#ff4d68':'#3cbfff' });
+      }
+      // 播放网站已有音效
+      try {
+        const fn = window.RKGameTone;
+        if (fn){
+          fn('triangle',523.25,523.25,0.4,0.12,0);
+          fn('triangle',659.25,659.25,0.4,0.12,0.12);
+          fn('triangle',783.99,783.99,0.5,0.12,0.24);
+          fn('sine',1046.5,1046.5,0.9,0.12,0.36);
+        }
+      } catch(e){}
+    }
+
+    function drawEffects(dt, t, mx, my){
+      const happy = isHappy(t);
+      // 共鸣时红蓝双螺旋光带环绕
+      if (happy){
+        for (let k = 0; k < 26; k++){
+          const p = k/26, a = t*4 + p*Math.PI*4;
+          const rx = Math.cos(a)*205, ry = Math.sin(a)*70 + (p-0.5)*230;
+          ctx.fillStyle = k%2===0 ? 'rgba(255,50,75,.75)' : 'rgba(56,184,255,.75)';
+          ctx.beginPath(); ctx.arc(mx + rx, my + 20 + ry, 3.5, 0, Math.PI*2); ctx.fill();
+        }
+      }
+      for (let i = sparks.length-1; i >= 0; i--){
+        const s = sparks[i]; s.x += s.vx*dt; s.y += s.vy*dt; s.vy += 80*dt; s.life -= dt;
+        if (s.life <= 0){ sparks.splice(i,1); continue; }
+        ctx.fillStyle = 'rgba(' + s.col + ',' + (s.life/s.max) + ')';
+        ctx.beginPath(); ctx.arc(s.x, s.y, 3.2, 0, Math.PI*2); ctx.fill();
+      }
+      for (let i = hearts.length-1; i >= 0; i--){
+        const h = hearts[i]; h.y += h.vy*dt; h.x += Math.sin(t*4+i)*0.7; h.life -= dt;
+        if (h.life <= 0){ hearts.splice(i,1); continue; }
+        ctx.save(); ctx.translate(h.x, h.y); ctx.scale(h.s/10, h.s/10);
+        ctx.globalAlpha = Math.min(1, h.life/1.2); ctx.fillStyle = h.c;
+        ctx.beginPath(); ctx.moveTo(0, 6);
+        ctx.bezierCurveTo(-12,-4,-6,-12,0,-5); ctx.bezierCurveTo(6,-12,12,-4,0,6); ctx.fill();
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    let lastNow = performance.now();
+    function renderFrame(now){
+      const t = (now - startTs)/1000, dt = Math.min(0.05, (now - lastNow)/1000);
+      lastNow = now;
+      const mx = 605, my = 296 + Math.sin(t*2)*3, happy = isHappy(t);
+
+      // 蝴蝶运动目标
+      let tx, ty;
+      const inSummon = now < summonUntil;
+      if (inSummon){
+        tx = mx - 34 + Math.sin(t*5)*12; ty = my - 38 + Math.cos(t*6)*8;
+      } else if (pointer){
+        tx = pointer.x; ty = pointer.y;
+      } else {
+        tx = 285 + Math.sin(t*0.85)*125 + Math.sin(t*2.1)*22;
+        ty = 195 + Math.cos(t*1.15)*78 + Math.sin(t*3.1)*12;
+      }
+      if (happy){
+        // 开心时绕头飞
+        const a = t*4.2;
+        tx = mx + Math.cos(a)*205; ty = my - 15 + Math.sin(a)*115;
+      }
+      bvx = (tx - bx)*3.2; bvy = (ty - by)*3.2;
+      bx = lerp(bx, tx, Math.min(1, dt*4.2));
+      by = lerp(by, ty, Math.min(1, dt*4.2));
+
+      // 蝴蝶金色拖尾
+      if (Math.random() < 0.55){
+        trail.push({ x:bx + (Math.random()-0.5)*12, y:by + 10, life:0.8, vy:-12 - Math.random()*15 });
+      }
+
+      ctx.clearRect(0, 0, W, H);
+      drawBackground(t);
+      drawWingShards(mx, my, -1, t, happy);
+      drawWingShards(mx, my, 1, t, happy);
+
+      // 蝴蝶若飞在角色身后则先画（默认窗外左侧）
+      if (bx < mx - 115){
+        drawButterfly(t);
+      }
+
+      drawHairBack(mx, my, t);
+      drawBowRibbons(mx - 134, my - 58, false, t, -1);
+      drawBowRibbons(mx + 134, my - 58, true, t, 1);
+      drawFace(mx, my, t, happy, bx, by);
+      drawMedallion(mx - 136, my - 68, 30, blueImg, false, t, happy ? 0.3 : 0);
+      drawMedallion(mx + 136, my - 68, 30, redImg, true, t, happy ? 0.3 : 0);
+
+      if (bx >= mx - 115){
+        drawButterfly(t);
+      }
+
+      // 拖尾粒子
+      for (let i = trail.length - 1; i >= 0; i--){
+        const p = trail[i]; p.y += p.vy*dt; p.life -= dt;
+        if (p.life <= 0){ trail.splice(i,1); continue; }
+        ctx.fillStyle = 'rgba(255,220,120,' + (p.life*0.65) + ')';
+        ctx.beginPath(); ctx.arc(p.x, p.y, 2.4, 0, Math.PI*2); ctx.fill();
+      }
+
+      drawEffects(dt, t, mx, my);
+      drawWindowFrame(t);
+      drawHands(mx, t, happy);
+    }
+
+    function resize(){
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    function loop(now){
+      requestAnimationFrame(loop);
+      const r = canvas.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight || document.hidden) { lastNow = now; return; }
+      renderFrame(now);
+    }
+    requestAnimationFrame(loop);
+
+    // 交互：指针吸引蝴蝶、点击触发彩蛋
+    function toLogical(e){
+      const r = canvas.getBoundingClientRect();
+      return { x:(e.clientX - r.left)/r.width * W, y:(e.clientY - r.top)/r.height * H };
+    }
+    canvas.addEventListener('pointermove', function(e){
+      const p = toLogical(e);
+      if (p.x > 60 && p.x < W-60 && p.y > 50 && p.y < SILL_Y) pointer = p; else pointer = null;
+    });
+    canvas.addEventListener('pointerleave', function(){ pointer = null; });
+    canvas.addEventListener('pointerdown', function(e){
+      e.preventDefault();
+      const p = toLogical(e);
+      if (Math.hypot(p.x-605, p.y-296) < 165){ spawnResonance(); }
+      else {
+        pointer = p; summonUntil = performance.now() + 2200;
+        for (let i=0;i<22;i++){
+          const a = Math.random()*Math.PI*2, sp = 50+Math.random()*120;
+          sparks.push({ x:p.x, y:p.y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, life:0.9, max:0.9, col:i%2?'255,210,90':'255,90,140' });
+        }
+      }
+    });
+
+    return {
+      summon: function(){ summonUntil = performance.now() + 4500; happyUntil = performance.now() + 2600; },
+      resonate: spawnResonance,
+      toggleNight: function(){ night = !night; return night; },
+      snapshot: function(){
+        renderFrame(performance.now());
+        const a = document.createElement('a');
+        a.download = '瑞克星_双核星灵_' + (night ? '夜景' : '昼景') + '.png';
+        a.href = canvas.toDataURL('image/png');
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      },
+      record: function(cb){
+        if (!canvas.captureStream || typeof MediaRecorder === 'undefined') return false;
+        try {
+          const stream = canvas.captureStream(30);
+          const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+          const rec = new MediaRecorder(stream, { mimeType:mime, videoBitsPerSecond:8000000 });
+          const chunks = [];
+          rec.ondataavailable = function(ev){ if (ev.data.size) chunks.push(ev.data); };
+          rec.onstop = function(){
+            const blob = new Blob(chunks, { type:'video/webm' });
+            const url = URL.createObjectURL(blob), a = document.createElement('a');
+            a.href = url; a.download = '瑞克星_双核星灵_动画.webm';
+            document.body.appendChild(a); a.click();
+            setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 1500);
+            if (cb) cb();
+          };
+          spawnResonance();
+          rec.start();
+          let left = 5;
+          if (cb) cb(left);
+          const iv = setInterval(function(){
+            left--;
+            if (left <= 0){ clearInterval(iv); rec.stop(); }
+            else if (cb) cb(left);
+          }, 1000);
+          return true;
+        } catch(e){ return false; }
+      }
+    };
+  }
+  return { initSpirit: initSpirit };
+})();
+
+
+(function(){
+  var c = document.getElementById('spiritCanvas');
+  if (!c || !window.RKSpirit) return;
+  var sp = RKSpirit.initSpirit(c, {
+    redUrl: 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SBO2bAAYPowB1lxfijGcqUxlnGa',
+    blueUrl: 'blue_logo.jpg'
+  });
+  function tip(m){
+    var t = document.getElementById('toast');
+    if (t){ t.textContent = m; t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 2600); }
+  }
+  document.getElementById('spSummonBtn').addEventListener('click', function(){ sp.summon(); tip('🦋 蝴蝶飞来啦——看它停在星灵鼻尖！'); });
+  document.getElementById('spResonateBtn').addEventListener('click', function(){ sp.resonate(); });
+  document.getElementById('spNightBtn').addEventListener('click', function(){ tip(sp.toggleNight() ? '🌙 已切换到星夜窗台' : '☀️ 已切换回暖阳窗台'); });
+  document.getElementById('spWallBtn').addEventListener('click', function(){
+    try { sp.snapshot(); tip('🖼️ 高清壁纸 PNG 已开始下载'); } catch(e){ tip('当前浏览器不支持导出图片'); }
+  });
+  var recBtn = document.getElementById('spRecBtn'), recBusy = false;
+  recBtn.addEventListener('click', function(){
+    if (recBusy) return;
+    var ok = sp.record(function(v){
+      if (typeof v === 'number'){ recBusy = true; recBtn.textContent = '⏺ 录制中 ' + v + 's'; }
+      else { recBusy = false; recBtn.textContent = '🎬 录5秒视频'; tip('🎬 5 秒动态视频已导出（WebM 格式）'); }
+    });
+    if (!ok) tip('当前浏览器不支持录制视频，可用「保存高清壁纸」');
+  });
+})();
+
 </script>
 </body>
 </html>
