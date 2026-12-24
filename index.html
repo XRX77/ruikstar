@@ -492,7 +492,7 @@
         <div class="spirit-btns">
           <button class="btn btn-ghost cut-sm" id="spSummonBtn" type="button">🦋 引蝴蝶到鼻尖</button>
           <button class="btn btn-acc cut-sm" id="spResonateBtn" type="button">💖 摸摸头·红蓝共鸣</button>
-          <a class="btn btn-ghost cut-sm" href="https://xrx77.github.io/ruikstar/sp_base_full.png" target="_blank" rel="noopener" style="text-decoration:none;">🔍 打开无损原图（可放大看）</a>
+          <a class="btn btn-ghost cut-sm" href="https://xrx77.github.io/ruikstar/sp_base_full.png?v=2" target="_blank" rel="noopener" style="text-decoration:none;">🔍 打开无损原图（可放大看）</a>
           <button class="btn btn-ghost cut-sm" id="spWallBtn" type="button">🖼️ 存当前帧无损壁纸</button>
           <button class="btn btn-ghost cut-sm" id="spRecBtn" type="button">🎬 录5秒高清视频</button>
         </div>
@@ -3001,7 +3001,7 @@ window.RKSpiritHD = (function(){
     let camX = 0, camY = 0, targetCamX = 0, targetCamY = 0;
 
     // 蝴蝶飞行状态（在 2054×1148 逻辑坐标里）
-    let bX = 720, bY = 470, bVX = 0, bVY = 0;
+    let bX = 520, bY = 400, bVX = 0, bVY = 0;
     let summonUntil = -1;
     let resonanceT = -1;
     const particles = [];
@@ -3069,8 +3069,8 @@ window.RKSpiritHD = (function(){
         tx = Math.max(140, Math.min(1720, pointerUV.x * VW));
         ty = Math.max(110, Math.min(840, pointerUV.y * VH));
       } else {
-        tx = 725 + Math.sin(t*0.58)*235 + Math.sin(t*1.27)*32;
-        ty = 478 + Math.cos(t*0.81)*105 + Math.sin(t*1.6)*22;
+        tx = 545 + Math.sin(t*0.55)*225 + Math.sin(t*1.21)*38;
+        ty = 405 + Math.cos(t*0.77)*118 + Math.sin(t*1.55)*22;
       }
       const ax = (tx - bX)*18.0 - bVX*6.8, ay = (ty - bY)*18.0 - bVY*6.8;
       bVX += ax*dt; bVY += ay*dt;
@@ -3308,9 +3308,9 @@ window.RKSpiritHD = (function(){
   var c = document.getElementById('spiritCanvas'), fx = document.getElementById('spiritOverlay');
   if (!c || !fx || !window.RKSpiritHD) return;
   var sp = RKSpiritHD.init(c, fx, {
-    baseUrl: 'https://xrx77.github.io/ruikstar/sp_base.webp',
-    blinkUrl: 'https://xrx77.github.io/ruikstar/sp_blink.webp',
-    happyUrl: 'https://xrx77.github.io/ruikstar/sp_happy.webp',
+    baseUrl: 'https://xrx77.github.io/ruikstar/sp_base.webp?v=2',
+    blinkUrl: 'https://xrx77.github.io/ruikstar/sp_blink.webp?v=2',
+    happyUrl: 'https://xrx77.github.io/ruikstar/sp_happy.webp?v=2',
     bflyUrl: 'https://xrx77.github.io/ruikstar/spirit_bfly.webp'
   });
   window.__spHD = sp;
