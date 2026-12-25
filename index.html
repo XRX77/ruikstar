@@ -3723,19 +3723,36 @@ window.RKSpiritHD = (function(){
       witch: { urls: witchUrls, luv:[1150,692], ruv:[1322,696], muv:[1222,774], mrad:[52,35], acc:{hp:false,crown:false,glasses:false,halo:false}, bubble:'女巫小星灵报到！猫猫帽帽都在～' },
       pink:  { urls: pinkUrls,  luv:[1158,603], ruv:[1349,610], muv:[1238,722], mrad:[58,44], acc:{hp:false,crown:false,glasses:false,halo:false}, bubble:'粉毛衣小星灵来啦，今天也很乖～' }
     };
+    const imgCache = {};
+    function loadImgShared(u){
+      if (imgCache[u]) return imgCache[u];
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.src = u;
+      imgCache[u] = img;
+      return img;
+    }
+    // 整组原子换入：等新角色这套贴图全部就绪后一次性替换6个槽位，杜绝切换过渡期混进上一个角色的表情帧
     function loadTexUrls(arr, expectedMode){
-      arr.forEach(function(u, idx){
-        if (!u) return;
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = function(){
-          if (charMode !== expectedMode) return;
+      const batch = arr.map(function(u){ return u ? loadImgShared(u) : null; });
+      let left = batch.filter(Boolean).length;
+      if (left === 0) return;
+      function tryCommit(){
+        if (left !== 0) return;
+        if (charMode !== expectedMode) return;
+        batch.forEach(function(im, idx){
+          if (!im || !im.naturalWidth) return;
           gl.bindTexture(gl.TEXTURE_2D, texList[idx]);
           gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-        };
-        img.src = u;
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+        });
+      }
+      batch.forEach(function(im){
+        if (!im) return;
+        if (im.complete && im.naturalWidth){ left--; }
+        else { im.addEventListener('load', function(){ left--; tryCommit(); }, { once:true }); im.addEventListener('error', function(){ left--; }, { once:true }); }
       });
+      tryCommit();
     }
     loadTexUrls(urls, 'core');
 
