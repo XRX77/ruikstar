@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5">
+<title>瑞克星入场对比预览 · 超核裂变版 vs 原版</title>
+<style>
+:root{--acc:#ff2a3a;--acc2:#ff8a4c;--acc-rgb:255,42,58;--line:rgba(255,42,58,.22);--text:#f3f4f9;--muted:#969aae;--glow:rgba(255,42,76,.38);}
+.mono{font-family:"Bahnschrift","DIN Alternate","Consolas","Courier New",monospace;}
+#introOverlay.hide{opacity:0;visibility:hidden;pointer-events:none;}
+.skip-intro{
+    position:absolute;top:22px;right:26px;background:transparent;border:1px solid var(--line);
+    color:var(--muted);padding:7px 14px;font-size:12px;letter-spacing:2px;border-radius:3px;
+  }
+.skip-intro:hover{color:var(--text);border-color:var(--acc);}
+.intro-tag{font-size:11px;letter-spacing:5px;color:var(--acc);margin-bottom:26px;}
+.core-stage{position:relative;width:min(380px,82vw);height:min(380px,82vw);display:flex;align-items:center;justify-content:center;}
+.ring-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+.spin-slow{transform-origin:200px 200px;animation:spin 26s linear infinite;}
+.spin-rev{transform-origin:200px 200px;animation:spinRev 18s linear infinite;}
+@keyframes spinRev{to{transform:rotate(-360deg);}}
+.intro-medal{
+    position:relative;width:52%;height:52%;border-radius:50%;background:#f6f6f8;
+    display:flex;align-items:center;justify-content:center;overflow:hidden;
+    box-shadow:0 0 0 4px rgba(255,255,255,.06),0 0 50px var(--glow),inset 0 0 20px rgba(0,0,0,.12);
+    animation:breathe 2.8s ease-in-out infinite;z-index:2;
+  }
+.intro-medal img{width:100%;height:100%;object-fit:contain;padding:6%;}
+#introOverlay.igniting .intro-medal{animation:medalLock 3.5s cubic-bezier(.16,1,.3,1) both;}
+@keyframes medalLock{
+    0%{transform:scale(.55) rotate(-90deg);opacity:0;filter:brightness(2.5);}
+    32%{transform:scale(1.12) rotate(4deg);opacity:1;filter:brightness(1.3);}
+    45%{transform:scale(1) rotate(0);filter:brightness(1);}
+    100%{transform:scale(1.06) rotate(0);filter:brightness(1.08);}
+  }
+.shockwave{
+    position:absolute;inset:0;border:2px solid var(--acc);border-radius:50%;opacity:0;pointer-events:none;
+  }
+#introOverlay.igniting .shockwave{animation:shock 1.2s .95s ease-out;}
+@keyframes shock{0%{transform:scale(.4);opacity:.9;}100%{transform:scale(3.4);opacity:0;}}
+.intro-brand{margin-top:26px;text-align:center;min-height:96px;}
+.intro-en{font-size:clamp(32px,6vw,54px);font-weight:800;letter-spacing:8px;line-height:1.1;
+    background:linear-gradient(90deg,var(--acc2),#fff,var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent;}
+.intro-cn{margin-top:10px;display:flex;justify-content:center;align-items:center;gap:10px;min-height:76px;filter:drop-shadow(0 0 20px var(--glow));}
+.intro-rk-ch{display:inline-block;opacity:0;transform:skewX(-10deg) translateY(20px) scale(.7);}
+.intro-rk-ch svg{width:60px;height:70px;overflow:visible;display:block;}
+#introOverlay.igniting .intro-rk-ch{animation:charDrop .55s cubic-bezier(.2,1.5,.4,1) forwards;}
+#introOverlay.igniting .intro-rk-ch:nth-child(1){animation-delay:1.42s;}
+#introOverlay.igniting .intro-rk-ch:nth-child(2){animation-delay:1.60s;}
+#introOverlay.igniting .intro-rk-ch:nth-child(3){animation-delay:1.78s;}
+@keyframes charDrop{
+    0%{opacity:0;transform:skewX(-10deg) translateY(-32px) scale(1.7);}
+    60%{opacity:1;transform:skewX(-10deg) translateY(3px) scale(.96);}
+    100%{opacity:1;transform:skewX(-10deg) translateY(0) scale(1);}
+  }
+.start-actions{margin-top:24px;display:flex;flex-direction:column;align-items:center;gap:12px;}
+.start-hint{font-size:12px;color:var(--muted);letter-spacing:1px;}
+.intro-progress{margin-top:22px;width:min(320px,75vw);display:none;align-items:center;gap:12px;}
+#introOverlay.igniting .intro-progress{display:flex;}
+#introOverlay.igniting .start-actions{display:none;}
+.bar-track{flex:1;height:3px;background:rgba(255,255,255,.1);overflow:hidden;}
+.bar-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--acc),var(--acc2));box-shadow:0 0 12px var(--acc);}
+.pct{font-size:13px;color:var(--acc);min-width:42px;text-align:right;}
+.rk-back{font-family:"Microsoft YaHei","PingFang SC","SimHei",sans-serif;font-weight:900;fill:#4a060d;stroke:#260206;stroke-width:15;stroke-linejoin:round;}
+.rk-rim{font-family:"Microsoft YaHei","PingFang SC","SimHei",sans-serif;font-weight:900;fill:none;stroke:rgba(255,255,255,.5);stroke-width:2.2;stroke-linejoin:round;}
+.rk-face{font-family:"Microsoft YaHei","PingFang SC","SimHei",sans-serif;font-weight:900;fill:url(#rkRedGrad);}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 26px;font-size:14px;font-weight:700;letter-spacing:1px;border:1px solid transparent;transition:transform .2s,box-shadow .2s,border-color .2s;background:none;color:var(--text);}
+.btn-acc{background:var(--acc);color:#fff;box-shadow:0 8px 30px -6px var(--glow);}
+.btn-acc:hover{transform:translateY(-2px);box-shadow:0 12px 36px -4px var(--glow);}
+.btn-ghost{border-color:var(--line);background:rgba(var(--acc-rgb),.04);}
+.btn-ghost:hover{border-color:var(--acc);color:var(--acc);}
+.btn-xs{padding:9px 16px;font-size:12px;}
+#introOverlay{
+  position:fixed;inset:0;z-index:1000;
+  background:radial-gradient(circle at 50% 42%,rgba(var(--acc-rgb),.14),transparent 55%),#06070b;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:opacity .75s ease,visibility .75s ease;padding:24px;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+@keyframes breathe{0%,100%{transform:scale(1);box-shadow:0 0 0 4px rgba(255,255,255,.06),0 0 38px var(--glow);}50%{transform:scale(1.045);box-shadow:0 0 0 6px rgba(255,255,255,.1),0 0 72px var(--glow);}}
+.cut{clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));}
+
+* { box-sizing:border-box; }
+html,body { margin:0; padding:0; background:#06080f; color:#eef3ff; overflow-x:hidden; font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif; }
+button { font-family:inherit; }
+
+/* 顶部对比控制条 */
+#pvBar {
+  position:fixed; top:12px; left:50%; transform:translateX(-50%); z-index:5000;
+  display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:center;
+  padding:7px 10px; border-radius:16px; width:max-content; max-width:96vw;
+  background:rgba(10,14,26,.78); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  border:1px solid rgba(120,180,255,.28); box-shadow:0 8px 30px rgba(0,0,0,.55);
+}
+.pv-btn {
+  border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.06); color:#dfe8ff;
+  padding:7px 12px; border-radius:10px; font-size:12px; cursor:pointer; white-space:nowrap; transition:.2s;
+}
+.pv-btn:hover { background:rgba(120,180,255,.18); border-color:rgba(120,180,255,.5); }
+.pv-btn.on { background:linear-gradient(135deg,#ff2a4c,#7b61ff); color:#fff; border-color:transparent; box-shadow:0 0 16px rgba(255,42,76,.45); }
+.pv-btn.blue-on { background:linear-gradient(135deg,#00b8ff,#3f6dff); color:#fff; border-color:transparent; box-shadow:0 0 16px rgba(0,184,255,.45); }
+
+/* 预览落地页模拟背景 */
+#mockHome {
+  min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; padding:110px 22px 60px;
+  background:radial-gradient(circle at 50% 30%,rgba(255,42,76,.14),transparent 45%),
+             radial-gradient(circle at 75% 65%,rgba(40,170,255,.12),transparent 40%), #07080d;
+}
+.mock-card {
+  max-width:640px; padding:34px 30px; border-radius:20px;
+  background:rgba(15,19,32,.82); border:1px solid rgba(255,80,100,.25);
+  box-shadow:0 0 60px rgba(255,42,76,.12);
+}
+.mock-card h1 { margin:10px 0 12px; font-size:34px; letter-spacing:3px; }
+.mock-card p { color:#a4aecb; line-height:1.8; font-size:14px; margin:8px 0 22px; }
+.mock-badge { display:inline-block; font-size:11px; letter-spacing:3px; color:#5ce1ff; border:1px solid rgba(92,225,255,.35); padding:5px 12px; border-radius:999px; }
+
+/* ============ 超核裂变新版入场 ============ */
+#nxOverlay {
+  position:fixed; inset:0; z-index:2000; overflow:hidden; background:#020409;
+  display:none; user-select:none; cursor:pointer;
+}
+#nxOverlay.show { display:block; }
+#nxCanvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+#nxFlash {
+  position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; mix-blend-mode:screen;
+}
+.nx-corner { position:absolute; width:34px; height:34px; pointer-events:none; border-color:rgba(100,220,255,.55); border-style:solid; border-width:0; opacity:.85; }
+.nx-c1 { top:22px; left:22px; border-top-width:2px; border-left-width:2px; }
+.nx-c2 { top:22px; right:22px; border-top-width:2px; border-right-width:2px; }
+.nx-c3 { bottom:22px; left:22px; border-bottom-width:2px; border-left-width:2px; }
+.nx-c4 { bottom:22px; right:22px; border-bottom-width:2px; border-right-width:2px; }
+.nx-hud {
+  position:absolute; font-family:"Consolas","Courier New",monospace; font-size:10.5px; letter-spacing:1.6px;
+  color:rgba(120,220,255,.72); pointer-events:none; line-height:1.8; text-shadow:0 0 8px rgba(56,232,255,.4);
+}
+.nx-hud-l { left:26px; bottom:52px; text-align:left; }
+.nx-hud-r { right:26px; top:56px; text-align:right; color:rgba(255,110,140,.72); text-shadow:0 0 8px rgba(255,42,76,.35); }
+@media(max-width:640px){ .nx-hud-l{ left:20px; bottom:74px; font-size:9.5px; } .nx-hud-r{ right:20px; top:104px; font-size:9.5px; } .pv-btn{padding:6px 9px;font-size:11px;} #pvBar{gap:5px;padding:6px 8px;} }
+
+/* 中央徽章与文字（爆炸后登场） */
+#nxEmblem {
+  position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  pointer-events:none; opacity:0; transform:scale(1.9); filter:blur(16px);
+  transition:opacity .28s ease-out, transform .52s cubic-bezier(.16,1.25,.3,1), filter .42s ease-out;
+  padding-bottom:4vh;
+}
+#nxEmblem.nx-on { opacity:1; transform:scale(1); filter:blur(0); }
+.nx-shield-wrap {
+  position:relative; width:min(196px,44vw); height:min(196px,44vw); display:flex; align-items:center; justify-content:center;
+  margin-bottom:22px;
+}
+.nx-svg-rings { position:absolute; inset:0; width:100%; height:100%; overflow:visible; filter:drop-shadow(0 0 14px rgba(70,210,255,.35)); }
+.nx-rot-a { transform-origin:150px 150px; animation:nxSpin 12s linear infinite; }
+.nx-rot-b { transform-origin:150px 150px; animation:nxSpinRev 8s linear infinite; }
+.nx-rot-c { transform-origin:150px 150px; animation:nxSpin 22s linear infinite; }
+@keyframes nxSpin { to { transform:rotate(360deg); } }
+@keyframes nxSpinRev { to { transform:rotate(-360deg); } }
+
+.nx-logo-core {
+  position:relative; width:54%; height:54%; border-radius:50%; overflow:hidden;
+  background:radial-gradient(circle at 38% 30%,#2a3450,#070b16 75%);
+  border:2px solid rgba(255,255,255,.45);
+  box-shadow:0 0 0 5px rgba(255,255,255,.04), -14px 0 34px rgba(255,42,76,.6), 14px 0 34px rgba(40,195,255,.6), inset 0 0 18px rgba(255,255,255,.12);
+  display:flex; align-items:center; justify-content:center;
+}
+.nx-logo-core img { width:100%; height:100%; object-fit:cover; }
+
+.nx-en {
+  position:relative; font-family:"Bahnschrift","DIN Alternate","Arial Black",Impact,sans-serif;
+  font-size:clamp(34px,8.2vw,68px); font-weight:900; letter-spacing:6px; line-height:1;
+  background:linear-gradient(180deg,#ffffff 10%,#bfefff 42%,#45c8ff 72%,#ff4f6a 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 0 22px rgba(66,200,255,.4));
+}
+.nx-glitch-r, .nx-glitch-b { position:absolute; inset:0; pointer-events:none; }
+.nx-glitch-r { color:#ff2a4c; -webkit-text-fill-color:#ff2a4c; opacity:0; }
+.nx-glitch-b { color:#2be4ff; -webkit-text-fill-color:#2be4ff; opacity:0; }
+#nxEmblem.nx-on .nx-glitch-r { animation:nxGlitchR 2.6s infinite steps(1); }
+#nxEmblem.nx-on .nx-glitch-b { animation:nxGlitchB 2.6s infinite steps(1); }
+@keyframes nxGlitchR {
+  0%,88%,100% { opacity:0; transform:none; }
+  89% { opacity:.85; transform:translate(-5px,2px); clip-path:inset(10% 0 58% 0); }
+  91% { opacity:.85; transform:translate(6px,-1px); clip-path:inset(62% 0 12% 0); }
+  93% { opacity:0; }
+  95% { opacity:.7; transform:translate(-4px,0); clip-path:inset(35% 0 40% 0); }
+  97% { opacity:0; }
+}
+@keyframes nxGlitchB {
+  0%,88%,100% { opacity:0; transform:none; }
+  90% { opacity:.85; transform:translate(5px,-2px); clip-path:inset(55% 0 18% 0); }
+  92% { opacity:.85; transform:translate(-6px,1px); clip-path:inset(8% 0 70% 0); }
+  94% { opacity:0; }
+  96% { opacity:.8; transform:translate(4px,2px); clip-path:inset(45% 0 28% 0); }
+}
+
+.nx-cn {
+  margin-top:12px; font-size:clamp(22px,5.2vw,36px); font-weight:900; letter-spacing:14px; padding-left:14px;
+  color:#fff; text-shadow:-3px 0 0 rgba(255,42,76,.85), 3px 0 0 rgba(43,220,255,.85), 0 0 24px rgba(120,200,255,.5);
+}
+.nx-sub {
+  margin-top:16px; font-family:"Consolas","Courier New",monospace; font-size:clamp(10px,2.6vw,13px);
+  letter-spacing:3px; color:#8de8ff; text-align:center; min-height:20px; text-shadow:0 0 10px rgba(56,232,255,.6);
+}
+.nx-status-pill {
+  margin-top:14px; display:flex; align-items:center; gap:10px; font-size:11px; color:rgba(255,255,255,.7);
+  letter-spacing:2px; padding:5px 14px; border-radius:999px; background:rgba(10,20,38,.65);
+  border:1px solid rgba(110,200,255,.26);
+}
+.nx-dot-live { width:7px; height:7px; border-radius:50%; background:#39f5b4; box-shadow:0 0 10px #39f5b4; }
+
+#nxSkip {
+  position:absolute; bottom:26px; left:50%; transform:translateX(-50%); z-index:2010;
+  background:rgba(8,14,28,.55); border:1px solid rgba(130,210,255,.3); color:rgba(200,235,255,.85);
+  padding:8px 18px; border-radius:999px; font-size:12px; letter-spacing:2px; cursor:pointer;
+  backdrop-filter:blur(8px);
+}
+#nxOverlay.ending { transition:opacity .8s ease, filter .8s ease; opacity:0; filter:blur(12px); pointer-events:none; }
+
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute;width:0;height:0;" aria-hidden="true">
+  <defs>
+    <linearGradient id="rkRedGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="20%" stop-color="#ffe0e6"/>
+      <stop offset="48%" stop-color="#ff3d50"/>
+      <stop offset="82%" stop-color="#a80917"/>
+      <stop offset="100%" stop-color="#ff8a54"/>
+    </linearGradient>
+    <linearGradient id="rkBlueGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="20%" stop-color="#d8f3ff"/>
+      <stop offset="48%" stop-color="#2bb8ff"/>
+      <stop offset="82%" stop-color="#0b5ca6"/>
+      <stop offset="100%" stop-color="#7ef4ff"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div id="pvBar">
+  <button class="pv-btn blue-on" id="pvModeNew" type="button">🔥 超核裂变新版</button>
+  <button class="pv-btn" id="pvModeOrig" type="button">🎬 原版点火舱</button>
+  <button class="pv-btn" id="pvReplaySound" type="button">🔊 有声重播</button>
+  <button class="pv-btn" id="pvReplayMute" type="button">🔇 静音动画</button>
+</div>
+
+<div id="mockHome">
+  <div class="mock-card">
+    <span class="mock-badge">入场预览模拟主页 · 网站未做任何改动</span>
+    <h1>瑞克星 · RUIK STAR</h1>
+    <p>上面两个按钮可以随时在「超核裂变新版」和「原版点火舱」之间来回切换对比。<br>建议点右上角「有声重播」打开扬声器体验完整爆炸音效与配乐！</p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <button class="pv-btn blue-on" id="mockReplayNew" type="button">🔥 再播新版入场（有声）</button>
+      <button class="pv-btn" id="mockReplayOrig" type="button">🎬 再看原版入场</button>
+    </div>
+  </div>
+</div>
+
+<!-- 原版入场（1:1 保留原 DOM 结构） -->
+<div id="origWrap" style="display:none;">
+  <div id="introOverlay">
+  <button class="skip-intro mono" id="skipIntroBtn" type="button">SKIP / ESC</button>
+  <div class="intro-tag mono">RUIKSTAR CORE PROTOCOL // 点火协议</div>
+
+  <div class="core-stage">
+    <svg class="ring-svg" viewBox="0 0 400 400">
+      <g class="spin-slow">
+        <circle cx="200" cy="200" r="188" fill="none" stroke="var(--acc)" stroke-opacity=".3" stroke-width="1"/>
+        <circle cx="200" cy="200" r="188" fill="none" stroke="var(--acc)" stroke-width="4" stroke-dasharray="2 14" opacity=".7"/>
+      </g>
+      <g class="spin-rev">
+        <circle cx="200" cy="200" r="164" fill="none" stroke="var(--acc)" stroke-width="2" stroke-dasharray="80 35 20 35" opacity=".85"/>
+        <circle cx="200" cy="200" r="150" fill="none" stroke="#ffffff" stroke-width="1" stroke-dasharray="4 10" opacity=".25"/>
+      </g>
+      <g class="spin-slow" style="animation-duration:12s;">
+        <polygon points="200,58 323,129 323,271 200,342 77,271 77,129" fill="none" stroke="var(--acc)" stroke-opacity=".3" stroke-width="1.2"/>
+      </g>
+    </svg>
+    <div class="intro-medal">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SBO2bAAYPowB1lxfijGcqUxlnGa" alt="RUIK STAR">
+    </div>
+    <div class="shockwave"></div>
+  </div>
+
+  <div class="intro-brand">
+    <div class="en intro-en mono" id="introEn">RUIK STAR</div>
+    <div class="cn intro-cn" id="introCn">
+      <span class="intro-rk-ch"><svg viewBox="0 0 130 135"><text x="65" y="108" class="rk-back" style="font-size:102px;stroke-width:12;">瑞</text><text x="65" y="108" class="rk-rim" style="font-size:102px;">瑞</text><text x="65" y="108" class="rk-face" style="font-size:102px;">瑞</text></svg></span>
+      <span class="intro-rk-ch"><svg viewBox="0 0 130 135"><text x="65" y="108" class="rk-back" style="font-size:102px;stroke-width:12;">克</text><text x="65" y="108" class="rk-rim" style="font-size:102px;">克</text><text x="65" y="108" class="rk-face" style="font-size:102px;">克</text></svg></span>
+      <span class="intro-rk-ch"><svg viewBox="0 0 130 135"><text x="65" y="108" class="rk-back" style="font-size:102px;stroke-width:12;">星</text><text x="65" y="108" class="rk-rim" style="font-size:102px;">星</text><text x="65" y="108" class="rk-face" style="font-size:102px;">星</text></svg></span>
+    </div>
+  </div>
+
+  <div class="start-actions">
+    <button class="btn cut" id="startSoundBtn" type="button">⚡ 点火启动 · 开启有声动画</button>
+    <div class="start-hint">原创星环动画 + 合成配乐 · 请打开扬声器体验</div>
+  </div>
+
+  <div class="intro-progress">
+    <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+    <div class="pct mono" id="pctText">0%</div>
+  </div>
+</div>
+</div>
+
+<!-- 新版：双核聚变 · 超新星入场 -->
+<div id="nxOverlay">
+  <canvas id="nxCanvas"></canvas>
+  <div id="nxFlash"></div>
+
+  <div class="nx-corner nx-c1"></div><div class="nx-corner nx-c2"></div>
+  <div class="nx-corner nx-c3"></div><div class="nx-corner nx-c4"></div>
+
+  <div class="nx-hud nx-hud-r" id="nxHudR">
+    ORBITAL LINK // 赤核 A-01 · 冰核 B-02<br>
+    GRAVITY SYNC <span id="nxSyncTxt">12.8%</span><br>
+    PHASE: DUAL-CORE APPROACH
+  </div>
+  <div class="nx-hud nx-hud-l" id="nxHudL">
+    SYS.RK // CORE PROTOCOL V3<br>
+    FLUX <span id="nxFluxTxt">0.00</span> TeV · VECTOR LOCK<br>
+    <span id="nxWarnTxt" style="color:#ffd166;">STABILIZING DUAL CORE...</span>
+  </div>
+
+  <div id="nxEmblem">
+    <div class="nx-shield-wrap">
+      <svg class="nx-svg-rings" viewBox="0 0 300 300">
+        <defs>
+          <linearGradient id="nxHalfGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ff2a4c"/><stop offset="50%" stop-color="#ffffff"/><stop offset="100%" stop-color="#22d3ff"/>
+          </linearGradient>
+        </defs>
+        <g class="nx-rot-a">
+          <circle cx="150" cy="150" r="140" fill="none" stroke="url(#nxHalfGrad)" stroke-width="2" stroke-dasharray="110 30 18 30" opacity=".9"/>
+          <circle cx="150" cy="150" r="132" fill="none" stroke="#ff2a4c" stroke-opacity=".35" stroke-width="1"/>
+        </g>
+        <g class="nx-rot-b">
+          <circle cx="150" cy="150" r="114" fill="none" stroke="#38e8ff" stroke-width="3" stroke-dasharray="2 11" opacity=".8"/>
+          <polygon points="150,46 240,98 240,202 150,254 60,202 60,98" fill="none" stroke="#7ad9ff" stroke-opacity=".35" stroke-width="1.5"/>
+        </g>
+        <g class="nx-rot-c">
+          <circle cx="150" cy="150" r="148" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1" stroke-dasharray="40 120"/>
+        </g>
+      </svg>
+      <div class="nx-logo-core">
+        <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SBO2bAAYPowB1lxfijGcqUxlnGa" alt="RUIK STAR" />
+      </div>
+    </div>
+
+    <div class="nx-en">RUIK STAR<span class="nx-glitch-r">RUIK STAR</span><span class="nx-glitch-b">RUIK STAR</span></div>
+    <div class="nx-cn">瑞克星</div>
+    <div class="nx-sub" id="nxSubTxt"></div>
+    <div class="nx-status-pill"><span class="nx-dot-live"></span><span id="nxStatusTxt">DUAL-CORE FUSION COMPLETE</span></div>
+  </div>
+
+  <button id="nxSkip" type="button">跳过 SKIP ›</button>
+</div>
+
+<script>
+
+</script>
+
+<script>
+(function(){
+  var origCssEnDefaults = 'RUIK STAR';
+  var origOverlay = document.getElementById('introOverlay');
+  var origWrap = document.getElementById('origWrap');
+  var nxOv = document.getElementById('nxOverlay');
+  var nxCv = document.getElementById('nxCanvas');
+  var ctx = nxCv.getContext('2d');
+  var nxFlash = document.getElementById('nxFlash');
+  var nxEmblem = document.getElementById('nxEmblem');
+  var nxSubTxt = document.getElementById('nxSubTxt');
+  var nxSyncTxt = document.getElementById('nxSyncTxt');
+  var nxFluxTxt = document.getElementById('nxFluxTxt');
+  var nxWarnTxt = document.getElementById('nxWarnTxt');
+  var nxHudR = document.getElementById('nxHudR');
+
+  var mode = 'new'; // 'new' | 'orig'
+  var soundOn = true;
+  var sharedAC = null;
+
+  function getAC(){
+    if (!sharedAC){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) sharedAC = new AC();
+    }
+    if (sharedAC && sharedAC.state === 'suspended') sharedAC.resume();
+    return sharedAC;
+  }
+
+  // 每次播放独立的音频总线，跳过时一秒切断所有残留声音
+  var curBus = null, curTimers = [];
+  function stopAudioAndTimers(){
+    curTimers.forEach(clearTimeout); curTimers = [];
+    if (curBus){
+      try { curBus.gain.cancelScheduledValues(0); curBus.gain.setValueAtTime(0, 0); curBus.disconnect(); } catch(e){}
+      curBus = null;
+    }
+    if (origAudioBus){
+      try { origAudioBus.gain.cancelScheduledValues(0); origAudioBus.gain.setValueAtTime(0, 0); origAudioBus.gain.setTargetAtTime(0, audioCtx ? audioCtx.currentTime : 0, 0.05); } catch(e){}
+      origAudioBus = null;
+    }
+  }
+  function later(fn, ms){ var t = setTimeout(fn, ms); curTimers.push(t); return t; }
+
+  function noiseBuf(ctx, sec){
+    var len = Math.floor(ctx.sampleRate * sec), b = ctx.createBuffer(1, len, ctx.sampleRate), d = b.getChannelData(0);
+    for (var i=0;i<len;i++) d[i] = Math.random()*2-1;
+    return b;
+  }
+  function makeRev(ctx, sec){
+    var rate = ctx.sampleRate, len = Math.floor(rate*sec), b = ctx.createBuffer(2,len,rate);
+    for (var c=0;c<2;c++){ var d = b.getChannelData(c); for (var i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len, 3.2); }
+    var conv = ctx.createConvolver(); conv.buffer = b; return conv;
+  }
+
+  // ========== 新版「超核裂变」合成音效 ==========
+  function playHyperNovaSound(){
+    if (!soundOn) return;
+    var ctx = getAC(); if (!ctx) return;
+    var now = ctx.currentTime + 0.03;
+    var bus = ctx.createGain(); bus.gain.value = 0.9;
+    var comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4;
+    bus.connect(comp); comp.connect(ctx.destination);
+    curBus = bus;
+    var rev = makeRev(ctx, 2.6), revG = ctx.createGain(); revG.gain.value = 0.42;
+    bus.connect(rev); rev.connect(revG); revG.connect(comp);
+
+    var BOOM_T = now + 1.65; // 爆炸时间点严格对齐动画 t=1.65s
+
+    // 1) 蓄力上升音（0 -> 1.65s）
+    var ris = ctx.createOscillator(); ris.type = 'sawtooth';
+    ris.frequency.setValueAtTime(55, now); ris.frequency.exponentialRampToValueAtTime(640, BOOM_T);
+    var rf = ctx.createBiquadFilter(); rf.type = 'lowpass';
+    rf.frequency.setValueAtTime(180, now); rf.frequency.exponentialRampToValueAtTime(3600, BOOM_T); rf.Q.value = 6;
+    var rg = ctx.createGain(); rg.gain.setValueAtTime(0.0001, now); rg.gain.exponentialRampToValueAtTime(0.2, BOOM_T - 0.04); rg.gain.linearRampToValueAtTime(0, BOOM_T);
+    ris.connect(rf); rf.connect(rg); rg.connect(bus); ris.start(now); ris.stop(BOOM_T + 0.05);
+
+    // 2) 星体轨道吸气 Whoosh + 红蓝左右声道环绕声像交替
+    var nb = noiseBuf(ctx, 1.8);
+    var ns = ctx.createBufferSource(); ns.buffer = nb;
+    var nf = ctx.createBiquadFilter(); nf.type = 'bandpass'; nf.Q.value = 2.4;
+    nf.frequency.setValueAtTime(220, now); nf.frequency.exponentialRampToValueAtTime(5200, BOOM_T);
+    var ng = ctx.createGain(); ng.gain.setValueAtTime(0.001, now); ng.gain.exponentialRampToValueAtTime(0.26, BOOM_T - 0.02); ng.gain.linearRampToValueAtTime(0, BOOM_T);
+    ns.connect(nf); nf.connect(ng);
+    if (ctx.createStereoPanner){
+      var pan = ctx.createStereoPanner();
+      pan.pan.setValueAtTime(-0.9, now);
+      for (var k=1;k<=12;k++) pan.pan.linearRampToValueAtTime(k%2 ? 0.9 : -0.9, now + k*0.13);
+      ng.connect(pan); pan.connect(bus);
+    } else ng.connect(bus);
+    ns.start(now); ns.stop(BOOM_T + 0.02);
+
+    // 3) 临界前高频蓄能啸叫（1.2 -> 1.65s）
+    var wh = ctx.createOscillator(); wh.type = 'sine';
+    wh.frequency.setValueAtTime(880, now+1.2); wh.frequency.exponentialRampToValueAtTime(3400, BOOM_T);
+    var wg = ctx.createGain(); wg.gain.setValueAtTime(0.0001, now+1.2); wg.gain.linearRampToValueAtTime(0.07, BOOM_T-0.03); wg.gain.linearRampToValueAtTime(0, BOOM_T);
+    wh.connect(wg); wg.connect(bus); wh.start(now+1.2); wh.stop(BOOM_T+0.02);
+
+    // 4) 过载警报脉冲（每秒越来越快的心跳滴答）
+    var pulseN = 11;
+    for (var p=0;p<pulseN;p++){
+      var pt = now + 0.12 + Math.pow(p/pulseN, 1.35) * 1.42;
+      var po = ctx.createOscillator(); po.type = 'square'; po.frequency.setValueAtTime(p%2 ? 1240 : 960, pt);
+      var pg = ctx.createGain(); pg.gain.setValueAtTime(0.055, pt); pg.gain.exponentialRampToValueAtTime(0.0001, pt+0.055);
+      po.connect(pg); pg.connect(bus); po.start(pt); po.stop(pt+0.065);
+    }
+
+    // 5) 超新星大爆炸：超重低音炮 + 失真爆裂噪声 + 金属泛音冲击 + 混响尾
+    var sub = ctx.createOscillator(); sub.type = 'sine';
+    sub.frequency.setValueAtTime(170, BOOM_T); sub.frequency.exponentialRampToValueAtTime(32, BOOM_T + 0.85); sub.frequency.exponentialRampToValueAtTime(24, BOOM_T + 1.6);
+    var sg = ctx.createGain(); sg.gain.setValueAtTime(0.95, BOOM_T); sg.gain.exponentialRampToValueAtTime(0.001, BOOM_T + 1.7);
+    sub.connect(sg); sg.connect(bus); sub.start(BOOM_T); sub.stop(BOOM_T + 1.75);
+
+    var bn = ctx.createBufferSource(); bn.buffer = noiseBuf(ctx, 1.8);
+    var bf = ctx.createBiquadFilter(); bf.type = 'lowpass'; bf.frequency.setValueAtTime(6800, BOOM_T); bf.frequency.exponentialRampToValueAtTime(140, BOOM_T + 1.3);
+    var bg = ctx.createGain(); bg.gain.setValueAtTime(0.65, BOOM_T); bg.gain.exponentialRampToValueAtTime(0.001, BOOM_T + 1.5);
+    var shaper = ctx.createWaveShaper();
+    var curve = new Float32Array(256); for (var ci=0;ci<256;ci++){ var x=ci/127.5-1; curve[ci]=Math.tanh(x*2.4); } shaper.curve = curve;
+    bn.connect(bf); bf.connect(shaper); shaper.connect(bg); bg.connect(bus);
+    bn.start(BOOM_T); bn.stop(BOOM_T + 1.6);
+
+    // 冲击金属拍击声
+    [1820, 2640, 3520].forEach(function(f, idx){
+      var m = ctx.createOscillator(); m.type = 'triangle'; m.frequency.setValueAtTime(f, BOOM_T); m.frequency.exponentialRampToValueAtTime(f*0.6, BOOM_T+0.18);
+      var mg = ctx.createGain(); mg.gain.setValueAtTime(0.12/(idx+1), BOOM_T); mg.gain.exponentialRampToValueAtTime(0.0005, BOOM_T+0.4);
+      m.connect(mg); mg.connect(bus); m.start(BOOM_T); m.stop(BOOM_T+0.45);
+    });
+
+    // 6) 爆炸后水晶合成琶音 + 未来感宽阔和弦（1.9s 起）
+    var notes = [523.25, 783.99, 1046.5, 1318.51, 1567.98, 2093.0];
+    for (var a=0;a<8;a++){
+      var at = BOOM_T + 0.35 + a*0.135;
+      var f = notes[a % notes.length];
+      var o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+      var o2 = ctx.createOscillator(); o2.type = 'triangle'; o2.frequency.value = f*2.001;
+      var og = ctx.createGain(); og.gain.setValueAtTime(0.0001, at); og.gain.linearRampToValueAtTime(0.12, at+0.015); og.gain.exponentialRampToValueAtTime(0.0008, at+1.4);
+      var og2 = ctx.createGain(); og2.gain.value = 0.2;
+      o.connect(og); o2.connect(og2); og2.connect(og); og.connect(bus);
+      o.start(at); o.stop(at+1.45); o2.start(at); o2.stop(at+1.45);
+    }
+    [130.81, 196.0, 261.63, 293.66].forEach(function(f){
+      var o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f;
+      var pf = ctx.createBiquadFilter(); pf.type = 'lowpass'; pf.frequency.setValueAtTime(240, BOOM_T+0.2); pf.frequency.exponentialRampToValueAtTime(950, BOOM_T+1.8);
+      var pg = ctx.createGain(); pg.gain.setValueAtTime(0.0001, BOOM_T+0.2); pg.gain.linearRampToValueAtTime(0.04, BOOM_T+1.0); pg.gain.exponentialRampToValueAtTime(0.0005, BOOM_T+3.0);
+      o.connect(pf); pf.connect(pg); pg.connect(bus); o.start(BOOM_T+0.2); o.stop(BOOM_T+3.1);
+    });
+
+    // 7) 曲率跃迁收尾呼啸（4.4s 起）
+    var wt = now + 4.4;
+    var wn = ctx.createBufferSource(); wn.buffer = noiseBuf(ctx, 1.2);
+    var wf = ctx.createBiquadFilter(); wf.type = 'bandpass'; wf.Q.value = 1.6;
+    wf.frequency.setValueAtTime(200, wt); wf.frequency.exponentialRampToValueAtTime(4200, wt+0.85);
+    var wng = ctx.createGain(); wng.gain.setValueAtTime(0.0001, wt); wng.gain.linearRampToValueAtTime(0.28, wt+0.65); wng.gain.exponentialRampToValueAtTime(0.0005, wt+1.1);
+    wn.connect(wf); wf.connect(wng); wng.connect(bus); wn.start(wt); wn.stop(wt+1.2);
+  }
+
+  // ========== Canvas 视觉引擎 ==========
+  var W = 0, H = 0, DPR = 1, sprites = {};
+  function makeSprite(color){
+    var c = document.createElement('canvas'); c.width = c.height = 64;
+    var g = c.getContext('2d');
+    var gr = g.createRadialGradient(32,32,0,32,32,32);
+    gr.addColorStop(0, '#ffffff');
+    gr.addColorStop(0.22, color);
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(0,0,64,64);
+    return c;
+  }
+  function resize(){
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    W = window.innerWidth; H = window.innerHeight;
+    nxCv.width = Math.floor(W*DPR); nxCv.height = Math.floor(H*DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+  sprites.red = makeSprite('rgba(255,52,86,1)');
+  sprites.blue = makeSprite('rgba(46,204,255,1)');
+  sprites.cyan = makeSprite('rgba(110,248,255,1)');
+  sprites.gold = makeSprite('rgba(255,196,100,1)');
+  sprites.purple = makeSprite('rgba(160,110,255,1)');
+
+  var stars = [], sparks = [], embers = [], redTrail = [], blueTrail = [];
+  var nxRaf = 0, tStart = 0, running = false, exploded = false, emblemOn = false, ended = false;
+  var lastTs = 0;
+
+  function initStars(){
+    stars = [];
+    for (var i=0;i<280;i++){
+      var a = Math.random()*Math.PI*2;
+      var r = 40 + Math.random() * Math.max(W, H) * 0.85;
+      stars.push({ a:a, r:r, z:Math.random(), sz:0.6+Math.random()*1.5, c: i%5===0 ? '#ffb0be' : (i%3===0 ? '#a8f0ff' : '#ffffff') });
+    }
+  }
+
+  function startNewIntro(withSound){
+    stopAudioAndTimers();
+    cancelAnimationFrame(nxRaf);
+    running = true; exploded = false; emblemOn = false; ended = false;
+    if (typeof withSound === 'boolean') soundOn = withSound;
+    origWrap.style.display = 'none';
+    origOverlay.classList.add('hide'); origOverlay.classList.remove('igniting');
+    nxOv.style.display = 'block';
+    nxOv.classList.remove('ending');
+    nxEmblem.classList.remove('nx-on');
+    nxSubTxt.textContent = '';
+    nxHudR.innerHTML = 'ORBITAL LINK // 赤核 A-01 · 冰核 B-02<br>GRAVITY SYNC <span id="nxSyncTxt">12.8%</span><br>PHASE: DUAL-CORE APPROACH';
+    nxSyncTxt = document.getElementById('nxSyncTxt');
+    nxWarnTxt.textContent = 'STABILIZING DUAL CORE...';
+    resize(); initStars();
+    sparks = []; embers = []; redTrail = []; blueTrail = [];
+    for (var i=0;i<150;i++){
+      var ang = Math.random()*Math.PI*2, rad = Math.min(W,H)*(0.28 + Math.random()*0.38);
+      embers.push({ a:ang, r:rad, sp:2.2+Math.random()*3, col: i%2 ? 'blue' : 'red', sz:10+Math.random()*18 });
+    }
+    if (soundOn) playHyperNovaSound();
+    tStart = performance.now(); lastTs = tStart;
+    nxRaf = requestAnimationFrame(nxFrame);
+  }
+
+  function explodeBurst(){
+    exploded = true;
+    var cx = W/2, cy = H*0.46;
+    // 700 颗爆炸流星粒子
+    for (var i=0;i<700;i++){
+      var a = Math.random()*Math.PI*2;
+      var sp = (0.6 + Math.pow(Math.random(), 0.45)*17) * (W < 640 ? 0.85 : 1.1);
+      var roll = Math.random();
+      sparks.push({
+        x:cx, y:cy, px:cx, py:cy,
+        vx:Math.cos(a)*sp, vy:Math.sin(a)*sp,
+        life: 0.7 + Math.random()*2.1, age:0,
+        col: roll < 0.42 ? 'red' : (roll < 0.86 ? 'blue' : 'gold'),
+        sz: 6 + Math.random()*22
+      });
+    }
+    // 爆炸后漂浮余烬
+    for (var j=0;j<90;j++){
+      embers.push({ orbit:true, a:Math.random()*Math.PI*2, r:20+Math.random()*Math.min(W,H)*0.3, sp:(Math.random()*1.4-0.7), col: j%2?'blue':'red', sz:8+Math.random()*14 });
+    }
+  }
+
+  var SUB_STR = 'RUIK STAR // 双核星灵 · 系统已上线';
+  function typeSub(){
+    nxSubTxt.textContent = '';
+    var idx = 0;
+    function step(){
+      if (!running || ended) return;
+      nxSubTxt.textContent = SUB_STR.slice(0, ++idx);
+      if (idx < SUB_STR.length) later(step, 36);
+    }
+    step();
+  }
+
+  function closeNewIntro(){
+    if (ended) return;
+    ended = true; running = false;
+    cancelAnimationFrame(nxRaf);
+    stopAudioAndTimers();
+    nxOv.classList.add('ending');
+    setTimeout(function(){ nxOv.style.display = 'none'; nxOv.classList.remove('ending'); }, 800);
+  }
+
+  function nxFrame(now){
+    if (!running) return;
+    var dt = Math.min(0.04, (now - lastTs)/1000); lastTs = now;
+    var t = (now - tStart) / 1000;
+    var cx = W/2, cy = H*0.46;
+    var minDim = Math.min(W, H);
+
+    // 背景深空底色
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = '#02040a';
+    ctx.fillRect(0, 0, W, H);
+
+    // 爆炸余晖环境光
+    if (exploded){
+      var sinceB = t - 1.65;
+      var bgA = Math.max(0, 0.22 * Math.exp(-sinceB*0.7));
+      var bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, minDim*0.75);
+      bg.addColorStop(0, 'rgba(120,90,255,' + bgA.toFixed(3) + ')');
+      bg.addColorStop(0.5, 'rgba(30,110,220,' + (bgA*0.5).toFixed(3) + ')');
+      bg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = bg; ctx.fillRect(0,0,W,H);
+    }
+
+    ctx.globalCompositeOperation = 'lighter';
+
+    // 震屏偏移
+    var shake = 0;
+    if (t >= 1.65 && t < 2.8){ shake = 26 * Math.exp(-(t-1.65)*5.2); }
+    else if (t > 1.25 && t < 1.65){ shake = (t - 1.25) * 18; } // 爆炸前过载震颤
+    ctx.save();
+    if (shake > 0.2) ctx.translate((Math.random()-0.5)*shake*2, (Math.random()-0.5)*shake*2);
+
+    // 1) 星空（跃迁/吸入/曲率逃逸）
+    var starSpeed = t < 1.65 ? 0.42 + Math.pow(t/1.65, 3)*3.2 : (t > 4.35 ? (t - 4.35)*22 : 0.12);
+    for (var si=0;si<stars.length;si++){
+      var st = stars[si];
+      var prevR = st.r;
+      if (t < 1.65){
+        st.r -= starSpeed * dt * 110 * (0.4 + st.z);
+        if (st.r < 6){ st.r = minDim*0.55 + Math.random()*minDim*0.5; }
+      } else {
+        st.r += starSpeed * dt * 110 * (0.4 + st.z) * (t > 4.35 ? 1 : -1) * 0.25;
+        if (st.r > Math.max(W,H)) { st.r = 20 + Math.random()*80; }
+      }
+      var sx = cx + Math.cos(st.a)*st.r, sy = cy + Math.sin(st.a)*st.r;
+      var px = cx + Math.cos(st.a)*Math.max(4, prevR + (t>4.35 ? -starSpeed*900*dt : starSpeed*900*dt));
+      var py = cy + Math.sin(st.a)*Math.max(4, prevR + (t>4.35 ? -starSpeed*900*dt : starSpeed*900*dt));
+      ctx.strokeStyle = st.c;
+      ctx.globalAlpha = Math.min(0.85, 0.25 + st.z*0.5);
+      ctx.lineWidth = st.sz;
+      ctx.beginPath();
+      if (t > 4.35){ ctx.moveTo(sx, sy); ctx.lineTo(cx + Math.cos(st.a)*(st.r - starSpeed*700*dt), cy + Math.sin(st.a)*(st.r - starSpeed*700*dt)); }
+      else { ctx.moveTo(sx, sy); ctx.lineTo(cx + Math.cos(st.a)*st.r*1.018, cy + Math.sin(st.a)*st.r*1.018); }
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    // 1.5) 透视科技网格地面（蓄能向后流动，爆炸向外震荡）
+    if (t < 4.2){
+      ctx.save();
+      var horY = cy + minDim*0.22;
+      var gridA = t < 1.65 ? Math.min(0.28, t*0.18) : Math.max(0.06, 0.28*Math.exp(-(t-1.65)*0.5));
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(56,195,255,' + gridA.toFixed(3) + ')';
+      ctx.beginPath();
+      for (var gl=-12; gl<=12; gl++){
+        var gxFar = cx + gl*8;
+        var gxNear = cx + gl*minDim*0.42;
+        ctx.moveTo(gxFar, horY); ctx.lineTo(gxNear, H);
+      }
+      ctx.stroke();
+      var scrollZ = (t*1.4) % 1;
+      for (var gz=1; gz<=14; gz++){
+        var zz = gz - scrollZ;
+        var progZ = 1 - zz/15;
+        var yy = horY + Math.pow(progZ, 2.4) * (H - horY + 20);
+        ctx.globalAlpha = gridA * progZ * 2.2;
+        ctx.strokeStyle = (Math.abs(yy-cy)<40) ? 'rgba(255,60,95,1)' : 'rgba(56,195,255,1)';
+        ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(W, yy); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    }
+
+    // 2) 三维陀螺科技环（蓄能期与余晖期）
+    var ringFade = t < 1.65 ? Math.min(1, t*1.8) : Math.max(0, 1 - (t-2.5)*0.55);
+    if (ringFade > 0.01){
+      ctx.save(); ctx.translate(cx, cy);
+      var tiltBase = 0.62 + Math.sin(t*1.4)*0.18;
+      for (var ri=0;ri<4;ri++){
+        var R0 = minDim * (0.24 + ri*0.075) * (t < 1.65 ? (1 - Math.pow(t/1.65, 4)*0.45) : 1.25);
+        ctx.save();
+        ctx.rotate(t * (ri%2 ? -0.7 : 0.55) + ri*1.1);
+        ctx.scale(1, Math.cos(tiltBase + ri*0.42));
+        ctx.beginPath();
+        ctx.arc(0, 0, R0, 0, Math.PI*2);
+        ctx.strokeStyle = ri%2 ? 'rgba(56,220,255,' + (0.45*ringFade).toFixed(3) + ')' : 'rgba(255,60,95,' + (0.4*ringFade).toFixed(3) + ')';
+        ctx.lineWidth = ri===0 ? 2.2 : 1.2;
+        ctx.setLineDash(ri===1 ? [10, 8] : (ri===3 ? [3, 10] : []));
+        ctx.stroke();
+        // 节点光点
+        ctx.setLineDash([]);
+        for (var nd=0;nd<8;nd++){
+          var na = nd/8*Math.PI*2 + t*0.8;
+          var nx = Math.cos(na)*R0, ny = Math.sin(na)*R0;
+          ctx.drawImage(sprites[ri%2 ? 'blue' : 'red'], nx-8, ny-8, 16, 16);
+        }
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    // 3) 蓄能螺旋吸入光粒（0 -> 1.65s）
+    if (t < 1.65){
+      for (var ei=0;ei<embers.length;ei++){
+        var e = embers[ei];
+        if (!e.orbit){
+          e.r -= e.sp * dt * (65 + t*95);
+          e.a += dt * (2.4 + t*5.5);
+          if (e.r < 4){ e.r = minDim*(0.32 + Math.random()*0.3); e.a = Math.random()*Math.PI*2; }
+        }
+        var ex = cx + Math.cos(e.a)*e.r, ey = cy + Math.sin(e.a)*e.r;
+        ctx.drawImage(sprites[e.col], ex - e.sz/2, ey - e.sz/2, e.sz, e.sz);
+      }
+
+      // 红蓝双核旋进轨迹（双星并合）
+      var prog = t / 1.65;
+      var orbitR = minDim * 0.29 * Math.pow(1 - prog, 1.7) + 6;
+      var theta = Math.pow(t, 2.25) * 5.2 + t*2;
+      var rx = cx + Math.cos(theta)*orbitR, ry = cy + Math.sin(theta)*orbitR;
+      var bx = cx + Math.cos(theta+Math.PI)*orbitR, by = cy + Math.sin(theta+Math.PI)*orbitR;
+      redTrail.push({x:rx, y:ry}); if (redTrail.length > 34) redTrail.shift();
+      blueTrail.push({x:bx, y:by}); if (blueTrail.length > 34) blueTrail.shift();
+
+      function drawTrail(tr, col){
+        for (var k=1;k<tr.length;k++){
+          ctx.strokeStyle = col; ctx.globalAlpha = (k/tr.length)*0.85;
+          ctx.lineWidth = (k/tr.length)*5.5;
+          ctx.beginPath(); ctx.moveTo(tr[k-1].x, tr[k-1].y); ctx.lineTo(tr[k].x, tr[k].y); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+      drawTrail(redTrail, '#ff3358');
+      drawTrail(blueTrail, '#2ed8ff');
+
+      var coreSz = 70 + prog*70;
+      ctx.drawImage(sprites.red, rx-coreSz, ry-coreSz, coreSz*2, coreSz*2);
+      ctx.drawImage(sprites.blue, bx-coreSz, by-coreSz, coreSz*2, coreSz*2);
+
+      // 双核之间的等离子电弧
+      ctx.strokeStyle = 'rgba(200,245,255,.85)'; ctx.lineWidth = 1.4;
+      for (var b=0;b<3;b++){
+        ctx.beginPath(); ctx.moveTo(rx, ry);
+        for (var seg=1;seg<=10;seg++){
+          var f = seg/10;
+          var lx = rx + (bx-rx)*f + (Math.random()-0.5)*orbitR*0.45;
+          var ly = ry + (by-ry)*f + (Math.random()-0.5)*orbitR*0.45;
+          ctx.lineTo(lx, ly);
+        }
+        ctx.stroke();
+      }
+
+      // 中央奇点亮度（1.25s 后急剧变亮）
+      var singA = Math.max(0, (t - 1.05) / 0.6);
+      if (singA > 0){
+        var ssz = 80 + singA*260;
+        ctx.drawImage(sprites.purple, cx-ssz, cy-ssz, ssz*2, ssz*2);
+        ctx.drawImage(sprites.cyan, cx-ssz*0.6, cy-ssz*0.6, ssz*1.2, ssz*1.2);
+      }
+
+      // HUD 数值
+      if (nxSyncTxt) nxSyncTxt.textContent = (12.8 + prog*87.2).toFixed(1) + '%';
+      nxFluxTxt.textContent = (prog*98.6).toFixed(2);
+      if (prog > 0.72) nxWarnTxt.textContent = '⚠ CRITICAL OVERLOAD · 奇点临界！';
+    }
+
+    // 4) 爆炸瞬间：冲击波、光束、粒子雨
+    if (t >= 1.65){
+      var bt = t - 1.65;
+      if (bt < 0.3){
+        nxFlash.style.opacity = String(Math.max(0, 0.95 - bt*3.2));
+      } else {
+        nxFlash.style.opacity = '0';
+      }
+
+      // 多层三维透视椭圆冲击波
+      var waves = [
+        { d:0, max:1.05, col:'255,255,255', tilt:1, rot:0 },
+        { d:0.07, max:1.15, col:'56,225,255', tilt:0.48, rot:0.35 },
+        { d:0.15, max:1.2, col:'255,46,84', tilt:0.48, rot:-0.5 },
+        { d:0.26, max:1.25, col:'130,100,255', tilt:0.65, rot:1.2 }
+      ];
+      for (var wi=0;wi<waves.length;wi++){
+        var w = waves[wi], wt = bt - w.d;
+        if (wt > 0 && wt < w.max){
+          var p = wt / w.max;
+          var wr = (0.08 + Math.pow(p, 0.52)*1.25) * minDim * 0.75;
+          ctx.save(); ctx.translate(cx, cy); ctx.rotate(w.rot); ctx.scale(1, w.tilt);
+          ctx.globalAlpha = (1-p)*0.9;
+          ctx.strokeStyle = 'rgba(' + w.col + ',1)';
+          ctx.lineWidth = (1-p)*14 + 1.5;
+          ctx.beginPath(); ctx.arc(0, 0, wr, 0, Math.PI*2); ctx.stroke();
+          ctx.restore();
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      // 横向电影级 Anamorphic 光束（爆发瞬间横扫）
+      if (bt < 1.6){
+        var fa = Math.max(0, 1 - bt/1.4);
+        var lw = W * (0.35 + bt*1.3);
+        var lh = 10 + bt*36;
+        ctx.save(); ctx.translate(cx, cy); ctx.scale(lw, lh);
+        var lg = ctx.createRadialGradient(0,0,0,0,0,1);
+        lg.addColorStop(0, 'rgba(255,255,255,' + fa.toFixed(3) + ')');
+        lg.addColorStop(0.15, 'rgba(120,235,255,' + (fa*0.8).toFixed(3) + ')');
+        lg.addColorStop(0.45, 'rgba(70,140,255,' + (fa*0.28).toFixed(3) + ')');
+        lg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(0,0,1,0,Math.PI*2); ctx.fill();
+        ctx.restore();
+        // 光斑菱形鬼影
+        for (var gi=1;gi<=3;gi++){
+          var gx = cx + (gi%2 ? 1 : -1)*bt*W*0.42*gi*0.5;
+          ctx.drawImage(sprites.cyan, gx-24, cy-24, 48, 48);
+        }
+      }
+
+      // 爆炸粒子运动与绘制
+      for (var pi=0;pi<sparks.length;pi++){
+        var p = sparks[pi];
+        if (p.age >= p.life) continue;
+        p.age += dt;
+        p.px = p.x; p.py = p.y;
+        p.x += p.vx * dt * 60; p.y += p.vy * dt * 60;
+        p.vx *= Math.pow(0.955, dt*60); p.vy *= Math.pow(0.955, dt*60);
+        var la = Math.max(0, 1 - p.age/p.life);
+        ctx.strokeStyle = p.col === 'red' ? '#ff3358' : (p.col === 'blue' ? '#36d8ff' : '#ffd27a');
+        ctx.globalAlpha = la; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(p.px, p.py); ctx.lineTo(p.x, p.y); ctx.stroke();
+        ctx.globalAlpha = la*0.85;
+        ctx.drawImage(sprites[p.col], p.x-p.sz/2, p.y-p.sz/2, p.sz, p.sz);
+      }
+      ctx.globalAlpha = 1;
+
+      // 徽章背后的余晖粒子环绕
+      for (var oi=0;oi<embers.length;oi++){
+        var oe = embers[oi];
+        if (oe.orbit){
+          oe.a += dt * oe.sp;
+          oe.r += dt*6;
+          var ox = cx + Math.cos(oe.a)*oe.r, oy = cy + Math.sin(oe.a)*oe.r;
+          ctx.drawImage(sprites[oe.col], ox-oe.sz/2, oy-oe.sz/2, oe.sz, oe.sz);
+        }
+      }
+
+      // 徽章背后的旋转体积光线（红蓝双色交错）
+      if (bt > 0.05){
+        var rA = Math.min(1, (bt-0.05)*3) * 0.16;
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(t*0.12);
+        for (var ray=0; ray<28; ray++){
+          var ra0 = ray/28*Math.PI*2, ra1 = ra0 + 0.065;
+          var rlen = minDim*0.85;
+          ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(ra0)*rlen, Math.sin(ra0)*rlen); ctx.lineTo(Math.cos(ra1)*rlen, Math.sin(ra1)*rlen); ctx.closePath();
+          ctx.fillStyle = ray%2 ? 'rgba(56,210,255,' + rA.toFixed(3) + ')' : 'rgba(255,50,90,' + (rA*0.85).toFixed(3) + ')';
+          ctx.fill();
+        }
+        ctx.restore();
+        // 徽章外围的精细刻度环
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(-t*0.25);
+        var hR = Math.min(196, W*0.44)*0.5 + 22;
+        ctx.strokeStyle = 'rgba(140,235,255,' + (rA*3).toFixed(3) + ')'; ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (var tk=0; tk<72; tk++){
+          var ta = tk/72*Math.PI*2;
+          var r1 = hR, r2 = hR + (tk%6===0 ? 10 : 4);
+          ctx.moveTo(Math.cos(ta)*r1, Math.sin(ta)*r1); ctx.lineTo(Math.cos(ta)*r2, Math.sin(ta)*r2);
+        }
+        ctx.stroke(); ctx.restore();
+
+        // 环绕星尘微光粒子持续绕转
+        for (var m=0;m<110;m++){
+          var ma = m*2.39996 + t*(0.3 + (m%5)*0.06);
+          var mr = minDim*(0.13 + ((m*37)%100)/100 * 0.34);
+          var mx = cx + Math.cos(ma)*mr, my = cy + Math.sin(ma)*mr*0.86;
+          var msz = 5 + (m%4)*3;
+          ctx.globalAlpha = 0.35 + 0.45*Math.sin(t*4 + m);
+          ctx.drawImage(sprites[m%2 ? 'blue' : 'red'], mx-msz/2, my-msz/2, msz, msz);
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // 徽章与文字登场
+      if (!emblemOn && bt >= 0.1){
+        emblemOn = true;
+        nxEmblem.classList.add('nx-on');
+        typeSub();
+        nxFluxTxt.textContent = '100.00';
+        nxWarnTxt.textContent = 'DUAL-CORE STABLE · 聚变完成';
+        nxHudR.innerHTML = 'FUSION CORE // ONLINE<br>CORE INTEGRITY: 100%<br>PHASE: RUIK STAR AWAKENING';
+      }
+    }
+
+    ctx.restore();
+    nxFlash.style.pointerEvents = 'none';
+
+    // 曲率跃迁退出
+    if (t >= 4.4){
+      closeNewIntro();
+      return;
+    }
+    nxRaf = requestAnimationFrame(nxFrame);
+  }
+
+  // 点击新版画面跳过；但底部按钮单独处理
+  nxOv.addEventListener('click', function(e){
+    if (e.target && e.target.id === 'nxSkip') { closeNewIntro(); return; }
+    // 单击空白处也可以跳过入场
+    closeNewIntro();
+  });
+  document.getElementById('nxSkip').addEventListener('click', function(e){ e.stopPropagation(); closeNewIntro(); });
+
+  // ================= 原版入场控制（复用原逻辑） =================
+  var barFill = document.getElementById('barFill'), pctText = document.getElementById('pctText');
+  var introEn = document.getElementById('introEn');
+  var origTimers = [], origRaf = 0, origAudioBus = null;
+  function clearOrigTimers(){ origTimers.forEach(clearTimeout); origTimers = []; if (origRaf) cancelAnimationFrame(origRaf); origRaf = 0; }
+  function closeOrigIntro(){
+    clearOrigTimers();
+    origOverlay.classList.remove('igniting'); origOverlay.classList.add('hide');
+    introEn.textContent = 'RUIK STAR';
+  }
+  function scrambleText(el, finalText, dur){
+    var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#*+/<>'; var start = performance.now();
+    function step(now){
+      var p = Math.min(1, (now-start)/dur); var reveal = Math.floor(p*finalText.length); var out = '';
+      for (var i=0;i<finalText.length;i++){ if (finalText[i]===' ') out+=' '; else if (i<reveal) out+=finalText[i]; else out+=chars[Math.floor(Math.random()*chars.length)]; }
+      el.textContent = out;
+      if (p < 1) requestAnimationFrame(step); else el.textContent = finalText;
+    }
+    requestAnimationFrame(step);
+  }
+  var origSoundtrack = function(){ 
+var audioCtx = null, masterGain = null, baseMasterGain = null, origAudioBus = null;
+function buildAudio(){
+  if (audioCtx) return;
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  audioCtx = new AC();
+  var comp = audioCtx.createDynamicsCompressor();
+  comp.threshold.value = -14; comp.knee.value = 18; comp.ratio.value = 3;
+  baseMasterGain = audioCtx.createGain(); baseMasterGain.gain.value = 0.65;
+  baseMasterGain.connect(comp); comp.connect(audioCtx.destination);
+  masterGain = baseMasterGain;
+}
+function ensureAudio(){ buildAudio(); if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); }
+function makeReverb(ctx, seconds, decay){
+  var rate = ctx.sampleRate, len = Math.floor(rate * seconds);
+  var ir = ctx.createBuffer(2, len, rate);
+  for (var ch=0; ch<2; ch++){ var dd = ir.getChannelData(ch); for (var i=0; i<len; i++) dd[i] = (Math.random()*2-1)*Math.pow(1-i/len, decay); }
+  var conv = ctx.createConvolver(); conv.buffer = ir; return conv;
+}
+function wrapOrigBus(){
+  ensureAudio();
+  if (!audioCtx || !masterGain) return;
+  // 包装原版 masterGain 输出，使关闭时能一键静音本段播放
+  var g = audioCtx.createGain(); g.gain.value = 1; g.connect(masterGain);
+  origAudioBus = g;
+  var origDest = masterGain;
+  // 临时把 masterGain 在连接上不可换，所以用 makeReverb 内的 bus 接到 masterGain 会直连：
+  // 简化：创建独立 gain 临时替换 masterGain 变量的指向
+  masterGain = g;
+}
+var __wrapOrigOrigPS = null;
+function playSoundtrack(){
+    if (!soundEnabled) return;
+    try {
+      ensureAudio(); if (!baseMasterGain) baseMasterGain = masterGain; var __savedMaster = baseMasterGain; var __busG = audioCtx.createGain(); __busG.gain.value = 1; __busG.connect(__savedMaster); origAudioBus = __busG; masterGain = __busG;
+      if (!audioCtx || !masterGain) return;
+      const ctx = audioCtx, t0 = ctx.currentTime + 0.05;
+      const bus = ctx.createGain();
+      const rev = makeReverb(ctx, 2.5, 2.8), revGain = ctx.createGain(); revGain.gain.value = 0.38;
+      bus.connect(rev); rev.connect(revGain); revGain.connect(masterGain); bus.connect(masterGain);
+      const delay = ctx.createDelay(1.0); delay.delayTime.value = 0.29;
+      const fb = ctx.createGain(); fb.gain.value = 0.32;
+      const dOut = ctx.createGain(); dOut.gain.value = 0.25;
+      bus.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(dOut); dOut.connect(masterGain);
+
+      // 0) 点火蓄力低频推进（很轻）
+      const ign = ctx.createOscillator(); ign.type = 'sawtooth';
+      const ignF = ctx.createBiquadFilter(); ignF.type = 'lowpass'; ignF.frequency.setValueAtTime(90, t0);
+      ignF.frequency.exponentialRampToValueAtTime(380, t0 + 1.05);
+      ign.frequency.setValueAtTime(46, t0); ign.frequency.exponentialRampToValueAtTime(92, t0 + 1.05);
+      const ignG = ctx.createGain(); ignG.gain.setValueAtTime(0.0001, t0);
+      ignG.gain.linearRampToValueAtTime(0.06, t0 + 0.75); ignG.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.12);
+      ign.connect(ignF); ignF.connect(ignG); ignG.connect(bus); ign.start(t0); ign.stop(t0 + 1.15);
+
+      // 1) Pad
+      const padFilter = ctx.createBiquadFilter(); padFilter.type = 'lowpass';
+      padFilter.frequency.setValueAtTime(260, t0); padFilter.frequency.exponentialRampToValueAtTime(1100, t0+2.2);
+      padFilter.frequency.exponentialRampToValueAtTime(420, t0+3.6); padFilter.Q.value = 0.8;
+      const padGain = ctx.createGain(); padGain.gain.setValueAtTime(0.0001, t0);
+      padGain.gain.linearRampToValueAtTime(0.11, t0+0.9); padGain.gain.setValueAtTime(0.11, t0+2.5);
+      padGain.gain.exponentialRampToValueAtTime(0.0001, t0+3.7);
+      padFilter.connect(padGain); padGain.connect(bus);
+      [130.81,196.00,293.66,329.63].forEach(f => {
+        [0,0.004].forEach(det => { const o = ctx.createOscillator(); o.type='triangle'; o.frequency.value = f*(1+det); o.connect(padFilter); o.start(t0); o.stop(t0+3.8); });
+      });
+
+      // 2) Whoosh
+      const nLen = Math.floor(ctx.sampleRate*1.1), nBuf = ctx.createBuffer(1,nLen,ctx.sampleRate), nd = nBuf.getChannelData(0);
+      for (let i=0;i<nLen;i++) nd[i] = Math.random()*2-1;
+      const noise = ctx.createBufferSource(); noise.buffer = nBuf;
+      const bp = ctx.createBiquadFilter(); bp.type='bandpass'; bp.Q.value=1.8;
+      bp.frequency.setValueAtTime(280,t0+0.2); bp.frequency.exponentialRampToValueAtTime(3600,t0+0.75); bp.frequency.exponentialRampToValueAtTime(600,t0+1.25);
+      const nGain = ctx.createGain(); nGain.gain.setValueAtTime(0.0001,t0+0.2); nGain.gain.linearRampToValueAtTime(0.16,t0+0.68); nGain.gain.exponentialRampToValueAtTime(0.0001,t0+1.3);
+      noise.connect(bp); bp.connect(nGain);
+      if (ctx.createStereoPanner){ const pan = ctx.createStereoPanner(); pan.pan.setValueAtTime(-0.75,t0+0.2); pan.pan.linearRampToValueAtTime(0.75,t0+1.1); nGain.connect(pan); pan.connect(bus); }
+      else nGain.connect(bus);
+      noise.start(t0+0.2); noise.stop(t0+1.35);
+
+      // 3) Kick + 水晶钟
+      const ti = t0 + 1.12;
+      const kick = ctx.createOscillator(); kick.type='sine'; kick.frequency.setValueAtTime(125,ti); kick.frequency.exponentialRampToValueAtTime(42,ti+0.22);
+      const kG = ctx.createGain(); kG.gain.setValueAtTime(0.45,ti); kG.gain.exponentialRampToValueAtTime(0.0001,ti+0.42);
+      kick.connect(kG); kG.connect(masterGain); kick.start(ti); kick.stop(ti+0.45);
+      [[880,0.18,2.1],[1760,0.07,1.1],[2434,0.035,0.55],[587.33,0.12,2.2]].forEach(p => {
+        const o = ctx.createOscillator(); o.type='sine'; o.frequency.value=p[0];
+        const g = ctx.createGain(); g.gain.setValueAtTime(0.0001,ti); g.gain.linearRampToValueAtTime(p[1],ti+0.012); g.gain.exponentialRampToValueAtTime(0.0001,ti+p[2]);
+        o.connect(g); g.connect(bus); o.start(ti); o.stop(ti+p[2]+0.05);
+      });
+
+      // 4) 上行琶音
+      [659.25,783.99,987.77,1174.66,1318.51].forEach((f,idx) => {
+        const nt = ti + 0.48 + idx*0.115;
+        const o1 = ctx.createOscillator(); o1.type='sine'; o1.frequency.value=f;
+        const o2 = ctx.createOscillator(); o2.type='triangle'; o2.frequency.value=f*2;
+        const g = ctx.createGain(); g.gain.setValueAtTime(0.0001,nt); g.gain.linearRampToValueAtTime(0.11,nt+0.015); g.gain.exponentialRampToValueAtTime(0.0001,nt+1.35);
+        const g2 = ctx.createGain(); g2.gain.value=0.12;
+        o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(bus);
+        o1.start(nt); o1.stop(nt+1.4); o2.start(nt); o2.stop(nt+1.4);
+      });
+
+      // 5) 收尾和弦
+      const tf = t0 + 3.1;
+      [261.63,329.63,392.00].forEach(f => {
+        const o = ctx.createOscillator(); o.type='sine'; o.frequency.value=f;
+        const g = ctx.createGain(); g.gain.setValueAtTime(0.0001,tf); g.gain.linearRampToValueAtTime(0.035,tf+0.4); g.gain.exponentialRampToValueAtTime(0.0001,tf+2.2);
+        o.connect(g); g.connect(bus); o.start(tf); o.stop(tf+2.3);
+      });
+    } catch(e){}
+  }
+ };
+  function playOrigIntro(withSound){
+    cancelAnimationFrame(nxRaf); running = false; ended = true;
+    stopAudioAndTimers(); clearOrigTimers();
+    nxOv.classList.add('ending');
+    setTimeout(function(){ nxOv.style.display = 'none'; nxOv.classList.remove('ending'); }, 300);
+    origWrap.style.display = 'block';
+    soundOn = (typeof withSound === 'boolean') ? withSound : soundOn;
+    origOverlay.style.display = 'flex';
+    origOverlay.classList.remove('hide','igniting');
+    void origOverlay.offsetWidth;
+    barFill.style.width = '0%'; pctText.textContent = '0%';
+    if (soundOn){
+      origAudioBus = null;
+      origSoundtrack();
+    }
+    setTimeout(function(){
+      if (origOverlay.classList.contains('hide')) return;
+      origOverlay.classList.add('igniting');
+      scrambleText(introEn, 'RUIK STAR', 1300);
+    }, 60);
+    var st = performance.now();
+    function tick(now){
+      var p = Math.min(1, (now-st)/3400);
+      barFill.style.width = (p*100).toFixed(1)+'%'; pctText.textContent = Math.round(p*100)+'%';
+      if (p < 1 && !origOverlay.classList.contains('hide')) origRaf = requestAnimationFrame(tick);
+    }
+    origRaf = requestAnimationFrame(tick);
+    origTimers.push(setTimeout(closeOrigIntro, 3850));
+  }
+
+  document.getElementById('startSoundBtn').addEventListener('click', function(e){ e.stopPropagation(); playOrigIntro(true); });
+  document.getElementById('skipIntroBtn').addEventListener('click', function(e){ e.stopPropagation(); closeOrigIntro(); });
+  origOverlay.addEventListener('click', function(e){ if (e.target === origOverlay) closeOrigIntro(); });
+  window.addEventListener('keydown', function(e){ if (e.key === 'Escape'){ closeOrigIntro(); closeNewIntro(); } });
+
+  // 顶部切换控制条
+  var btnNew = document.getElementById('pvModeNew'), btnOrig = document.getElementById('pvModeOrig');
+  function setActiveBtn(){
+    btnNew.className = 'pv-btn' + (mode === 'new' ? ' blue-on' : '');
+    btnOrig.className = 'pv-btn' + (mode === 'orig' ? ' on' : '');
+  }
+  btnNew.addEventListener('click', function(){ mode = 'new'; setActiveBtn(); closeOrigIntro(); startNewIntro(true); });
+  btnOrig.addEventListener('click', function(){ mode = 'orig'; setActiveBtn(); playOrigIntro(true); });
+  document.getElementById('pvReplaySound').addEventListener('click', function(){
+    if (mode === 'new') startNewIntro(true); else playOrigIntro(true);
+  });
+  document.getElementById('pvReplayMute').addEventListener('click', function(){
+    if (mode === 'new') startNewIntro(false); else playOrigIntro(false);
+  });
+  document.getElementById('mockReplayNew').addEventListener('click', function(){ mode = 'new'; setActiveBtn(); startNewIntro(true); });
+  document.getElementById('mockReplayOrig').addEventListener('click', function(){ mode = 'orig'; setActiveBtn(); playOrigIntro(true); });
+
+  setActiveBtn();
+  // 首次自动播放：先走纯视觉（手机浏览器限制自动音频），点顶部「有声重播」即可带爆炸音效完整播放
+  startNewIntro(false);
+  // 暴露给自动化测试
+  window.__pvIntro = { startNew: startNewIntro, playOrig: playOrigIntro, closeNew: closeNewIntro, mode: function(){ return mode; } };
+})();
+</script>
+
+</body>
+</html>
