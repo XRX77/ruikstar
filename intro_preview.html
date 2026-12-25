@@ -643,6 +643,20 @@ button { font-family:inherit; }
 }
 @keyframes nxKickPulse{ 0%,100%{box-shadow:0 0 16px rgba(34,211,255,.35);} 50%{box-shadow:0 0 34px rgba(255,42,76,.75);} }
 @media(max-width:900px){ #introModeNavBtn{ display:inline-flex !important; } }
+#nxCtrlBar{ position:absolute; top:20px; left:22px; z-index:2260; display:flex; gap:8px; flex-wrap:wrap; max-width:calc(100vw - 150px); }
+#nxCtrlBar button{
+  border-radius:999px; padding:7px 14px; font-size:12px; font-weight:700; letter-spacing:.5px; cursor:pointer;
+  backdrop-filter:blur(10px); font-family:inherit; transition:all .2s ease;
+}
+#nxPinBtn{ background:rgba(10,18,34,.72); border:1px solid rgba(125,232,255,.4); color:#cfefff; }
+#nxPinBtn.on{ background:linear-gradient(135deg,rgba(255,42,76,.35),rgba(34,211,255,.35)); border-color:#7de8ff; color:#fff; box-shadow:0 0 18px rgba(34,211,255,.45); }
+#nxGoSiteBtn{ background:linear-gradient(135deg,#e62e55,#7b4dff); border:1px solid rgba(255,200,215,.7); color:#fff; box-shadow:0 0 20px rgba(255,42,76,.45); }
+#nxGoSiteBtn:hover{ filter:brightness(1.15); transform:translateY(-1px); }
+@media(max-width:640px){
+  #nxCtrlBar{ top:14px; left:12px; gap:6px; max-width:calc(100vw - 120px); }
+  #nxCtrlBar button{ padding:6px 10px; font-size:11px; }
+}
+
 
 </style>
 </head>
@@ -764,6 +778,7 @@ button { font-family:inherit; }
     <div class="nx-status-pill"><span class="nx-dot-live"></span><span id="nxStatusTxt">DUAL-CORE FUSION COMPLETE</span></div>
   </div>
 
+  <div id="nxCtrlBar"><button id="nxPinBtn" type="button">🔒 常驻画面：关</button><button id="nxGoSiteBtn" type="button">⬇ 回到网站里面</button></div>
   <button id="nxSoundKick" type="button">🔊 点击开启爆炸音效</button>
   <button id="nxSkip" type="button">跳过 SKIP ›</button>
 </div>
@@ -813,6 +828,7 @@ button { font-family:inherit; }
           <a class="btn btn-acc cut" href="#download">进入资源舱 ↓</a>
           <button class="btn btn-ghost cut" id="replayHeroBtn" type="button">🔊 重播有声点火</button>
           <button class="btn btn-ghost cut" id="introModeHeroBtn" type="button">🎬 换成原版入场并重播</button>
+          <button class="btn btn-ghost cut" id="openPinIntroBtn" type="button">🖼 常驻超核画面</button>
           <a class="btn btn-acc cut" href="#spiritSec">✨ 进入星灵互动区</a>
         </div>
       </div>
@@ -1761,6 +1777,7 @@ window.RKNewIntro = (function(){
   var origOverlay = document.getElementById('introOverlay');
   var origWrap = { style: {} };
   var origAudioBus = null, audioCtx = null;
+  var pinMode = false;
   var nxOv = document.getElementById('nxOverlay');
   var nxCv = document.getElementById('nxCanvas');
   var ctx = nxCv.getContext('2d');
@@ -2022,7 +2039,7 @@ window.RKNewIntro = (function(){
   function nxFrame(now){
     if (!running) return;
     var dt = Math.min(0.04, (now - lastTs)/1000); lastTs = now;
-    var t = (now - tStart) / 1000;
+    var realT = (now - tStart) / 1000; var t = (pinMode && realT > 3.6) ? 3.6 : realT; var ct = realT;
     var cx = W/2, cy = H*0.46;
     var minDim = Math.min(W, H);
 
@@ -2090,7 +2107,7 @@ window.RKNewIntro = (function(){
         ctx.moveTo(gxFar, horY); ctx.lineTo(gxNear, H);
       }
       ctx.stroke();
-      var scrollZ = (t*1.4) % 1;
+      var scrollZ = (ct*1.4) % 1;
       for (var gz=1; gz<=14; gz++){
         var zz = gz - scrollZ;
         var progZ = 1 - zz/15;
@@ -2104,14 +2121,14 @@ window.RKNewIntro = (function(){
     }
 
     // 2) 三维陀螺科技环（蓄能期与余晖期）
-    var ringFade = t < 1.65 ? Math.min(1, t*1.8) : Math.max(0, 1 - (t-2.5)*0.55);
+    var ringFade = (pinMode && realT >= 2.4) ? 0.5 : (t < 1.65 ? Math.min(1, t*1.8) : Math.max(0, 1 - (t-2.5)*0.55));
     if (ringFade > 0.01){
       ctx.save(); ctx.translate(cx, cy);
-      var tiltBase = 0.62 + Math.sin(t*1.4)*0.18;
+      var tiltBase = 0.62 + Math.sin(ct*1.4)*0.18;
       for (var ri=0;ri<4;ri++){
         var R0 = minDim * (0.24 + ri*0.075) * (t < 1.65 ? (1 - Math.pow(t/1.65, 4)*0.45) : 1.25);
         ctx.save();
-        ctx.rotate(t * (ri%2 ? -0.7 : 0.55) + ri*1.1);
+        ctx.rotate(ct * (ri%2 ? -0.7 : 0.55) + ri*1.1);
         ctx.scale(1, Math.cos(tiltBase + ri*0.42));
         ctx.beginPath();
         ctx.arc(0, 0, R0, 0, Math.PI*2);
@@ -2122,7 +2139,7 @@ window.RKNewIntro = (function(){
         // 节点光点
         ctx.setLineDash([]);
         for (var nd=0;nd<8;nd++){
-          var na = nd/8*Math.PI*2 + t*0.8;
+          var na = nd/8*Math.PI*2 + ct*0.8;
           var nx = Math.cos(na)*R0, ny = Math.sin(na)*R0;
           ctx.drawImage(sprites[ri%2 ? 'blue' : 'red'], nx-8, ny-8, 16, 16);
         }
@@ -2277,7 +2294,7 @@ window.RKNewIntro = (function(){
       // 徽章背后的旋转体积光线（红蓝双色交错）
       if (bt > 0.05){
         var rA = Math.min(1, (bt-0.05)*3) * 0.16;
-        ctx.save(); ctx.translate(cx, cy); ctx.rotate(t*0.12);
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(ct*0.12);
         for (var ray=0; ray<28; ray++){
           var ra0 = ray/28*Math.PI*2, ra1 = ra0 + 0.065;
           var rlen = minDim*0.85;
@@ -2287,7 +2304,7 @@ window.RKNewIntro = (function(){
         }
         ctx.restore();
         // 徽章外围的精细刻度环
-        ctx.save(); ctx.translate(cx, cy); ctx.rotate(-t*0.25);
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(-ct*0.25);
         var hR = Math.min(196, W*0.44)*0.5 + 22;
         ctx.strokeStyle = 'rgba(140,235,255,' + (rA*3).toFixed(3) + ')'; ctx.lineWidth = 1;
         ctx.beginPath();
@@ -2300,11 +2317,11 @@ window.RKNewIntro = (function(){
 
         // 环绕星尘微光粒子持续绕转
         for (var m=0;m<110;m++){
-          var ma = m*2.39996 + t*(0.3 + (m%5)*0.06);
+          var ma = m*2.39996 + ct*(0.3 + (m%5)*0.06);
           var mr = minDim*(0.13 + ((m*37)%100)/100 * 0.34);
           var mx = cx + Math.cos(ma)*mr, my = cy + Math.sin(ma)*mr*0.86;
           var msz = 5 + (m%4)*3;
-          ctx.globalAlpha = 0.35 + 0.45*Math.sin(t*4 + m);
+          ctx.globalAlpha = 0.35 + 0.45*Math.sin(ct*4 + m);
           ctx.drawImage(sprites[m%2 ? 'blue' : 'red'], mx-msz/2, my-msz/2, msz, msz);
         }
         ctx.globalAlpha = 1;
@@ -2325,7 +2342,7 @@ window.RKNewIntro = (function(){
     nxFlash.style.pointerEvents = 'none';
 
     // 曲率跃迁退出
-    if (t >= 4.4){
+    if (!pinMode && realT >= 4.4){
       closeNewIntro();
       return;
     }
@@ -2334,9 +2351,10 @@ window.RKNewIntro = (function(){
 
   // 点击新版画面跳过；但底部按钮单独处理
   nxOv.addEventListener('click', function(e){
+    if (e.target && e.target.closest && e.target.closest('#nxCtrlBar')) return;
     if (e.target && e.target.id === 'nxSkip') { closeNewIntro(); return; }
-    // 单击空白处也可以跳过入场
-    closeNewIntro();
+    // 非驻留模式下点击空白处退出；常驻模式下只能点按钮返回网站
+    if (!pinMode) closeNewIntro();
   });
   document.getElementById('nxSkip').addEventListener('click', function(e){ e.stopPropagation(); closeNewIntro(); });
 
@@ -2356,8 +2374,20 @@ window.RKNewIntro = (function(){
   };
   // rawStart 内部的循环调用原始 closeNewIntro 引用已指向包装后的函数名（函数声明绑定），同步覆盖：
   startNewIntro = origStartNewWrap;
+  function syncPinBtn(){
+    var pb = document.getElementById('nxPinBtn');
+    if (pb){ pb.textContent = pinMode ? '🔓 常驻中（点我取消）' : '🔒 常驻画面：关'; pb.classList.toggle('on', pinMode); }
+    var st = document.getElementById('nxStatusTxt');
+    if (st) st.textContent = pinMode ? 'PINNED MODE · 常驻展示中 · 点左上回网站' : 'DUAL-CORE FUSION COMPLETE';
+  }
+  function setPin(v){ pinMode = !!v; syncPinBtn(); }
+  var pbEl = document.getElementById('nxPinBtn'), goEl = document.getElementById('nxGoSiteBtn');
+  if (pbEl) pbEl.addEventListener('click', function(e){ e.stopPropagation(); setPin(!pinMode); if (!pinMode && running){} });
+  if (goEl) goEl.addEventListener('click', function(e){ e.stopPropagation(); rawClose(); });
   return {
-    play: function(withSound){ origStartNewWrap(!!withSound); },
+    setPin: setPin,
+    isPin: function(){ return pinMode; },
+    play: function(withSound){ origStartNewWrap(!!withSound); syncPinBtn(); },
     hardStop: function(){
       running = false; ended = true;
       cancelAnimationFrame(nxRaf);
@@ -2615,6 +2645,10 @@ window.RKNewIntro = (function(){
   $('replayHeroBtn').addEventListener('click', ()=>playIntro(true));
   if ($('introModeNavBtn')) $('introModeNavBtn').addEventListener('click', ()=>switchIntroMode(true));
   if ($('introModeHeroBtn')) $('introModeHeroBtn').addEventListener('click', ()=>switchIntroMode(true));
+  if ($('openPinIntroBtn')) $('openPinIntroBtn').addEventListener('click', ()=>{
+    if (window.__rkIntroMode !== 'new'){ window.__rkIntroMode = 'new'; try { localStorage.setItem('rk_intro_mode_v1','new'); } catch(e){} updateIntroModeBtns(); }
+    if (window.RKNewIntro){ window.RKNewIntro.setPin(true); playIntro(true); }
+  });
   updateIntroModeBtns();
   setTimeout(()=>{
     if (window.__rkIntroMode === 'new'){
