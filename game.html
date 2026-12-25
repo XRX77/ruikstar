@@ -551,6 +551,7 @@ function buildNode(g, ni, parent) {
   parent.add(obj);
 }
 function loadGirl(url) {
+  if (typeof XMLHttpRequest === 'undefined') return;
   var xhr = new XMLHttpRequest();
   xhr.open('GET', url, true);
   xhr.responseType = 'arraybuffer';
