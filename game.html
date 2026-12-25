@@ -186,6 +186,7 @@
 
 <script src="three.min.js"></script>
 <script>
+
 'use strict';
 var T = window.THREE;
 if (!T) {
@@ -480,6 +481,113 @@ var pPlane = new T.Mesh(new T.PlaneGeometry(HERO_W, HERO_H), heroMat);
 pPlane.position.y = HERO_H / 2;
 player.add(pPlane);
 
+/* ---------- 真 3D 角色：加载 Blender 导出的 GLB，加载成功就隐藏立绘 ---------- */
+var girl3d = null;
+function accData(g, idx) {
+  var a = g.json.accessors[idx], bv = g.json.bufferViews[a.bufferView];
+  var nc = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }[a.type] || 1;
+  var base = (bv.byteOffset || 0) + (a.byteOffset || 0);
+  var dv = new DataView(g.bin), i, c, out;
+  if (a.componentType === 5126) {
+    var stride = bv.byteStride || nc * 4;
+    out = new Float32Array(a.count * nc);
+    for (i = 0; i < a.count; i++) for (c = 0; c < nc; c++) out[i * nc + c] = dv.getFloat32(base + i * stride + c * 4, true);
+  } else if (a.componentType === 5123) {
+    var st2 = bv.byteStride || nc * 2;
+    out = new Uint16Array(a.count * nc);
+    for (i = 0; i < a.count; i++) for (c = 0; c < nc; c++) out[i * nc + c] = dv.getUint16(base + i * st2 + c * 2, true);
+  } else {
+    var st4 = bv.byteStride || nc * 4;
+    out = new Uint32Array(a.count * nc);
+    for (i = 0; i < a.count; i++) for (c = 0; c < nc; c++) out[i * nc + c] = dv.getUint32(base + i * st4 + c * 4, true);
+  }
+  return out;
+}
+function glbTexture(g, ti) {
+  var j = g.json, src = j.images[j.textures[ti].source];
+  if (g.tex[src.bufferView] !== undefined) return g.tex[src.bufferView];
+  var bv = j.bufferViews[src.bufferView];
+  var bytes = new Uint8Array(g.bin, bv.byteOffset || 0, bv.byteLength);
+  var url = URL.createObjectURL(new Blob([bytes], { type: src.mimeType || 'image/png' }));
+  var tx = new T.TextureLoader().load(url);
+  if (tx.colorSpace !== undefined && T.SRGBColorSpace) tx.colorSpace = T.SRGBColorSpace;
+  tx.anisotropy = 4;
+  g.tex[src.bufferView] = tx;
+  return tx;
+}
+function glbMaterial(g, idx) {
+  var out = new T.MeshLambertMaterial({ color: 0xffffff });
+  if (idx === undefined || idx === null) return out;
+  var mt = g.json.materials[idx], pbr = mt.pbrMetallicRoughness || {};
+  if (pbr.baseColorFactor) {
+    out.color.setRGB(pbr.baseColorFactor[0], pbr.baseColorFactor[1], pbr.baseColorFactor[2]);
+  }
+  if (pbr.baseColorTexture) out.map = glbTexture(g, pbr.baseColorTexture.index);
+  return out;
+}
+function buildNode(g, ni, parent) {
+  var j = g.json, node = j.nodes[ni], obj = new T.Group(), m = new T.Matrix4();
+  if (node.matrix) {
+    m.fromArray(node.matrix);
+  } else {
+    var t = node.translation || [0, 0, 0], r = node.rotation || [0, 0, 0, 1], s = node.scale || [1, 1, 1];
+    m.compose(new T.Vector3(t[0], t[1], t[2]), new T.Quaternion(r[0], r[1], r[2], r[3]), new T.Vector3(s[0], s[1], s[2]));
+  }
+  obj.applyMatrix4(m);
+  if (node.mesh !== undefined) {
+    var mesh = j.meshes[node.mesh];
+    for (var p = 0; p < mesh.primitives.length; p++) {
+      var prim = mesh.primitives[p], geo = new T.BufferGeometry();
+      if (prim.attributes.POSITION !== undefined) geo.setAttribute('position', new T.BufferAttribute(accData(g, prim.attributes.POSITION), 3));
+      if (prim.attributes.NORMAL !== undefined) geo.setAttribute('normal', new T.BufferAttribute(accData(g, prim.attributes.NORMAL), 3));
+      if (prim.attributes.TEXCOORD_0 !== undefined) geo.setAttribute('uv', new T.BufferAttribute(accData(g, prim.attributes.TEXCOORD_0), 2));
+      if (prim.indices !== undefined) geo.setIndex(new T.BufferAttribute(accData(g, prim.indices), 1));
+      var mm = new T.Mesh(geo, glbMaterial(g, prim.material));
+      mm.frustumCulled = false;
+      obj.add(mm);
+    }
+  }
+  if (node.children) for (var c = 0; c < node.children.length; c++) buildNode(g, node.children[c], obj);
+  parent.add(obj);
+}
+function loadGirl(url) {
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', url, true);
+  xhr.responseType = 'arraybuffer';
+  xhr.onload = function () {
+    if (!xhr.response) return;
+    try {
+      var buf = xhr.response, dv = new DataView(buf);
+      if (dv.getUint32(0, true) !== 0x46546C67) return;
+      var total = dv.getUint32(8, true), off = 12, json = null, bin = null;
+      while (off < total) {
+        var clen = dv.getUint32(off, true), ctype = dv.getUint32(off + 4, true), start = off + 8;
+        if (ctype === 0x4E4F534A) json = JSON.parse(new TextDecoder('utf-8').decode(new Uint8Array(buf, start, clen)));
+        else if (ctype === 0x004E4942) bin = buf.slice(start, start + clen);
+        off = start + clen;
+      }
+      if (!json) return;
+      var g = { json: json, bin: bin, tex: {} }, root = new T.Group();
+      var scn = json.scenes[json.scene || 0];
+      for (var i = 0; i < scn.nodes.length; i++) buildNode(g, scn.nodes[i], root);
+      var box = new T.Box3().setFromObject(root), size = new T.Vector3();
+      box.getSize(size);
+      var k = HERO_H / (size.y || 1);
+      root.scale.setScalar(k);
+      box.setFromObject(root);
+      root.position.y = -box.min.y;
+      girl3d = root;
+      player.add(root);
+      pPlane.visible = false;
+    } catch (e) {
+      if (window.console) console.warn('girl glb fail', e);
+    }
+  };
+  xhr.onerror = function () {};
+  xhr.send();
+}
+loadGirl('rk_girl.glb?v=1');
+
 var shadow = new T.Mesh(new T.CircleGeometry(.62, 18), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .34 }));
 shadow.rotation.x = -Math.PI / 2;
 shadow.position.y = .04;
@@ -489,6 +597,7 @@ scene.add(player);
 // 依据角色朝向与相机朝向挑三视图（正 / 侧 / 背），侧面靠镜像区分左右
 var heroFwd = new T.Vector3(), heroRight = new T.Vector3(), heroCamFwd = new T.Vector3();
 function updateHeroView(faceYaw) {
+  if (girl3d) return;   // 真 3D 模型跟随 player 组自身朝向，无需切换视图
   heroFwd.set(Math.sin(faceYaw), 0, Math.cos(faceYaw));
   heroRight.setFromMatrixColumn(camera.matrixWorld, 0); heroRight.y = 0; heroRight.normalize();
   heroCamFwd.setFromMatrixColumn(camera.matrixWorld, 2); heroCamFwd.y = 0; heroCamFwd.normalize(); heroCamFwd.negate();
@@ -941,14 +1050,24 @@ function updateFoot(dt) {
     if (player.position.y <= 0) { player.position.y = 0; vy = 0; onGround = true; }
   }
 
-  // 走路动画（立绘版：上下轻颠 + 轻微呼吸压扁，替代骨骼摆动）
+  // 走路动画：有 3D 模型就让它整体轻颠，没有则退回立绘的压扁效果
   if (moving) {
     walkPhase += dt * (sprint ? 15 : 9);
-    pPlane.position.y = HERO_H / 2 + Math.abs(Math.sin(walkPhase)) * (sprint ? .10 : .06);
-    pPlane.scale.y = 1 + Math.sin(walkPhase * 2) * .02;
+    if (girl3d) {
+      girl3d.position.y = Math.abs(Math.sin(walkPhase)) * (sprint ? .10 : .06);
+      girl3d.rotation.z = Math.sin(walkPhase) * .035;
+    } else {
+      pPlane.position.y = HERO_H / 2 + Math.abs(Math.sin(walkPhase)) * (sprint ? .10 : .06);
+      pPlane.scale.y = 1 + Math.sin(walkPhase * 2) * .02;
+    }
   } else {
-    pPlane.position.y = HERO_H / 2 + Math.sin(S.dayT * 2.2) * .02;
-    pPlane.scale.y = 1 + Math.sin(S.dayT * 2.2) * .008;
+    if (girl3d) {
+      girl3d.position.y = Math.sin(S.dayT * 2.2) * .012 + .008;
+      girl3d.rotation.z = 0;
+    } else {
+      pPlane.position.y = HERO_H / 2 + Math.sin(S.dayT * 2.2) * .02;
+      pPlane.scale.y = 1 + Math.sin(S.dayT * 2.2) * .008;
+    }
     walkPhase = 0;
   }
   updateHeroView(player.rotation.y);
@@ -1308,6 +1427,8 @@ if ('ontouchstart' in window || window.innerWidth < 860) {
 syncHUD();
 tick();
 
+
+</script>
 </script>
 </body>
 </html>
